@@ -2,8 +2,12 @@
 <!--
   [T-port-sched-wait-notification] Notification small icon for a WAITING
   phase with no time to count down to: an on-completion task waiting for
-  the task it follows (iOS uses hourglass there). Material "hourglass_empty"
-  glyph; monochrome alpha mask like the other notification icons.
+  the task it follows (iOS uses hourglass there). Glyph: "hourglass" from
+  the owner's fedrick-icon-set.zip, implanted because its filled silhouette
+  stays legible as a 24dp monochrome alpha mask where the previous thin
+  Material "hourglass_empty" outline nearly vanishes. Path data is the zip
+  glyph unchanged; the <group> only scales/translates it into this slot's
+  24dp viewport (same declared size, tint and white fill as before).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -11,7 +15,14 @@
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="?android:attr/colorControlNormal">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M6,2v6h0.01L6,8.01 10,12l-4,4 0.01,0.01H6V22h12v-5.99h-0.01L18,16l-4,-4 4,-3.99 -0.01,-0.01H18V2H6zM16,16.5V20H8v-3.5l4,-4 4,4zM12,11.5l-4,-4V4h8v3.5l-4,4z" />
+    <group
+        android:scaleX="0.5714"
+        android:scaleY="0.5714"
+        android:translateX="3.4286"
+        android:translateY="2">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M6.375 32.929C3.161 32.488 3.260 27.989 6.574 23.887C6.957 23.413 8.586 21.763 10.537 19.875C12.725 17.756 12.600 16.929 9.689 14.250C6.877 11.663 5.767 10.343 4.933 8.594C3.264 5.094 3.913 2.387 6.500 2.061C7.517 1.933 23.450 2.010 23.906 2.145C26.827 3.012 26.587 7.298 23.404 11.125C22.771 11.886 21.527 13.133 20.062 14.477C17.333 16.982 17.285 17.872 19.754 20.184C24.925 25.026 26.371 27.595 25.845 31.000C25.618 32.472 25.345 32.706 23.625 32.908C22.728 33.014 7.130 33.032 6.375 32.929ZM21.028 30.632C21.621 30.435 21.859 29.933 21.622 29.382C21.443 28.966 21.098 28.653 19.670 27.615C15.364 24.486 15.655 25.038 15.660 20.000C15.665 15.085 15.606 15.245 18.214 13.062C19.911 11.641 20.190 10.709 19.020 10.369C18.441 10.201 11.175 10.244 10.799 10.418C9.714 10.918 10.109 11.720 12.358 13.587C13.572 14.594 13.880 14.998 14.178 15.968C14.300 16.367 14.364 23.167 14.251 23.712C14.022 24.816 13.613 25.226 10.500 27.469C9.344 28.302 8.818 28.721 8.602 28.980C7.948 29.763 8.254 30.535 9.279 30.689C9.865 30.778 20.749 30.724 21.028 30.632Z" />
+    </group>
 </vector>
