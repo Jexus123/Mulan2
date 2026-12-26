@@ -1,23 +1,25 @@
-# OpenMinis
+# Mulan2
+
+**Mulan2** is a private fork of [OpenMinis](https://github.com/OpenMinis/OpenMinis), kept under GPL-3.0 with upstream attribution preserved. It is the working copy for improvements to the OpenMinis codebase.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android-lightgrey.svg)](#beta-programme)
 
 **Your private, on-device AI agent.**
 
-OpenMinis brings leading models — Claude, GPT, Gemini and more — into a native
+Mulan2 brings leading models — Claude, GPT, Gemini and more — into a native
 mobile experience, and gives them a real computer to work with: a full Linux
 shell running on your device, browser automation, extensible skills, persistent
 memory, and deep system integration.
 
-It is free, and fully open source.
+Mulan2 keeps the upstream GPL-3.0 licence and notices; see [License](#license) below.
 
 **We believe that in the age of AI, technical design and code are no longer
 where a product's advantage lies. The best agent emerges from a tight feedback
 loop with the people who use it — their expectations and their reports are
 what converge on the product.**
 
-Official website: **[openminis.app](https://openminis.app)**
+Upstream project: **[openminis.app](https://openminis.app)**
 
 <a href="https://apps.apple.com/app/id6759188481">
   <img alt="Download on the App Store" height="48" src="assets/badge-appstore.svg" />
@@ -27,7 +29,7 @@ Official website: **[openminis.app](https://openminis.app)**
   <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
 </a>
 
-![Minis on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
+![OpenMinis (upstream) on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
 
 ---
 
@@ -45,19 +47,19 @@ Official website: **[openminis.app](https://openminis.app)**
 
 ---
 
-## What you can do with Minis
+## What you can do with Mulan2
 
 A few things people actually use it for:
 
-- **Photograph a meal, log the nutrition** — Minis identifies the dishes, estimates
+- **Photograph a meal, log the nutrition** — Mulan2 identifies the dishes, estimates
   calories and macros, and writes them to Apple Health.
-- **Wake up to your timeline** — Shortcuts triggers Minis to fetch your X timeline,
+- **Wake up to your timeline** — Shortcuts triggers Mulan2 to fetch your X timeline,
   summarise it, synthesise speech, and play it as your alarm.
 - **Turn group chatter into tasks** — pull messages from a Telegram group, extract
   bugs and action items, deduplicate them, and file them into Apple Reminders.
 - **Mount your Obsidian vault** — research, clean up and write Markdown notes back
   into the vault as a normal workspace.
-- **Share anything into a calendar event** — send a page or message to Minis via the
+- **Share anything into a calendar event** — send a page or message to Mulan2 via the
   iOS Share Sheet and it creates the event, time and place included.
 
 **→ [OpenMinis/AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** — a curated,
@@ -73,9 +75,9 @@ references and assets — that the agent loads on demand when a request matches 
 Metadata stays in context for triggering; the body and bundled resources load only
 when the skill is actually used.
 
-Minis has its own tool system, but it does not require skills written specifically
+Mulan2 keeps the Minis tool system, but it does not require skills written specifically
 for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run in
-Minis as-is.** Skills that have been adapted to Minis' tools simply run better —
+Mulan2 as-is.** Skills that have been adapted to Minis' tools simply run better —
 they can reach the Linux shell, device integrations and native offloads directly.
 
 **→ [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — skills
@@ -118,7 +120,7 @@ always carries the latest APK.
 
 ## Building from source
 
-Minis ships a Linux sandbox inside the app, so the native dependencies (iSH on
+Mulan2 ships a Linux sandbox inside the app, so the native dependencies (iSH on
 iOS, PRoot on Android, FFmpeg, LAME, rclone) and the Alpine rootfs are **built
 from source** rather than committed as binaries.
 
@@ -127,8 +129,8 @@ from source** rather than committed as binaries.
 The short version:
 
 ```sh
-git clone --recurse-submodules https://github.com/OpenMinis/OpenMinis.git
-cd OpenMinis
+git clone --recurse-submodules https://github.com/cedrickfavour2000-source/Mulan2.git
+cd Mulan2
 
 # iOS  — needs Go 1.25+ and Xcode's Metal Toolchain
 #        (xcodebuild -downloadComponent MetalToolchain)
@@ -143,6 +145,7 @@ open src/ios/Minis.xcodeproj
 ./deps/build_rclone_android.sh
 mkdir -p src/android/app/libs && cp deps/build/rclone/rclone.aar src/android/app/libs/
 cd src/android && ./gradlew :app:assembleDebug
+git remote add upstream https://github.com/OpenMinis/OpenMinis.git
 ```
 
 `BUILDING.md` covers the toolchain requirements per platform, the build-time
@@ -166,7 +169,7 @@ scripts/          Rootfs preparation and developer tooling
 
 ## Acknowledgements
 
-OpenMinis stands on a great deal of open-source work. Our thanks to the
+Mulan2 stands on OpenMinis and a great deal of open-source work. Our thanks to the
 maintainers of these projects — the full inventory, with versions and license
 terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
@@ -200,7 +203,7 @@ Apple / Swift Server Workgroup packages (Apache-2.0).
 
 ## License
 
-OpenMinis is licensed under the **[GNU General Public License v3.0](LICENSE)**.
+Mulan2 is licensed under the **[GNU General Public License v3.0](LICENSE)**, as a fork of OpenMinis. Upstream copyright notices, the full GPL text, and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) are retained unchanged.
 
 The app links GPL-licensed components — [iSH](https://github.com/OpenMinis/ish-arm64)
 (GPLv3) and [PRoot](https://github.com/OpenMinis/proot) (GPLv2) — so the combined
@@ -212,11 +215,22 @@ work is distributed under GPLv3. Bundled third-party licenses are listed in
 ## Community
 
 - **Telegram**: [Join the group](https://t.me/+2NzhOJuzRyI1YmM1)
-- **Issues**: Bug reports, feature requests and discussion via
+- **Upstream issues**: Bug reports, feature requests and discussion via upstream
   [GitHub Issues](https://github.com/OpenMinis/OpenMinis/issues)
 
-This repository is a mirror of a private development tree, so it **does not
-accept pull requests** — there is nowhere for them to land. Issues are the way
-to shape the product, and [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
-and [MinisSkills](https://github.com/OpenMinis/MinisSkills) both do take
+Mulan2 is a private fork. Upstream OpenMinis is a mirror of a private development
+tree and **does not accept pull requests**; this fork keeps that upstream attribution
+and licence intact. [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
+and [MinisSkills](https://github.com/OpenMinis/MinisSkills) both take
 contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Naming retained on purpose
+
+Changing a fork's display name is safe; changing its installed identity is not.
+Mulan2 therefore keeps upstream build-sensitive identifiers unchanged for now:
+the iOS bundle/application-group/iCloud identifiers (`com.openminis.app`,
+`group.com.openminis.app`, `iCloud.com.openminis.app`), the Android namespace and
+`applicationId` (`com.openminis.app`), Xcode targets/schemes (`Minis`,
+`MinisShare`, `MinisFileProvider`, tests), the `minis://` URL scheme, and
+`/var/minis` workspace paths. Renaming any of those is a separate migration
+with install/sync/data-loss consequences, not part of this rebrand.

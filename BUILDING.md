@@ -1,6 +1,11 @@
-# Building Minis
+# Building Mulan2
 
-Minis ships a full Linux sandbox inside the app, so a first build is not just
+Mulan2 is a private fork of OpenMinis. The build steps below are the upstream
+OpenMinis build, with only the clone name changed; Xcode targets/schemes and
+Android package identifiers are intentionally retained (see README, "Naming
+retained on purpose").
+
+Mulan2 ships a full Linux sandbox inside the app, so a first build is not just
 "open the project and press Run": the native dependencies (iSH on iOS, PRoot on
 Android, FFmpeg, LAME) and the Alpine rootfs are **built from source by the
 scripts in `deps/`**, not committed as binaries. Budget ~30–60 minutes for the
@@ -18,8 +23,8 @@ Clone with submodules — the iSH and PRoot forks are submodules, and a clone
 without them will fail at the native build step:
 
 ```sh
-git clone --recurse-submodules https://github.com/OpenMinis/OpenMinis.git
-cd OpenMinis
+git clone --recurse-submodules https://github.com/cedrickfavour2000-source/Mulan2.git
+cd Mulan2
 
 # Already cloned without --recurse-submodules?
 git submodule update --init --recursive
@@ -309,7 +314,7 @@ from the customization file; see [Build-time customization](#build-time-customiz
 
 ## Licensing note
 
-Minis is **GPLv3** because it links iSH (GPLv3) and PRoot (GPLv2). If you
+Mulan2 (a fork of OpenMinis) is **GPLv3** because it links iSH (GPLv3) and PRoot (GPLv2). If you
 change how the native dependencies are built, keep FFmpeg on its LGPL
 configuration and preserve the vendored `LICENSE` files. See
 [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

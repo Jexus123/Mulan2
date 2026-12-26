@@ -1,30 +1,26 @@
 # Contributing
 
-Thanks for your interest in Minis.
+Thanks for your interest in Mulan2, a private GPL-3.0 fork of OpenMinis.
 
-## We do not accept pull requests
+## Pull requests
 
-This repository is a **mirror**. Development happens in a private tree and is
-published here on each release, so a pull request opened against this
-repository has nowhere to land — merging it would be overwritten by the next
-sync, and we cannot merge it upstream either.
-
-Please do not spend your time preparing one. If you have already opened a PR,
-we will close it with a pointer back to this document; that is not a judgement
-on the work.
+Upstream OpenMinis is a **mirror** and does not accept pull requests. This
+private Mulan2 fork is the working copy: collaborators may open pull requests
+here. Changes made here are not automatically merged upstream, and upstream
+attribution/licence notices must be preserved.
 
 ## What we do want
 
 Everything else. The product is shaped by what people report:
 
-- **[Open an issue](https://github.com/OpenMinis/OpenMinis/issues)** — bugs,
+- **[Open an upstream issue](https://github.com/OpenMinis/OpenMinis/issues)** — bugs,
   crashes, papercuts, feature requests, questions about behaviour. A clear
   report is worth more to us than a patch, because it tells us what to build.
 - **Share what you have built** — real workflows and use cases go in
   **[AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)**, which does
   take contributions.
 - **Write a skill** — **[MinisSkills](https://github.com/OpenMinis/MinisSkills)**
-  also takes contributions, and skills are how most people extend Minis
+  also takes contributions, and skills are how most people extend Minis/Mulan2
   without touching the app at all.
 - **Talk to us** — the [Telegram group](https://t.me/+2NzhOJuzRyI1YmM1) is
   where most day-to-day discussion happens.
@@ -45,4 +41,4 @@ The code is GPLv3. You are free to fork it, modify it and run your own build —
 see [BUILDING.md](BUILDING.md). The licence obliges you to publish the source
 of anything you distribute, and to keep it under GPLv3.
 
-We simply do not merge changes back through this repository.
+Changes made in this fork are not merged back automatically; upstream OpenMinis does not accept pull requests through its mirror.
