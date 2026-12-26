@@ -1,6 +1,6 @@
 //
 //  FolderAlertsModifier.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Folder rename / dissolve / delete alerts, kept out of ContentView.body so
 //  the body stays within the type-checker's budget.

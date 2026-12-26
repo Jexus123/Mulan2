@@ -7,7 +7,7 @@ import UIKit
 private let logger = AppLogger(category: "Handoff")
 
 /// [FEAT-261105-15 M2] Builds a handoff package
-/// for the chosen chats and what they depend on, as a `.minisbak` file the
+/// for the chosen chats and what they depend on, as a `.mulan2bak` file the
 /// user shares (Save to Files, AirDrop, any app). P1 sends the same bytes over
 /// the local network.
 ///
@@ -73,7 +73,7 @@ enum HandoffExporter {
         var perSession: [String: [String]] = [:]
         /// [edge cases M10] Existing shared-folder files the chats refer to.
         var sharedPaths: Set<String> = []
-        /// [edge cases M10] Chats that refer to /var/minis/mounts/.
+        /// [edge cases M10] Chats that refer to /var/mulan2/mounts/.
         var mountSessions: Set<String> = []
     }
 
@@ -115,7 +115,7 @@ enum HandoffExporter {
             }
             let messages = await store.loadMessages(sessionId: sid)
             // [cards] Tool inputs are stored as JSON text, where "/" is often
-            // escaped as "\/" ("\/var\/minis\/skills\/x\/SKILL.md"), so the
+            // escaped as "\/" ("\/var\/mulan2\/skills\/x\/SKILL.md"), so the
             // path match below never hit and no read skill was found.
             let inputs = messages.flatMap { m in m.parts.compactMap { p -> String? in
                 if case .toolUse(let u) = p { return u.input.replacingOccurrences(of: "\\/", with: "/") } else { return nil } } }
@@ -208,16 +208,16 @@ enum HandoffExporter {
         AppDirectories.applicationSupport.appendingPathComponent("Handoff/Outgoing", isDirectory: true)
     }
 
-    /// `Minis Handoff - <first title> - 2027-01-15 0800.minisbak`, filesystem-safe.
+    /// `Mulan2 Handoff - <first title> - 2027-01-15 0800.mulan2bak`, filesystem-safe.
     static func fileName(for items: [HandoffItem], at date: Date) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd HHmm"
-        let first = items.first { $0.knownKind == .session }?.title ?? items.first?.title ?? "Minis"
+        let first = items.first { $0.knownKind == .session }?.title ?? items.first?.title ?? "Mulan2"
         let safe = first.unicodeScalars.map { CharacterSet(charactersIn: "/\\:*?\"<>|\n\r\t").contains($0) ? "_" : String($0) }
             .joined().prefix(40).trimmingCharacters(in: .whitespaces)
         let more = items.count > 1 ? " +\(items.count - 1)" : ""
-        return "Minis Handoff - \(safe.isEmpty ? "Minis" : safe)\(more) - \(f.string(from: date)).\(BackupFormat.fileExtension)"
+        return "Mulan2 Handoff - \(safe.isEmpty ? "Mulan2" : safe)\(more) - \(f.string(from: date)).\(BackupFormat.fileExtension)"
     }
 
     // MARK: Items
@@ -253,7 +253,7 @@ enum HandoffExporter {
             out.sessionIds.append(sid)
             let index = messages.map { HandoffItem.MessageIndex(id: $0.id, createdAtMs: HandoffContentHash.milliseconds($0.createdAt),
                                                                 sortHint: $0.sortOrder) }
-            let dir = AIChatViewModel.minisPersistentBase.appendingPathComponent(sid, isDirectory: true)
+            let dir = AIChatViewModel.mulan2PersistentBase.appendingPathComponent(sid, isDirectory: true)
             out.items.append(HandoffItem(
                 id: HandoffItem.itemId(.session, sid), kind: .session,
                 title: session.title ?? AppLocalized("New Chat"), updatedAt: session.updatedAt,
@@ -303,7 +303,7 @@ enum HandoffExporter {
         }
 
         // Memory and soul.
-        let memDir = AIChatViewModel.minisMemoryPersistentDir
+        let memDir = AIChatViewModel.mulan2MemoryPersistentDir
         for name in s.memoryFiles.sorted() {
             let url = memDir.appendingPathComponent(name)
             guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }

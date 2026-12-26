@@ -1,6 +1,6 @@
 //
 //  FloatingWindowChrome.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] The layer that draws the floating windows' icons.
 //

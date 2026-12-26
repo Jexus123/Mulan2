@@ -1,6 +1,6 @@
 //
 //  ChatVerticalBarItems.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261025-03] The chat page's bottom group in iPhone Duo's vertical bar:
 //  the two scroll jumps and read replies.
@@ -70,7 +70,7 @@ struct ChatVerticalBarItems: View, Equatable {
                         }
                         ReadRepliesBarItem(onSetEnabled: onSetReadReplies)
                     }
-                    .minisVisibilityPriority(.highest)
+                    .mulan2VisibilityPriority(.highest)
                 }
             }
     }

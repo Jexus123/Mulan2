@@ -1,6 +1,6 @@
 //
 //  UnreadPartition.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261024-04] The Unread section's pure functions: which chats the
 //  section at the top of the home list mirrors (`UnreadPartition.partition`,
@@ -14,7 +14,7 @@
 
 import Foundation
 
-// Kept free of app types so MinisTests/Standalone/UnreadPartitionTests.swift
+// Kept free of app types so Mulan2Tests/Standalone/UnreadPartitionTests.swift
 // can compile it as is.
 // BEGIN UnreadPartition
 /// Which chats the Unread section mirrors at the top of the list.

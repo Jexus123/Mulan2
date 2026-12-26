@@ -7,12 +7,12 @@ import SwiftUI
 /// Structured metadata for a user-attached file (image, document, etc.).
 struct AttachmentMeta: Identifiable, Equatable {
     let id = UUID()
-    /// Linux path, e.g. `/var/minis/attachments/uploads/photo.jpg`
+    /// Linux path, e.g. `/var/mulan2/attachments/uploads/photo.jpg`
     let path: String
     let size: Int
     let modified: Date
     /// Card label override for files whose on-disk name is an opaque UUID
-    /// (pasted-text refs). `path` must keep the REAL name — the minis://
+    /// (pasted-text refs). `path` must keep the REAL name — the mulan2://
     /// resolver looks files up by it — so the human-readable name travels
     /// separately. nil = show the path's last component as before.
     var displayName: String? = nil
@@ -24,11 +24,11 @@ struct AttachmentMeta: Identifiable, Equatable {
     var pastedId: Int? = nil
     var pastedCharCount: Int? = nil
 
-    /// Derive a `minis://` URL from the Linux path.
-    var minisURL: String {
-        guard path.hasPrefix("/var/minis/") else { return path }
-        let rel = String(path.dropFirst("/var/minis/".count))
-        return "minis://\(rel)"
+    /// Derive a `mulan2://` URL from the Linux path.
+    var mulan2URL: String {
+        guard path.hasPrefix("/var/mulan2/") else { return path }
+        let rel = String(path.dropFirst("/var/mulan2/".count))
+        return "mulan2://\(rel)"
     }
 
     var fileName: String {
@@ -143,7 +143,7 @@ final class ChatMessage: Identifiable, ObservableObject {
         // Every snapshot pass reads this for every row (height estimate, turn
         // anchors, cell config), and each read re-parsed the whole envelope:
         // 0.74 s of main-thread CPU in a 3-minute session, inside 0.5-0.7 s
-        // stalls (Minis-1.16-1.trace). Memoise against the exact content it
+        // stalls (Mulan2-1.16-1.trace). Memoise against the exact content it
         // was parsed from, so an edited content always re-parses. Main thread
         // only: a few readers run off-main, and they keep the plain parse
         // rather than racing on the memo.
@@ -233,7 +233,7 @@ struct QueuedPrompt: Identifiable {
     /// exact ids, keeping the birth-time card paths valid.
     var pastePlan: [Int: String] = [:]
     /// [T-p2-gentle-job-injection] True for prompts injected by a background
-    /// job (helper completion, minis-scheduled fire). A user's own follow-up
+    /// job (helper completion, mulan2-scheduled fire). A user's own follow-up
     /// interrupts the running plan at the next tool boundary; a job result is
     /// not urgent and must wait until the loop has fully converged.
     var deferUntilIdle: Bool = false

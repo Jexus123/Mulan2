@@ -1,6 +1,6 @@
 //
 //  FloatingGlassControls.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03 D1] The glass of the floating window's controls, styled
 //  after the system Picture in Picture window. [G10] The floating frame and

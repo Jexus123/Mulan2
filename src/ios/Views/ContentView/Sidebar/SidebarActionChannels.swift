@@ -1,6 +1,6 @@
 //
 //  SidebarActionChannels.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Action channels between closure-free row / FAB views and ContentView.
 //

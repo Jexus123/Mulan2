@@ -1,6 +1,6 @@
 //
 //  SpeedTier+Display.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  SpeedTier display strings and SF Symbols for the speed menu and the
 //  navigation-bar badge.

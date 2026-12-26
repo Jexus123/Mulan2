@@ -64,7 +64,7 @@ struct ProviderInstanceDetailView: View {
             }
         }
         .sheet(item: $quotaConsoleURL) { url in
-            MinisLinkPreviewView(url: url, browserPool: nil)
+            Mulan2LinkPreviewView(url: url, browserPool: nil)
         }
         .sheet(item: $thinkingEditorRequest) { req in
             ThinkingRuleEditorView(
@@ -721,7 +721,7 @@ struct ProviderInstanceDetailView: View {
         } header: {
             Text(AppLocalized("Custom User-Agent"))
         } footer: {
-            Text(AppLocalized("Override the User-Agent header sent to this endpoint. Leave empty to use the Minis default. Useful for relays that only accept specific clients (e.g. \"claude-cli/1.0\")."))
+            Text(AppLocalized("Override the User-Agent header sent to this endpoint. Leave empty to use the Mulan2 default. Useful for relays that only accept specific clients (e.g. \"claude-cli/1.0\")."))
         }
     }
 
@@ -1002,7 +1002,7 @@ struct ProviderInstanceDetailView: View {
         .contextMenu {
             Button {
                 Pasteboard.string = "entry:\(entry.compositeKey)"
-                MinisToast.show(AppLocalized("Copied: \(entry.model.displayName)"))
+                Mulan2Toast.show(AppLocalized("Copied: \(entry.model.displayName)"))
             } label: {
                 Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
             }

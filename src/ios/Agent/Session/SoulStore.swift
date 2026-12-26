@@ -115,7 +115,7 @@ enum SoulIconImage {
     }
 }
 
-/// [T-soul-icon-config-images] Turns whatever `minis-config set soul.icon`
+/// [T-soul-icon-config-images] Turns whatever `mulan2-config set soul.icon`
 /// was given into a stored icon value, so the tool and the Settings picker
 /// end up applying the SAME rules.
 ///
@@ -174,8 +174,8 @@ enum SoulIconSource {
                 return "no file at \(p)"
             case .outsideAllowedDirs(let p):
                 return "\(p) is outside the directories this tool may read. "
-                     + "Use a minis:// URL (e.g. minis://attachments/icon.png) "
-                     + "or a path under the session's minis directories."
+                     + "Use a mulan2:// URL (e.g. mulan2://attachments/icon.png) "
+                     + "or a path under the session's mulan2 directories."
             case .badURL(let s):
                 return "couldn't parse '\(s)' as an image source"
             case .blockedHost(let h):
@@ -199,7 +199,7 @@ enum SoulIconSource {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if s.isEmpty { return false }
         if s.hasPrefix("data:") { return true }
-        if s.hasPrefix("minis://") { return true }
+        if s.hasPrefix("mulan2://") { return true }
         if s.hasPrefix("http://") || s.hasPrefix("https://") { return true }
         if s.hasPrefix("/") || s.hasPrefix("~/") { return true }
         // A bare base64 blob: long, and only base64 characters. The length
@@ -221,8 +221,8 @@ enum SoulIconSource {
         let data: Data
         if s.hasPrefix("data:") {
             data = try decodeDataURI(s)
-        } else if s.hasPrefix("minis://") {
-            data = try readMinisURL(s)
+        } else if s.hasPrefix("mulan2://") {
+            data = try readMulan2URL(s)
         } else if s.hasPrefix("http://") || s.hasPrefix("https://") {
             data = try await download(s)
         } else if s.hasPrefix("/") || s.hasPrefix("~/") {
@@ -277,17 +277,17 @@ enum SoulIconSource {
         return d
     }
 
-    /// `minis://` goes through the app's own resolver, which is what enforces
+    /// `mulan2://` goes through the app's own resolver, which is what enforces
     /// session scoping — this must not reach into another session's files.
-    private static func readMinisURL(_ s: String) throws -> Data {
+    private static func readMulan2URL(_ s: String) throws -> Data {
         guard let url = URL(string: s) else { throw SourceError.badURL(s) }
-        guard let fileURL = AIChatViewModel.resolveMinisURL(url) else {
+        guard let fileURL = AIChatViewModel.resolveMulan2URL(url) else {
             throw SourceError.notFound(s)
         }
         return try readFile(at: fileURL, label: s)
     }
 
-    /// A raw filesystem path is accepted only inside the minis persistent
+    /// A raw filesystem path is accepted only inside the mulan2 persistent
     /// tree. Everything else in the container (Keychain-adjacent plists, other
     /// apps' shared data, the rootfs) stays unreadable through this tool.
     private static func readLocalPath(_ s: String) throws -> Data {
@@ -314,15 +314,15 @@ enum SoulIconSource {
     }
 
     /// The directories a config-driven read may touch. Session-scoped dirs use
-    /// the ACTIVE session only, matching `resolveMinisURL`'s isolation rule.
+    /// the ACTIVE session only, matching `resolveMulan2URL`'s isolation rule.
     private static func allowedRoots() -> [URL] {
         var roots: [URL] = [
-            AIChatViewModel.minisSkillsPersistentDir,
-            AIChatViewModel.minisMemoryPersistentDir,
-            AIChatViewModel.minisSharedPersistentDir,
+            AIChatViewModel.mulan2SkillsPersistentDir,
+            AIChatViewModel.mulan2MemoryPersistentDir,
+            AIChatViewModel.mulan2SharedPersistentDir,
         ]
         if let sid = AIChatViewModel.activeSessionId {
-            roots.append(AIChatViewModel.minisPersistentBase
+            roots.append(AIChatViewModel.mulan2PersistentBase
                 .appendingPathComponent(sid, isDirectory: true))
         }
         return roots
@@ -547,7 +547,7 @@ struct SoulMetadata: Equatable {
     var displayEmoji: String { "✨" }
 
     static let `default` = SoulMetadata(
-        name: "Minis",
+        name: "Mulan2",
         // Default emoji is intentionally empty — the UI uses the fixed
         // `displayEmoji` sparkle and serialize() no longer writes the
         // `emoji:` line. Kept on the struct only so the parser can
@@ -708,16 +708,16 @@ enum SoulBodyLimitCheck: Equatable {
     }
 }
 
-// MARK: - [T-soul-diag] Diagnostics for "the chat shows Minis, Settings shows the real name"
+// MARK: - [T-soul-diag] Diagnostics for "the chat shows Mulan2, Settings shows the real name"
 //
 // The chat title, composer placeholder and assistant header read
 // `SoulStore.cachedMetadata`; Settings > Soul, the system prompt and
-// minis-config read SOUL.md itself. On one migrated device the first group
+// mulan2-config read SOUL.md itself. On one migrated device the first group
 // stayed on the default after a cold start while the second was right, and
 // nothing in the code explains it - none of this path logged anything.
 //
 // These lines only observe, and they go to the one log the user exports:
-// `minis-*.log`, through `AppLogger`, prefixed `[Soul]`.
+// `mulan2-*.log`, through `AppLogger`, prefixed `[Soul]`.
 //
 // The catch is timing. That file is written only while log capture runs, and
 // capture starts in the root view's onAppear - AFTER the `App.init` cache
@@ -742,7 +742,7 @@ enum SoulDiag {
         let thread: String
         let text: String
         /// Whether log capture was running when the line was logged, i.e.
-        /// whether it is already in minis-*.log.
+        /// whether it is already in mulan2-*.log.
         var inLog: Bool
     }
 
@@ -813,7 +813,7 @@ enum SoulDiag {
     }
 
     /// The ring, newest last, for the `soul.cache` debug RPC. "~" marks a
-    /// line that has not reached minis-*.log.
+    /// line that has not reached mulan2-*.log.
     static func recentLines(_ limit: Int = 120) -> [String] {
         lock.lock(); defer { lock.unlock() }
         return ring.suffix(limit).map {
@@ -905,12 +905,12 @@ enum SoulDiag {
 
     /// The name a view takes from the cache when it is created, logged when it
     /// differs from what that site last saw. Returns exactly what the site
-    /// computed before: the cached name, or "Minis" when it is empty.
+    /// computed before: the cached name, or "Mulan2" when it is empty.
     @MainActor
     static func nameForUI(_ site: String, trimmed: Bool = false) -> String {
         let raw = SoulStore.cachedMetadata.name
         let n = trimmed ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : raw
-        let shown = n.isEmpty ? "Minis" : n
+        let shown = n.isEmpty ? "Mulan2" : n
         logOnChange("ui." + site, shown, "\(site): shows \"\(shown)\" (cache \(describe(SoulStore.cachedMetadata)))")
         return shown
     }
@@ -943,7 +943,7 @@ enum SoulDiag {
 enum SoulStore {
 
     static var fileURL: URL {
-        AIChatViewModel.minisMemoryPersistentDir.appendingPathComponent("SOUL.md")
+        AIChatViewModel.mulan2MemoryPersistentDir.appendingPathComponent("SOUL.md")
     }
 
     // MARK: - [T-soul-icon-sidecar] Icon sidecar file
@@ -951,14 +951,14 @@ enum SoulStore {
     // A picked avatar is ~20 KB of base64. Held inline in the frontmatter it
     // made SOUL.md a ~20 KB file whose bulk is one unreadable line, which is a
     // problem in three separate places: anything that reads the file as text
-    // (a misread by minis-config, a debug dump, a diff) drags the payload with
+    // (a misread by mulan2-config, a debug dump, a diff) drags the payload with
     // it; the whole blob rides every `contentMarkdown` sync record; and a
     // user opening SOUL.md in the file browser sees noise instead of their
     // persona.
     //
     // So the BYTES live in `SOUL.icon.png` beside SOUL.md, and the frontmatter
     // holds the filename. In memory `SoulMetadata.icon` still carries the data
-    // URI exactly as before — every consumer (SoulIconView, minis-config's
+    // URI exactly as before — every consumer (SoulIconView, mulan2-config's
     // `<image>` summary, the Settings picker) is unchanged. The split happens
     // only at the disk boundary: `load()` folds the sidecar back in,
     // `save()` writes it out.
@@ -969,7 +969,7 @@ enum SoulStore {
 
     /// URL of the PNG sidecar holding the icon bytes.
     static var iconFileURL: URL {
-        AIChatViewModel.minisMemoryPersistentDir
+        AIChatViewModel.mulan2MemoryPersistentDir
             .appendingPathComponent(SoulIconImage.sidecarName)
     }
 
@@ -1038,7 +1038,7 @@ enum SoulStore {
     // MARK: - Body length rules (unified token count)
     //
     // The personality body has a single hard cap of 3000 tokens, applied
-    // at every write surface (Settings UI Save button, minis-config writer,
+    // at every write surface (Settings UI Save button, mulan2-config writer,
     // and the prompt-build-time fallback in `SystemPromptBuilder`).
     //
     // Counting rules — see `tokenCount(_:)`:
@@ -1146,7 +1146,7 @@ enum SoulStore {
     /// style / lang) is seeded.
     static let defaultContent: String = """
     ---
-    name: "Minis"
+    name: "Mulan2"
     style: ""
     lang: "auto"
     ---
@@ -1221,7 +1221,7 @@ enum SoulStore {
     /// Soul. One that cannot be read yet (before the first unlock after a
     /// reboot) keeps what the cache holds and refreshes again when protected
     /// data opens: setting `.default` there left the chat title, avatar and
-    /// typing indicator on "Minis" for the rest of the process, while
+    /// typing indicator on "Mulan2" for the rest of the process, while
     /// Settings (which reads the file) showed the real name - only a save
     /// fixed it.
     @MainActor
@@ -1385,7 +1385,7 @@ enum SoulStore {
 extension Notification.Name {
     /// Posted on the main thread whenever SOUL.md has been (re-)written
     /// via SoulStore. Listeners refresh derived UI state.
-    static let soulMdChanged = Notification.Name("MinisSoulMdChanged")
+    static let soulMdChanged = Notification.Name("Mulan2SoulMdChanged")
 }
 
 // MARK: - System prompt composition
@@ -1397,7 +1397,7 @@ enum SystemPromptBuilder {
     /// The identity sentence template. `{name}` is substituted from the
     /// SOUL metadata. This wording is owned by the app — users never see
     /// it in the Personality editor, and it's stable so model-side
-    /// expectations ("Minis, capable AI assistant, iSH Linux shell")
+    /// expectations ("Mulan2, capable AI assistant, iSH Linux shell")
     /// stay intact regardless of what the user writes in SOUL.md.
     ///
     /// IMPORTANT: keep this sentence in sync with the original literal
@@ -1434,7 +1434,7 @@ enum SystemPromptBuilder {
         let name: String = {
             let n = (file?.metadata.name ?? SoulMetadata.default.name)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            return n.isEmpty ? "Minis" : n
+            return n.isEmpty ? "Mulan2" : n
         }()
         let style: String = (file?.metadata.style ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1451,7 +1451,7 @@ enum SystemPromptBuilder {
         let soulEditHint =
             "---\n" +
             "SOUL.md fields (name / icon / style / lang / body) can be edited two ways:\n" +
-            "1. Tool: call `minis-config` to propose changes (user must approve).\n" +
+            "1. Tool: call `mulan2-config` to propose changes (user must approve).\n" +
             "2. UI: ask the user to go to Settings → Soul to edit directly.\n" +
             "Pick whichever the user finds easier in context. Do not say you cannot change your personality."
 
@@ -1533,9 +1533,9 @@ enum SystemPromptBuilder {
 
 // MARK: - Reusable SwiftUI text view
 
-/// Renders the current SOUL.md `name` (falling back to "Minis") and
+/// Renders the current SOUL.md `name` (falling back to "Mulan2") and
 /// auto-refreshes whenever SoulStore posts `.soulMdChanged`. Use this in
-/// any place that previously hard-coded "Minis" as a label.
+/// any place that previously hard-coded "Mulan2" as a label.
 @MainActor
 struct AssistantSoulName: View {
     @State private var name: String = SoulDiag.nameForUI("AssistantSoulName.init")

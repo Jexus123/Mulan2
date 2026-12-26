@@ -1,11 +1,11 @@
 //
 //  ToolFoldPlanner.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-fold-consecutive-tools] Decides which runs of consecutive tool calls in
 //  one assistant message the message list folds into a single "Ran N tools"
 //  row. Pure: it sees only a compact description of each block, so the rule
-//  is unit-tested without the list (MinisTests/Standalone/ToolFoldPlannerTests).
+//  is unit-tested without the list (Mulan2Tests/Standalone/ToolFoldPlannerTests).
 //
 
 import Foundation
@@ -420,7 +420,7 @@ extension ToolFoldPlanner {
     /// Settings key for the feature.
     static let settingsKey = "chat.foldConsecutiveTools"
     /// [PAR-261022-04] ON unless the user turned it off, as on Windows and
-    /// Android. MinisApp registers this as the UserDefaults default; every
+    /// Android. Mulan2App registers this as the UserDefaults default; every
     /// read site falls back to the same value.
     static let defaultValue = true
 

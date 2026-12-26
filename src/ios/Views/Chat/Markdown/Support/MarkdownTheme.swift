@@ -1,16 +1,16 @@
 //
 //  MarkdownTheme.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Visual vocabulary of rendered markdown.
 //
 //  - NSAttributedString.Key extensions: attributes the renderer writes and
-//    MinisLayoutManager / the text view read back (inline code background and
+//    Mulan2LayoutManager / the text view read back (inline code background and
 //    text, blockquote depth).
-//  - minisInlineCodeBackgroundColor: the single source of the inline-code pill
-//    colour, shared by the theme, MinisLayoutManager (the paint site) and table
+//  - mulan2InlineCodeBackgroundColor: the single source of the inline-code pill
+//    colour, shared by the theme, Mulan2LayoutManager (the paint site) and table
 //    cells, so they cannot drift apart.
-//  - SelectableMarkdownTheme: UIKit mirror of the `.minisChat` MarkdownUI theme
+//  - SelectableMarkdownTheme: UIKit mirror of the `.mulan2Chat` MarkdownUI theme
 //    (fonts, colours, spacing). Attachments keep a copy of the theme they were
 //    rendered with.
 //  - renderMarkdownBlocks: one-shot render for callers outside the view, e.g.
@@ -29,9 +29,9 @@ import UIKit
 // MARK: - Custom Attributed String Keys
 
 extension NSAttributedString.Key {
-    static let inlineCodeBackground = NSAttributedString.Key("minisInlineCodeBackground")
-    static let inlineCodeText = NSAttributedString.Key("minisInlineCodeText")
-    static let blockquoteDepth = NSAttributedString.Key("minisBlockquoteDepth")
+    static let inlineCodeBackground = NSAttributedString.Key("mulan2InlineCodeBackground")
+    static let inlineCodeText = NSAttributedString.Key("mulan2InlineCodeText")
+    static let blockquoteDepth = NSAttributedString.Key("mulan2BlockquoteDepth")
 }
 
 // MARK: - SelectableMarkdownTheme
@@ -42,13 +42,13 @@ extension NSAttributedString.Key {
 /// (#F2F2F7); dark lifts to #3A3A3C (systemGray4's dark value) — systemGray6
 /// resolves to #1C1C1E in dark, indistinguishable from the near-black chat
 /// background, which made inline code read as bare orange text.
-let minisInlineCodeBackgroundColor = UIColor { traits in
+let mulan2InlineCodeBackgroundColor = UIColor { traits in
     traits.userInterfaceStyle == .dark
         ? UIColor(red: 0x3A / 255.0, green: 0x3A / 255.0, blue: 0x3C / 255.0, alpha: 1)
         : .systemGray6
 }
 
-/// Mirrors the `.minisChat` MarkdownUI theme using UIKit types.
+/// Mirrors the `.mulan2Chat` MarkdownUI theme using UIKit types.
 struct SelectableMarkdownTheme {
     let baseFontSize: CGFloat
     let codeBlockCornerRadius: CGFloat = 8
@@ -69,7 +69,7 @@ struct SelectableMarkdownTheme {
     var codeBlockTextColor: UIColor {
         UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.55, green: 0.95, blue: 0.55, alpha: 1) : .systemGreen }
     }
-    var inlineCodeBackground: UIColor { minisInlineCodeBackgroundColor }
+    var inlineCodeBackground: UIColor { mulan2InlineCodeBackgroundColor }
     var inlineCodeColor: UIColor { .systemOrange }
     var blockquoteBarColor: UIColor { UIColor.systemOrange.withAlphaComponent(0.5) }
     var tableBorderColor: UIColor { UIColor.label.withAlphaComponent(0.25) }

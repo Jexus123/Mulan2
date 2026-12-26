@@ -1,9 +1,8 @@
 # Building Mulan2
 
-Mulan2 is a private fork of OpenMinis. The build steps below are the upstream
-OpenMinis build, with only the clone name changed; Xcode targets/schemes and
-Android package identifiers are intentionally retained (see README, "Naming
-retained on purpose").
+Mulan2 is a private fork. The build steps below use the renamed Mulan2
+targets/schemes and Android package identifiers (see README, "Installed
+identifiers").
 
 Mulan2 ships a full Linux sandbox inside the app, so a first build is not just
 "open the project and press Run": the native dependencies (iSH on iOS, PRoot on
@@ -130,17 +129,17 @@ by hand.
 ### 2. Build the app
 
 ```sh
-open src/ios/Minis.xcodeproj
+open src/ios/Mulan2.xcodeproj
 ```
 
-Select the **Minis** scheme and build. For a device build, set your own team
+Select the **Mulan2** scheme and build. For a device build, set your own team
 under *Signing & Capabilities* — the project ships with an empty
 `DEVELOPMENT_TEAM`.
 
 From the command line:
 
 ```sh
-xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis \
+xcodebuild -project src/ios/Mulan2.xcodeproj -scheme Mulan2 \
            -configuration Debug -destination 'generic/platform=iOS' \
            CODE_SIGNING_ALLOWED=NO build
 ```
@@ -153,8 +152,8 @@ xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis \
 
 ### Targets
 
-`Minis` (app), `MinisShare` (share extension), `AgentWidgetExtension`,
-`MinisFileProvider`, plus `MinisTests` / `MinisUITests`.
+`Mulan2` (app), `Mulan2Share` (share extension), `AgentWidgetExtension`,
+`Mulan2FileProvider`, plus `Mulan2Tests` / `Mulan2UITests`.
 
 ---
 
@@ -237,12 +236,12 @@ It keeps developer tools enabled by default for the profiling harness. To build
 it with the debug RPC server, streaming probes and developer request log disabled:
 
 ```sh
-./gradlew -Pminis.perfDevTools=false :app:assembleGithubPerf
-./gradlew -Pminis.perfDevTools=false :app:testGithubPerfUnitTest
+./gradlew -Pmulan2.perfDevTools=false :app:assembleGithubPerf
+./gradlew -Pmulan2.perfDevTools=false :app:testGithubPerfUnitTest
 ```
 
 The APK is `app/build/outputs/apk/github/perf/app-github-perf.apk`.
-`minis.perfDevTools` applies only to `perf` and defaults to `true`; package identity,
+`mulan2.perfDevTools` applies only to `perf` and defaults to `true`; package identity,
 version and signing still follow the build configuration. Existing crash and
 resource diagnostics remain active. Measure CPU use and battery consumption on
 the target device with the same workload before attributing savings to this
@@ -314,7 +313,7 @@ from the customization file; see [Build-time customization](#build-time-customiz
 
 ## Licensing note
 
-Mulan2 (a fork of OpenMinis) is **GPLv3** because it links iSH (GPLv3) and PRoot (GPLv2). If you
+Mulan2 is **GPLv3** because it links iSH (GPLv3) and PRoot (GPLv2). If you
 change how the native dependencies are built, keep FFmpeg on its LGPL
 configuration and preserve the vendored `LICENSE` files. See
 [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

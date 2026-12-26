@@ -185,7 +185,7 @@ private enum GeminiModelsCache {
 
     private static var cacheDir: URL {
         AppDirectories.caches
-            .appendingPathComponent("com.openminis.app.gemini-models-cache", isDirectory: true)
+            .appendingPathComponent("com.mulan2.app.gemini-models-cache", isDirectory: true)
     }
 
     private static func cacheKey(for credential: String) -> String {

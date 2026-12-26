@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// [FEAT-261019-10] Settings › Network: whether `minis-bonjour` may find,
+/// [FEAT-261019-10] Settings › Network: whether `mulan2-bonjour` may find,
 /// publish and reach Bonjour services. A row of its own in Settings, not a
 /// page: it is one switch, and it does not depend on Network Routing.
 struct LocalDiscoveryToggle: View {
@@ -13,7 +13,7 @@ struct LocalDiscoveryToggle: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Local Discovery")
-                    Text("Lets programs in the shell find and reach Bonjour devices nearby (minis-bonjour). Off: they cannot browse, publish or connect.")
+                    Text("Lets programs in the shell find and reach Bonjour devices nearby (mulan2-bonjour). Off: they cannot browse, publish or connect.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

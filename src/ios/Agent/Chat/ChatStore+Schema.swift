@@ -1,6 +1,6 @@
 //
 //  ChatStore+Schema.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, database setup: opening the SQLite file, the schema
 //  (createTables), deferred migrations and one-off backfills / cleanups, and

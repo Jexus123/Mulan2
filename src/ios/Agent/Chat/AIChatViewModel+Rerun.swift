@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+Rerun.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, re-running from an earlier point: retry from a user
 //  message, delete from a message, retry from a tool block, and the shared
@@ -62,7 +62,7 @@ extension AIChatViewModel {
 
         // Replace attachments in the last user message of agentHistory if new ones are provided
         if let newAttachments = replacementAttachments, !newAttachments.isEmpty {
-            let uploadsDir = Self.minisUploadsDir(for: sessionId ?? "draft")
+            let uploadsDir = Self.mulan2UploadsDir(for: sessionId ?? "draft")
             let fm = FileManager.default
             try? fm.createDirectory(at: uploadsDir, withIntermediateDirectories: true)
             let nowStr = ISO8601DateFormatter().string(from: Date())
@@ -92,7 +92,7 @@ extension AIChatViewModel {
             // change on an item whose identity does not move, so the cached
             // value would be served until something else forced a relayout.
             if !newMetas.isEmpty {
-                NotificationCenter.default.post(name: .minisUserAttachmentsMounted,
+                NotificationCenter.default.post(name: .mulan2UserAttachmentsMounted,
                                                 object: messages[idx].id)
             }
         }

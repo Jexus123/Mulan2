@@ -1,6 +1,6 @@
 //
 //  BridgedAssistantBlockV3.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Cell content for one assistant block (text / thinking / tool / info), wraps
 //  AssistantBlockView, and owns the block's long-press menu (Copy All, Copy as
@@ -60,7 +60,7 @@ struct BridgedAssistantBlockV3: View {
                 Self.isUsageAnchor(block: block, in: message)
             },
             onShareMessages: { bridge.onShareMessages?() },
-            // [T-selection-menu-minis-tts] Selection-menu TTS: whole-reply
+            // [T-selection-menu-mulan2-tts] Selection-menu TTS: whole-reply
             // replay is suppressed while this reply is still streaming (same
             // rule as the overlay context menu); Read Selection stays available.
             onReadAloud: bridge.isStreaming ? nil : bridge.onReadAloud,

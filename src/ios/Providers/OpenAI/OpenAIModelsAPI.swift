@@ -449,7 +449,7 @@ enum OpenAIModelsAPI {
             // models still get `.imageInput` from the architecture block
             // above (or from models.dev / pattern inference downstream).
             var model = LLMModel(id: id, displayName: displayName, provider: "OpenAI", modalityOverride: modality)
-            // [OpenMinis#438] A gateway that reports its own limits is the
+            // [Mulan2#438] A gateway that reports its own limits is the
             // authority on them; `enrichModels` below and every later
             // re-enrichment only fill what it left out (see applyDevData).
             let limits = ModelListParsing.reportedLimits(of: item)
@@ -495,7 +495,7 @@ private enum OpenAIModelsCache {
 
     private static var cacheDir: URL {
         AppDirectories.caches
-            .appendingPathComponent("com.openminis.app.openai-models-cache", isDirectory: true)
+            .appendingPathComponent("com.mulan2.app.openai-models-cache", isDirectory: true)
     }
 
     private static func cacheKey(for credential: String) -> String {
@@ -633,7 +633,7 @@ enum ModelListParsing {
         s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// [OpenMinis#438] The context window and output limit an entry reports
+    /// [Mulan2#438] The context window and output limit an entry reports
     /// about itself, each nil when absent. Read in order: top-level
     /// `context_length` / `context_window` / `contextWindow` /
     /// `max_context_length`, then `limit.context`, then OpenRouter-style

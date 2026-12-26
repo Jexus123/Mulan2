@@ -1,6 +1,6 @@
 //
 //  SelectableMarkdownTextView+BlockquoteBars.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: TextKit - SelectableMarkdownTextView, blockquote bars.
 //
@@ -28,7 +28,7 @@ extension SelectableMarkdownTextView {
     private func drawBlockquoteBars(in rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext(),
               let textStorage = self.textStorage as? NSTextStorage,
-              let layoutManager = self.layoutManager as? MinisLayoutManager else { return }
+              let layoutManager = self.layoutManager as? Mulan2LayoutManager else { return }
 
         let theme = SelectableMarkdownTheme()
         let fullRange = NSRange(location: 0, length: textStorage.length)
@@ -101,7 +101,7 @@ extension SelectableMarkdownTextView {
         //
         // The same fix was applied to MarkdownRenderView in e235132f, but that
         // view has no call sites; this is the copy the chat actually renders
-        // through, which is why OpenMinis#123 stayed reproducible after it.
+        // through, which is why Mulan2#123 stayed reproducible after it.
         for span in spans {
             let height = span.rect.maxY - span.rect.minY
             guard height > 1 else { continue }

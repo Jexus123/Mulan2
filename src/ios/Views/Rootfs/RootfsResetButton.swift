@@ -1,6 +1,6 @@
 //
 //  RootfsResetButton.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Quick reset button component for easy integration
 //

@@ -1,6 +1,6 @@
 //
 //  ComposerActionChannel.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Class relays that keep closures out of composer views: SendPrimaryActionBox
 //  (the send menu's tap action) and ComposerActionChannel (the composer's key

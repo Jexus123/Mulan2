@@ -1,6 +1,6 @@
 //
 //  VoiceCorrectionContext.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  voiceCorrectionContext(from:viewport:): the conversation context handed to
 //  voice-input correction (recent turns, the on-screen block, the newest

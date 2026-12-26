@@ -751,7 +751,7 @@ final class ViewModelCache {
         return vm
     }
 
-    // MARK: - Unsent new chats [OpenMinis#433]
+    // MARK: - Unsent new chats [Mulan2#433]
 
     /// New chats the user left with something typed but never sent, keyed by
     /// the model group the chat was opened for ("" = none).
@@ -764,7 +764,7 @@ final class ViewModelCache {
     /// the same group picks it up. Deliberately not a session row: writing one
     /// per abandoned draft would fill the list with empty sessions.
     ///
-    /// [OpenMinis#433 TTL] A parked draft is kept for `ParkedDrafts.lifetime`
+    /// [Mulan2#433 TTL] A parked draft is kept for `ParkedDrafts.lifetime`
     /// (15 minutes) from the moment it is parked, then dropped: a new chat
     /// opened hours later starts empty instead of showing stale text, and an
     /// abandoned draft (with its attachments) does not stay in memory.
@@ -1016,7 +1016,7 @@ final class ViewModelCache {
     // MARK: - Background UI Suspension
 
     /// Suspend streaming UI updates on ALL cached VMs that are actively
-    /// processing. Called from MinisApp on scenePhase → .inactive so that
+    /// processing. Called from Mulan2App on scenePhase → .inactive so that
     /// no MarkdownRenderer layout work runs on the main thread while the
     /// app is transitioning to background — iOS can SIGKILL for excessive
     /// background CPU/rendering otherwise.
@@ -1034,7 +1034,7 @@ final class ViewModelCache {
     /// sets the teardown GUARD (`transitionSuspended`), which is what keeps
     /// `objectWillChange` out of a hosting subgraph UIKit is destroying.
     ///
-    /// The one caller is `MinisApp`'s `.id(appLanguage)` re-key: changing the
+    /// The one caller is `Mulan2App`'s `.id(appLanguage)` re-key: changing the
     /// app language drops and re-mounts the entire view tree, including a chat
     /// that may be mid-stream underneath the Settings sheet. That is the same
     /// race the two ContentView observers guard for push/pop, but there is no
@@ -1055,7 +1055,7 @@ final class ViewModelCache {
     }
 
     /// Resume streaming UI updates on ALL cached VMs, flushing any chunks
-    /// that accumulated while backgrounded. Called from MinisApp on
+    /// that accumulated while backgrounded. Called from Mulan2App on
     /// scenePhase → .active so the user sees the latest content
     /// immediately on return.
     func resumeAllStreamingUI() {

@@ -1,6 +1,6 @@
 //
 //  MessageListV3Cells.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  One SelfSizingCell subclass per row kind, so UICollectionView reuses a
 //  cell only for the same kind of content. Registered in +Setup.

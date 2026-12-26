@@ -1,6 +1,6 @@
 //
 //  SkillStore.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Manages AI skill (SKILL.md) lifecycle: import, storage, session overrides,
 //  and system prompt injection.  All metadata is stored in a SQLite database
@@ -57,7 +57,7 @@ enum SkillImportSource: Codable, Equatable {
 // END SkillImportSource
 
 // BEGIN SkillPromptText
-/// [FEAT-261107-01] (OpenMinis#531) How a skill's description and trigger
+/// [FEAT-261107-01] (Mulan2#531) How a skill's description and trigger
 /// words reach the model in the `<available_skills>` list. Pure, so the
 /// standalone tests compile this block.
 ///
@@ -183,7 +183,7 @@ final class SkillStore: ObservableObject {
     private var db: OpaquePointer?
 
     private var skillsDir: URL {
-        AIChatViewModel.minisSkillsPersistentDir
+        AIChatViewModel.mulan2SkillsPersistentDir
     }
 
     func skillDirectoryURL(for skillId: String) -> URL {
@@ -192,12 +192,12 @@ final class SkillStore: ObservableObject {
 
     private var dbPath: String {
         let library = AppDirectories.library
-        return library.appendingPathComponent("MinisChat/skills.db").path
+        return library.appendingPathComponent("Mulan2Chat/skills.db").path
     }
 
     private var rootfsSkillsDir: URL {
         let documents = AppDirectories.documents
-        return documents.appendingPathComponent("alpine-rootfs/data/var/minis/skills")
+        return documents.appendingPathComponent("alpine-rootfs/data/var/mulan2/skills")
     }
 
     private init() {
@@ -1057,7 +1057,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
             try? fm.createDirectory(at: rootfsFile.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? entry.data.write(to: rootfsFile)
 
-            let linuxPath = "/var/minis/skills/\(skill.id)/\(relativePath)"
+            let linuxPath = "/var/mulan2/skills/\(skill.id)/\(relativePath)"
             ensureParentDirsInMetaDB(for: linuxPath)
             ensureFakefsMetadata(for: linuxPath, isDirectory: false)
         }
@@ -1182,7 +1182,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
     /// [T-ios-shell-created-skill-not-syncing] Reconcile a skill directory that
     /// exists on disk (`<skillsDir>/<id>/SKILL.md`) but has no skills.db row and
     /// is absent from the in-memory `skills` array — e.g. a skill created purely
-    /// via the iSH shell (`mkdir /var/minis/skills/<id>` + write SKILL.md),
+    /// via the iSH shell (`mkdir /var/mulan2/skills/<id>` + write SKILL.md),
     /// bypassing the import UI. Such orphans were registered into the DB by
     /// `discoverNewSkillsOnDisk` at launch but never `markDirty`'d, so the
     /// CloudKit upload builder found the row yet the dirty queue never carried
@@ -1190,7 +1190,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
     ///
     /// Registers the orphan (parse frontmatter → DB row with `.session` source →
     /// in-memory array) AND markDirty so it enters the upload queue. The
-    /// directory name is the id (NOT a re-slugified name) so the `minis://` link
+    /// directory name is the id (NOT a re-slugified name) so the `mulan2://` link
     /// keeps resolving. Idempotent: a no-op when the id is already loaded, and
     /// `dbInsertSkill`'s `ON CONFLICT` preserves `use_count`. Returns true if a
     /// new orphan was ingested.
@@ -1301,7 +1301,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
             // meta.db row or the guest cannot see it until the next cold-start
             // mount walk — the same per-file registration importFromArchive
             // and the GitHub importer do. No-op for paths already registered.
-            let linuxPath = "/var/minis/skills/\(skillId)/\(relativePath)"
+            let linuxPath = "/var/mulan2/skills/\(skillId)/\(relativePath)"
             ensureParentDirsInMetaDB(for: linuxPath)
             ensureFakefsMetadata(for: linuxPath, isDirectory: false)
 
@@ -1456,10 +1456,10 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
         return .high
     }
 
-    /// Extract skill ID from a Linux path like /var/minis/skills/<skillId>/SKILL.md.
+    /// Extract skill ID from a Linux path like /var/mulan2/skills/<skillId>/SKILL.md.
     /// Only matches SKILL.md reads (the trigger for skill usage), not sub-resource reads.
     func skillIdFromPath(_ path: String) -> String? {
-        let prefix = "/var/minis/skills/"
+        let prefix = "/var/mulan2/skills/"
         guard path.hasPrefix(prefix) else { return nil }
         let rest = String(path.dropFirst(prefix.count))
         guard let slashIdx = rest.firstIndex(of: "/") else { return nil }
@@ -1551,7 +1551,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
         #endif
 
         // Cap each description to avoid bloating the system prompt.
-        // [FEAT-261107-01] (OpenMinis#531) 300 characters (was 200, a hard
+        // [FEAT-261107-01] (Mulan2#531) 300 characters (was 200, a hard
         // cut), cut at a separator; plus the skill's `triggers:` (≤ 50) when
         // it has any. SkillPromptText holds the rules.
         var xml = "<available_skills>\n"
@@ -1566,13 +1566,13 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
             if !triggers.isEmpty {
                 xml += "    <triggers>\(triggers.xmlEscaped)</triggers>\n"
             }
-            xml += "    <path>/var/minis/skills/\(skill.id)/SKILL.md</path>\n"
+            xml += "    <path>/var/mulan2/skills/\(skill.id)/SKILL.md</path>\n"
             xml += "  </skill>\n"
         }
         xml += "</available_skills>"
 
         var fragment = "Skills:\n"
-        fragment += "Reusable instruction sets stored at /var/minis/skills/<name>/SKILL.md. Read the SKILL.md file to load full instructions before using a skill. If no installed skill fits the task, try finding an official skill in the GitHub repo https://github.com/OpenMinis/MinisSkills.\n\n"
+        fragment += "Reusable instruction sets stored at /var/mulan2/skills/<name>/SKILL.md. Read the SKILL.md file to load full instructions before using a skill. If no installed skill fits the task, try finding an official skill in the GitHub repo https://github.com/cedrickfavour2000-source/Mulan2.\n\n"
         fragment += xml
 
         if hasMore {
@@ -1581,7 +1581,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
             let undisclosedNames = omitted.prefix(maxUndisclosed).map(\.name).joined(separator: ", ")
             // [T-prompt-search-neutral] Names no search tool: "or grep to search all"
             // was a direct instruction that outweighed the rg guidance.
-            fragment += "\n\n\(omitted.count) more skills not shown above: \(undisclosedNames). List or search /var/minis/skills/ to find the rest."
+            fragment += "\n\n\(omitted.count) more skills not shown above: \(undisclosedNames). List or search /var/mulan2/skills/ to find the rest."
         }
 
         return fragment
@@ -1732,7 +1732,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
                     // about.
                     //
                     // How a skill gets stuck: the agent writes
-                    // /var/minis/skills/<name>/SKILL.md from the iSH shell, and
+                    // /var/mulan2/skills/<name>/SKILL.md from the iSH shell, and
                     // `discoverNewSkillsOnDisk` → `reconcileOrphanSkill` can
                     // register it while the file is still being written and has
                     // no `description:` line yet. "" is then persisted, and
@@ -1861,7 +1861,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
         let destFile = destDir.appendingPathComponent("SKILL.md")
         try? content.write(to: destFile, atomically: true, encoding: .utf8)
 
-        let linuxSkillDir = "/var/minis/skills/\(skill.id)"
+        let linuxSkillDir = "/var/mulan2/skills/\(skill.id)"
         let linuxSkillFile = "\(linuxSkillDir)/SKILL.md"
         ensureParentDirsInMetaDB(for: linuxSkillFile)
         ensureFakefsMetadata(for: linuxSkillDir, isDirectory: true)
@@ -2136,7 +2136,7 @@ Do not create extraneous files: README.md, INSTALLATION_GUIDE.md, CHANGELOG.md, 
             outcome.filesWritten += 1
 
             // Ensure fakefs metadata for file and parent dirs
-            let linuxPath = "/var/minis/skills/\(skill.id)/\(relPath)"
+            let linuxPath = "/var/mulan2/skills/\(skill.id)/\(relPath)"
             ensureParentDirsInMetaDB(for: linuxPath)
             ensureFakefsMetadata(for: linuxPath, isDirectory: false)
         }
@@ -2445,7 +2445,7 @@ extension SkillStore {
                 try? fm.removeItem(at: libFile)
                 let rootfsFile = rootfsDir.appendingPathComponent(rel)
                 try? fm.removeItem(at: rootfsFile)
-                let linuxPath = "/var/minis/skills/\(skillId)/\(rel)"
+                let linuxPath = "/var/mulan2/skills/\(skillId)/\(rel)"
                 removeFakefsPathIfPresent(linuxPath)
                 prunedCount += 1
                 syncLogger.info("[IMPORT] '\(skillId)' pruned stale bundled file: \(rel)")
@@ -2471,7 +2471,7 @@ extension SkillStore {
                 try? fm.createDirectory(at: rootfsFile.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? entry.data.write(to: rootfsFile)
 
-                let linuxPath = "/var/minis/skills/\(skillId)/\(rel)"
+                let linuxPath = "/var/mulan2/skills/\(skillId)/\(rel)"
                 ensureParentDirsInMetaDB(for: linuxPath)
                 ensureFakefsMetadata(for: linuxPath, isDirectory: false)
 
@@ -2500,7 +2500,7 @@ extension SkillStore {
 
 // BEGIN SkillZipPackaging
 // [T-skill-zip-off-main] Self-contained on purpose (Foundation + zlib, the
-// exclusion rule and the logger passed in): MinisTests/Standalone/
+// exclusion rule and the logger passed in): Mulan2Tests/Standalone/
 // SkillZipPackagingTests compiles this block as it ships.
 
 /// Packs a skill directory into a ZIP file for CloudSync, off the main thread.

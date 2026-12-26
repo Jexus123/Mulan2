@@ -3,7 +3,7 @@ import Foundation
 
 private let logger = AppLogger(category: "Backup")
 
-/// Builds a `.minisbak` package (docs/backup-restore-design.md §2, §9 stage 1).
+/// Builds a `.mulan2bak` package (docs/backup-restore-design.md §2, §9 stage 1).
 ///
 /// Current scope: export only, **unencrypted**. The Providers category now
 /// carries credentials (§3.3, stage 3a) as base64 in `secrets.json` — base64 is
@@ -23,14 +23,14 @@ actor BackupExporter {
     /// default, used by every backup) is this app's own stores, exactly as
     /// before. The Mac's migration from the iPad app passes a copy of that
     /// app's data instead: chats from a `ChatStore` opened on the copied
-    /// minis.db, files and memory from the copied directories. Only the
+    /// mulan2.db, files and memory from the copied directories. Only the
     /// categories a source can supply may be requested with a non-live
     /// source (`Source.supports`).
     struct Source: @unchecked Sendable {
         var chatStore: ChatStore
-        /// `Library/MinisChat/minis/` (one directory per chat).
+        /// `Library/Mulan2Chat/mulan2/` (one directory per chat).
         var chatFilesRoot: URL
-        /// The App Group's `MinisFileProvider/memory` and `/shared`.
+        /// The App Group's `Mulan2FileProvider/memory` and `/shared`.
         var memoryDir: URL
         var sharedDir: URL
         /// The manifest's device name; nil = this device's.
@@ -41,9 +41,9 @@ actor BackupExporter {
 
         static var live: Source {
             Source(chatStore: ChatStore.shared,
-                   chatFilesRoot: AIChatViewModel.minisPersistentBase,
-                   memoryDir: AIChatViewModel.minisMemoryPersistentDir,
-                   sharedDir: AIChatViewModel.minisSharedPersistentDir)
+                   chatFilesRoot: AIChatViewModel.mulan2PersistentBase,
+                   memoryDir: AIChatViewModel.mulan2MemoryPersistentDir,
+                   sharedDir: AIChatViewModel.mulan2SharedPersistentDir)
         }
 
         /// What a copied data root can be exported for. The other categories
@@ -291,7 +291,7 @@ actor BackupExporter {
         // path below. This filename is what `RcloneChunkedUpload` uploads
         // under (it takes `packageURL.lastPathComponent`), so it is the name
         // the user sees on their NAS — and the streaming path used to produce
-        // a bare `backup-f9c34c.minisbak` with no date, leaving a folder of
+        // a bare `backup-f9c34c.mulan2bak` with no date, leaving a folder of
         // packages that cannot be told apart. See `packageFileName` for the
         // current shape and why it leads with the device.
         //
@@ -737,7 +737,7 @@ actor BackupExporter {
 
     // MARK: - Shared files
 
-    /// §3.2 — the cross-session `/var/minis/shared` bucket. Host-side this is
+    /// §3.2 — the cross-session `/var/mulan2/shared` bucket. Host-side this is
     /// the App Group directory, NOT anything inside the rootfs.
     private func exportSharedFiles(trees: BackupFileTreeExporter) throws
         -> BackupManifest.CategoryStat {
@@ -771,7 +771,7 @@ actor BackupExporter {
         // One read for every skill: the query scans meta.db's paths table.
         let guestModes = BackupGuestModes.read(
             metaDB: AppDirectories.documents.appendingPathComponent("alpine-rootfs/meta.db"),
-            linuxDir: AIChatViewModel.minisSkillsLinuxDir)
+            linuxDir: AIChatViewModel.mulan2SkillsLinuxDir)
         for row in rows {
             let dir = await MainActor.run { SkillStore.shared.skillDirectoryURL(for: row.id) }
             let r = try trees.export(root: dir, logicalPrefix: "skills/\(row.id)",
@@ -1388,7 +1388,7 @@ actor BackupExporter {
         //      be COPIED out, so a third full copy of the data exists at once —
         //      the free-space problem the type comment on BackupZipWriter
         //      describes.
-        //   3. It wraps everything in an outer `minisbak-<uuid>/` directory,
+        //   3. It wraps everything in an outer `mulan2bak-<uuid>/` directory,
         //      so readers need a special case to look inside it.
         //
         // Writing it ourselves fixes all three: STORED, one copy, and entry
@@ -1410,15 +1410,15 @@ actor BackupExporter {
     /// browsing their NAS, not just unique.
     ///
     /// [T-backup-package-name-device] Shape is
-    /// `<device>-<yyyyMMdd>-<sortable-id>.minisbak`, e.g.
-    /// `Alexs-iPhone-20260823-mf3k9q2phz.minisbak`. Three deliberate changes
-    /// from the old `backup-20260823-1259-f69c00.minisbak`:
+    /// `<device>-<yyyyMMdd>-<sortable-id>.mulan2bak`, e.g.
+    /// `Alexs-iPhone-20260823-mf3k9q2phz.mulan2bak`. Three deliberate changes
+    /// from the old `backup-20260823-1259-f69c00.mulan2bak`:
     ///
     ///  - **Device first.** Several devices back up into one NAS folder and
     ///    the old names were indistinguishable. Leading with the device makes
     ///    a name-sorted listing group each device's packages together, which
     ///    is the question someone browsing that folder actually has. The
-    ///    `backup-` prefix is dropped to pay for it — `.minisbak` already says
+    ///    `backup-` prefix is dropped to pay for it — `.mulan2bak` already says
     ///    what the file is.
     ///  - **Date only, no `HHmm`.** The id below is what separates two runs;
     ///    the clock time was just making the name longer.
@@ -1426,7 +1426,7 @@ actor BackupExporter {
     ///
     /// [T-backup-package-name-encrypted] An encrypted package additionally
     /// carries `-encrypted` before the extension, e.g.
-    /// `Alexs-iPhone-20260823-mf3k9q2phz-encrypted.minisbak`. Whether a
+    /// `Alexs-iPhone-20260823-mf3k9q2phz-encrypted.mulan2bak`. Whether a
     /// package needs its passphrase is otherwise invisible until someone tries
     /// to open it — which, for a backup found on a NAS months later, is
     /// exactly the wrong moment to find out. It goes AFTER the id rather than

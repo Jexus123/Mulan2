@@ -1,6 +1,6 @@
 //
 //  ChatStore+Helpers.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, small helpers shared by the other ChatStore files: next sort
 //  order, touching a session's updated_at, optional text binding, file

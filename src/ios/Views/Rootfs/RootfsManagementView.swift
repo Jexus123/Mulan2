@@ -1,6 +1,6 @@
 //
 //  RootfsManagementView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  UI for managing rootfs (reset, backup, restore)
 //

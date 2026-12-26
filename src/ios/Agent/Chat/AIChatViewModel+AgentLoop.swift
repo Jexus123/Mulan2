@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+AgentLoop.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, the agent loop: runAgentLoop / runAgentLoopCore - build
 //  the request, stream the reply, run tools, feed results back and repeat

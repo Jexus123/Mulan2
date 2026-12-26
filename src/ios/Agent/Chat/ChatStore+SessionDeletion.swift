@@ -1,6 +1,6 @@
 //
 //  ChatStore+SessionDeletion.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, per-session memory flag and session deletion: delete (local and
 //  for the cloud), descendants, zombie child sweep, parent map, and marking
@@ -21,7 +21,7 @@ extension Notification.Name {
     /// [FEAT-261108-03] Posted on the main queue after a session's local rows
     /// are deleted (every delete funnel: list, RPC, inbound iCloud tombstone).
     /// `object` is the session id. Things kept per chat in memory (floating
-    /// windows, deferred `minis-open` URLs) drop theirs.
+    /// windows, deferred `mulan2-open` URLs) drop theirs.
     static let chatSessionDidDelete = Notification.Name("ChatStore.chatSessionDidDelete")
     /// [FEAT-261108-03] Posted on the main queue when a chat is cleared
     /// (`clearChat`). `object` is the session id.
@@ -306,7 +306,7 @@ extension ChatStore {
         deleteMessages(sessionId: id)
         deleteCompactMarkers(sessionId: id)
         deleteSessionMedia(id)
-        SessionStorageCleanup.removeSessionDirectory(id, minisBase: minisBaseURL)
+        SessionStorageCleanup.removeSessionDirectory(id, mulan2Base: mulan2BaseURL)
         BrowserTabPool.deletePersistedData(for: id)
 
         let sql = "DELETE FROM sessions WHERE id = ?"
@@ -335,7 +335,7 @@ extension ChatStore {
             KeepAlive.LiveActivity.handleSessionDeleted(id)
         }
         // [FEAT-261108-03] Same funnel: the chat's floating windows and its
-        // deferred minis-open URLs go with it.
+        // deferred mulan2-open URLs go with it.
         Task { @MainActor in
             NotificationCenter.default.post(name: .chatSessionDidDelete, object: id)
         }
@@ -375,7 +375,7 @@ extension ChatStore {
         // deleteSessionMedia removes the local files. recordIds are
         // "<sessionId>:<rel>" matching appendMediaFile +
         // scanAndMarkSessionFilesForResurrect.
-        let sessionDir = minisBaseURL.appendingPathComponent(sessionId, isDirectory: true)
+        let sessionDir = mulan2BaseURL.appendingPathComponent(sessionId, isDirectory: true)
         var fileDeleteCount = 0
         if let enumerator = FileManager.default.enumerator(
             at: sessionDir,
@@ -395,7 +395,7 @@ extension ChatStore {
 
     /// Public entry: queue a SessionFile cloud delete for one file under
     /// a session's workspace. Used by FileBrowserView.deleteItem when the
-    /// user removes a file inside `Library/MinisChat/minis/<sid>/...`.
+    /// user removes a file inside `Library/Mulan2Chat/mulan2/<sid>/...`.
     /// `relPath` must be "<subdir>/<rest>" matching the recordId scheme.
     func markSessionFileForCloudDeletion(sessionId: String, relPath: String) {
         guard !syncZoneName.isEmpty, !sessionId.isEmpty, !relPath.isEmpty else { return }

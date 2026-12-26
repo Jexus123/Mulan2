@@ -1,6 +1,6 @@
 //
 //  ClipboardOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-clipboard` — read/write UIPasteboard.
 //

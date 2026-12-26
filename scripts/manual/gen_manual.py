@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the machine-derived parts of the built-in Minis manual.
+"""Generate the machine-derived parts of the built-in Mulan2 manual.
 
 The manual source is src/shared/manual/: the union of every platform, kept in
 one place so it is easy to maintain. Hand-written pages live there as plain
@@ -9,22 +9,22 @@ with `generated: true` on line 6:
   cli/<command>.md        the command's own --help text, read statically from
                           its source (iOS *Offload.m HELP_TEXT, Android
                           *OffloadHandler.kt HELP, Windows HELP consts and
-                          help/*.txt, the minis-open / minis-mcp-cli scripts)
-  cli/_map.md             every Minis command: prefix class, purpose, platforms
-  deeplinks/routes.md     minis:// hosts and settings paths (iOS DeepLinkRouter
+                          help/*.txt, the mulan2-open / mulan2-mcp-cli scripts)
+  cli/_map.md             every Mulan2 command: prefix class, purpose, platforms
+  deeplinks/routes.md     mulan2:// hosts and settings paths (iOS DeepLinkRouter
                           + Android DeepLinkHandler)
-  config/topics/<t>.md    minis-config fields registered with literal paths
+  config/topics/<t>.md    mulan2-config fields registered with literal paths
                           (schema only - never user data)
   INDEX.md                keyword -> file, from every page's `keywords:` line
   VERSION                 content hash of everything above
-  src/ios/Shared/Platform/MinisManualPayload.swift
+  src/ios/Shared/Platform/Mulan2ManualPayload.swift
                           the iOS manual (plus the macOS differences) as Swift
                           string literals, so the app bundles it without a
                           project file change
-  src/windows/manual/     the Windows manual, which minis-app/build.rs packs
-                          into minis.exe
+  src/windows/manual/     the Windows manual, which mulan2-app/build.rs packs
+                          into mulan2.exe
   src/android/manual/     the Android manual, which app/build.gradle.kts packs
-                          into the APK's minis-manual.zip
+                          into the APK's mulan2-manual.zip
 
 [DOC-261104-01] What a platform ships is not the source tree but a per-platform
 manual cut from it, so the model only ever reads about things that exist where
@@ -64,16 +64,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANUAL = ROOT / "src/shared/manual"
 IOS = ROOT / "src/ios"
-ANDROID_OFFLOAD = ROOT / "src/android/app/src/main/java/com/openminis/app/sandbox/offload"
-ANDROID_APP = ROOT / "src/android/app/src/main/java/com/openminis/app/MinisApp.kt"
-ANDROID_DEEPLINK = ROOT / "src/android/app/src/main/java/com/openminis/app/deeplink/DeepLinkHandler.kt"
+ANDROID_OFFLOAD = ROOT / "src/android/app/src/main/java/com/mulan2/app/sandbox/offload"
+ANDROID_APP = ROOT / "src/android/app/src/main/java/com/mulan2/app/Mulan2App.kt"
+ANDROID_DEEPLINK = ROOT / "src/android/app/src/main/java/com/mulan2/app/deeplink/DeepLinkHandler.kt"
 WIN = ROOT / "src/windows/crates"
-IOS_PAYLOAD = IOS / "Shared/Platform/MinisManualPayload.swift"
-# CHORE-261105-01: the Windows manual, checked in because minis.exe's build
-# (minis-app/build.rs) has no Python; written and checked like the iOS payload.
+IOS_PAYLOAD = IOS / "Shared/Platform/Mulan2ManualPayload.swift"
+# CHORE-261105-01: the Windows manual, checked in because mulan2.exe's build
+# (mulan2-app/build.rs) has no Python; written and checked like the iOS payload.
 WIN_MANUAL = ROOT / "src/windows/manual"
 # DOC-261106-03: the Android manual, checked in for the same reason (the APK is
-# built by Gradle, which runs no Python) and packed by PackMinisManualTask.
+# built by Gradle, which runs no Python) and packed by PackMulan2ManualTask.
 ANDROID_MANUAL = ROOT / "src/android/manual"
 # Checked-in platform manuals: written by the default run, verified by --check.
 CHECKED_IN = {"windows": WIN_MANUAL, "android": ANDROID_MANUAL}
@@ -185,7 +185,7 @@ class Cmd:
 
     @property
     def klass(self):
-        for p in ("apple-", "minis-", "android-", "windows-"):
+        for p in ("apple-", "mulan2-", "android-", "windows-"):
             if self.name.startswith(p):
                 return p + "*"
         return "other"
@@ -205,17 +205,17 @@ def ios_commands():
             plats = ["ios", "macos"]
         cmds[name] = Cmd(name, help_text, rel(f), plats)
     # Rootfs scripts shared by every platform.
-    mo = IOS / "default_mount/usr/local/bin/minis-open"
-    cmds["minis-open"] = Cmd("minis-open", minis_open_help(mo.read_text(encoding="utf-8")), rel(mo), ["ios", "macos"])
-    mcp = IOS / "default_mount/usr/local/lib/minis-mcp-cli/main.py"
+    mo = IOS / "default_mount/usr/local/bin/mulan2-open"
+    cmds["mulan2-open"] = Cmd("mulan2-open", mulan2_open_help(mo.read_text(encoding="utf-8")), rel(mo), ["ios", "macos"])
+    mcp = IOS / "default_mount/usr/local/lib/mulan2-mcp-cli/main.py"
     usage = re.search(r'USAGE\s*=\s*"""(.*?)"""', mcp.read_text(encoding="utf-8"), re.S)
     if usage:
-        cmds["minis-mcp-cli"] = Cmd("minis-mcp-cli", textwrap.dedent(usage.group(1)).strip("\n"), rel(mcp), ["ios", "macos"])
+        cmds["mulan2-mcp-cli"] = Cmd("mulan2-mcp-cli", textwrap.dedent(usage.group(1)).strip("\n"), rel(mcp), ["ios", "macos"])
     return cmds
 
 
-def minis_open_help(script: str) -> str:
-    """minis-open's page is built from the script's own header comment (the
+def mulan2_open_help(script: str) -> str:
+    """mulan2-open's page is built from the script's own header comment (the
     iOS / macOS script prints a short usage for --help; Android / Windows
     treat `--help` as a path and ignore it)."""
     lines = []
@@ -224,7 +224,7 @@ def minis_open_help(script: str) -> str:
             break
         lines.append(l[1:].lstrip(" ") if l.startswith("# ") else l[1:])
     body = "\n".join(lines).strip("\n")
-    return ("minis-open - open a URL or a chat resource inside Minis (`minis-open --help` prints a short usage "
+    return ("mulan2-open - open a URL or a chat resource inside Mulan2 (`mulan2-open --help` prints a short usage "
             "on iOS / macOS; on Android / Windows it prints \"not a URL or chat resource, ignoring: --help\" and exits 0)\n\n"
             + body)
 
@@ -293,11 +293,11 @@ def windows_commands(prefix="windows-"):
     return cmds
 
 
-def minis_platforms(name: str) -> list[str]:
+def mulan2_platforms(name: str) -> list[str]:
     plats = ["ios", "macos"]
     if ANDROID_APP.exists() and re.search(r'register\(\s*"' + re.escape(name) + '"', ANDROID_APP.read_text(encoding="utf-8")):
         plats.append("android")
-    elif name in ("minis-open", "minis-mcp-cli") and (ROOT / "src/android/app/src/main/assets/default_mount/usr/local/bin" / name).exists():
+    elif name in ("mulan2-open", "mulan2-mcp-cli") and (ROOT / "src/android/app/src/main/assets/default_mount/usr/local/bin" / name).exists():
         plats.append("android")
     if WIN.exists():
         for f in WIN.rglob("*.rs"):
@@ -308,27 +308,27 @@ def minis_platforms(name: str) -> list[str]:
 
 
 CMD_NOTES = {
-    "minis-debug": "Release builds: only `minis-debug logs` works; the RPC subcommands exist in Debug builds only.",
-    "minis-open": "--float opens a floating window of the chat: on iOS for a web page, image, video or audio file, on macOS a floating panel for a web page or image; elsewhere it opens as usual. Android / Windows do not recognise --help. Aliases: xdg-open, gnome-open, kde-open, sensible-browser, www-browser, x-www-browser.",
+    "mulan2-debug": "Release builds: only `mulan2-debug logs` works; the RPC subcommands exist in Debug builds only.",
+    "mulan2-open": "--float opens a floating window of the chat: on iOS for a web page, image, video or audio file, on macOS a floating panel for a web page or image; elsewhere it opens as usual. Android / Windows do not recognise --help. Aliases: xdg-open, gnome-open, kde-open, sensible-browser, www-browser, x-www-browser.",
 }
 
 
 # Words people use for a command's job, so `rg -il` finds the page (TEST-261103-01:
-# "change a Minis setting" and "remind me every morning" missed these pages).
+# "change a Mulan2 setting" and "remind me every morning" missed these pages).
 CMD_KEYWORDS = {
-    "minis-config": ["设置", "改设置", "修改设置", "settings", "change a setting", "默认路由", "default route"],
-    "minis-scheduled": ["定时", "定时任务", "提醒", "每天", "每天早上", "reminder", "schedule", "cron",
+    "mulan2-config": ["设置", "改设置", "修改设置", "settings", "change a setting", "默认路由", "default route"],
+    "mulan2-scheduled": ["定时", "定时任务", "提醒", "每天", "每天早上", "reminder", "schedule", "cron",
                         "App 被杀", "app killed"],
 }
 # The same, for words that only mean something on the Apple platforms.
 CMD_KEYWORDS_APPLE = {
-    "minis-scheduled": ["快捷指令", "Shortcuts"],
+    "mulan2-scheduled": ["快捷指令", "Shortcuts"],
 }
 # [DOC-261105-01] Hand-written pages a command's help points at, appended as a
 # "相关页面" section. The help text itself stays the binary's own; this is the
 # supplement for what it can only name ("use an Apple Shortcuts automation").
 CMD_RELATED_APPLE = {
-    "minis-scheduled": ["recipes/shortcuts.md - exact time with the app closed: a Shortcuts automation "
+    "mulan2-scheduled": ["recipes/shortcuts.md - exact time with the app closed: a Shortcuts automation "
                         "(快捷指令自动化, Send Prompt / Retry Run)"],
 }
 
@@ -345,7 +345,7 @@ def cli_pages(cmds):
         kw = ", ".join(dict.fromkeys([name, stem, c.klass.rstrip("*").rstrip("-"), "cli", "命令", "用法", "usage", "--help"]
                                      + CMD_KEYWORDS.get(name, []) + CMD_KEYWORDS_APPLE.get(name, [])))
         extra = []
-        if c.klass == "minis-*" and len(c.platforms) > 2:
+        if c.klass == "mulan2-*" and len(c.platforms) > 2:
             extra.append("note: help text below is the iOS one; other platforms accept the same commands but run `"
                          + name + " --help` there for exact options")
         if name in CMD_NOTES:
@@ -365,20 +365,20 @@ def map_page(cmds):
     rows = []
     for name, c in sorted(cmds.items(), key=lambda kv: (kv[1].klass, kv[0])):
         rows.append(f"| `{name}` | {c.klass} | {c.purpose.replace('|', '/')} | {','.join(c.platforms)} | cli/{name}.md |")
-    body = header("Minis 命令总表 / command map",
-                  "命令, 命令列表, CLI, command list, apple-, minis-, android-, windows-, 前缀, prefix, 哪些命令",
-                  "cli", "ios,android,windows", "src/ios/iSH/ISHKernel.m, src/android/.../MinisApp.kt, src/windows/crates",
+    body = header("Mulan2 命令总表 / command map",
+                  "命令, 命令列表, CLI, command list, apple-, mulan2-, android-, windows-, 前缀, prefix, 哪些命令",
+                  "cli", "ios,android,windows", "src/ios/iSH/ISHKernel.m, src/android/.../Mulan2App.kt, src/windows/crates",
                   ["see_also: cli/_gotchas.md, platforms.md"])
     body += ("\nPrefix rule: `apple-*` = iOS system frameworks, `android-*` / `windows-*` = the same on Android / "
-             "Windows, `minis-*` = Minis itself. Any other command (ffmpeg, python, a skill's script) is not a Minis "
-             "mechanism. Run `<cmd> --help` for the authoritative options (except `minis-open`).\n\n"
+             "Windows, `mulan2-*` = Mulan2 itself. Any other command (ffmpeg, python, a skill's script) is not a Mulan2 "
+             "mechanism. Run `<cmd> --help` for the authoritative options (except `mulan2-open`).\n\n"
              "| command | class | purpose (first help line) | platforms | page |\n|---|---|---|---|---|\n")
     body += "\n".join(rows) + "\n"
     body += ("\nAlso present: `ffmpeg` (iOS/macOS/Windows; its own `-h`), `windows-powershell` (Windows custom "
-             "command, can be switched off). Debug-only and not listed: `minis-hangtest`.\n"
-             "\n## 常见问法\n- 有哪些 minis 命令 / which Minis commands exist\n"
+             "command, can be switched off). Debug-only and not listed: `mulan2-hangtest`.\n"
+             "\n## 常见问法\n- 有哪些 mulan2 命令 / which Mulan2 commands exist\n"
              "- apple-xxx 在安卓上叫什么 / what is apple-xxx called on Android\n"
-             "- 这个命令是 Minis 自带的吗 / is this command built into Minis\n")
+             "- 这个命令是 Mulan2 自带的吗 / is this command built into Mulan2\n")
     return body
 
 
@@ -468,7 +468,7 @@ def android_routes():
 SETTINGS_NOTES = {
     "skills": ({"ios", "macos", "android", "windows"},
                "Settings → Skills: installed skills, on/off, import (GitHub link, file, pasted SKILL.md) "
-               "and the official Minis Skills browser - concepts/skills.md"),
+               "and the official Mulan2 Skills browser - concepts/skills.md"),
     "background": ({"ios"},
                    "Settings → Permissions → Background: Enhanced Background Execution, Live Activity, Task Notifications "
                    "(used by Shortcuts runs) - recipes/shortcuts.md"),
@@ -488,14 +488,14 @@ def routes_page():
     if andr:
         for names, _ in andr[2]:
             a_settings.update(names)
-    out = header("minis:// 路由表 / deeplink routes",
-                 "deeplink, 深链接, minis://, settings 路径, 设置链接, url scheme, 路由, routes, open_terminal, action, new_chat",
+    out = header("mulan2:// 路由表 / deeplink routes",
+                 "deeplink, 深链接, mulan2://, settings 路径, 设置链接, url scheme, 路由, routes, open_terminal, action, new_chat",
                  "deeplink", "ios,android", src + (", " + andr[0] if andr else ""),
-                 ["see_also: deeplinks/writing-rules.md, concepts/minis-url-scheme.md"])
+                 ["see_also: deeplinks/writing-rules.md, concepts/mulan2-url-scheme.md"])
     out += "\n## Hosts (iOS)\n\n| host | sub-path | query | \n|---|---|---|\n"
     for names, q, sub in hosts:
         out += f"| {', '.join(names)} | {', '.join(sub) or ('/<name>: ' + ', '.join(actions) if 'action' in names else '')} | {', '.join(q)} |\n"
-    out += ("\n## Settings paths `minis://settings/<path>` (iOS)\n\nFirst name is canonical, the rest are aliases. "
+    out += ("\n## Settings paths `mulan2://settings/<path>` (iOS)\n\nFirst name is canonical, the rest are aliases. "
             "`/<id>` = takes a second path segment. Unknown paths open Settings home. "
             "Android column: whether Android's handler has the same canonical name.\n\n"
             "| path (aliases) | /<id> | query | android |\n|---|---|---|---|\n")
@@ -509,7 +509,7 @@ def routes_page():
                             if not n[0].startswith("/") and n[0] not in actions)
         out += f"\n## Android\n\nHosts: {hosts_a}.\n\nSettings paths only on Android: {', '.join(only) or 'none'}.\n"
     out += ("\n## 常见问法\n- 有没有打开某个设置页的链接 / is there a link to open a settings page\n"
-            "- minis:// 支持哪些路径 / which minis:// paths exist\n- 怎么用链接新建对话 / link that starts a new chat\n")
+            "- mulan2:// 支持哪些路径 / which mulan2:// paths exist\n- 怎么用链接新建对话 / link that starts a new chat\n")
     return out
 
 
@@ -594,29 +594,29 @@ def topic_pages():
         by_topic.setdefault(fd["path"].split(".")[0], []).append(fd)
     pages = {}
     for topic, fs in sorted(by_topic.items()):
-        out = header(f"minis-config topic: {topic}",
-                     f"minis-config, {topic}, 配置, 设置项, config field, topic-help, " + ", ".join(sorted({x['path'] for x in fs})[:30]),
+        out = header(f"mulan2-config topic: {topic}",
+                     f"mulan2-config, {topic}, 配置, 设置项, config field, topic-help, " + ", ".join(sorted({x['path'] for x in fs})[:30]),
                      "concept", "ios,macos", ", ".join(sorted({x['src'].split(':')[0] for x in fs})),
-                     ["note: static extract of registered fields; the live schema (incl. platform-only fields) is `minis-config topic-help " + topic + "`",
-                      "see_also: cli/minis-config.md, config/topics/_collections.md"])
+                     ["note: static extract of registered fields; the live schema (incl. platform-only fields) is `mulan2-config topic-help " + topic + "`",
+                      "see_also: cli/mulan2-config.md, config/topics/_collections.md"])
         out += "\n| path | kind | name | description |\n|---|---|---|---|\n"
         for x in sorted(fs, key=lambda x: x["path"]):
             d = x["desc"].replace("|", "/").replace("\n", " ")
             out += f"| `{x['path']}` | {x['type'].replace('Field', '')} | {x['name'].replace('|', '/')} | {d} |\n"
-        out += (f"\n## 常见问法\n- 怎么用 minis-config 改 {topic} 设置 / change {topic} settings with minis-config\n"
+        out += (f"\n## 常见问法\n- 怎么用 mulan2-config 改 {topic} 设置 / change {topic} settings with mulan2-config\n"
                 f"- {topic} 下有哪些字段 / which fields does {topic} have\n")
         pages[f"config/topics/{topic}.md"] = out
-    coll = header("minis-config 集合类 topic / collection topics",
-                  "minis-config, providers, models, groups, envvars, subagents, proxies, 集合, collection, add, remove, topic-help",
+    coll = header("mulan2-config 集合类 topic / collection topics",
+                  "mulan2-config, providers, models, groups, envvars, subagents, proxies, 集合, collection, add, remove, topic-help",
                   "concept", "ios,macos,android,windows", "src/ios/Shared/Config/Collections",
                   ["note: collection fields are per entry and only listed at runtime - schema here, never user entries",
                    f"note: {skipped} registered fields use computed paths and are not in the static topic pages"])
     coll += ("\nCollection topics hold user entries (providers, models, groups, env vars, sub agents, thinking rules, "
              "proxies, MCP servers). This manual does not copy their entries. To see the fields of an entry type, run "
-             "`minis-config topic-help <topic>` (it shows the fields of the first existing entry; an empty collection shows none), "
-             "then `minis-config get <topic>` with `--filter` / `--page` to list entries.\n\n"
-             "Topics: " + ", ".join(f"`{t}`" for t in COLLECTION_TOPICS) + " (the exact list on this device: `minis-config list-topics`).\n"
-             "\n## 常见问法\n- minis-config 能改哪些东西 / what can minis-config change\n- 怎么列出服务商 / how to list providers\n")
+             "`mulan2-config topic-help <topic>` (it shows the fields of the first existing entry; an empty collection shows none), "
+             "then `mulan2-config get <topic>` with `--filter` / `--page` to list entries.\n\n"
+             "Topics: " + ", ".join(f"`{t}`" for t in COLLECTION_TOPICS) + " (the exact list on this device: `mulan2-config list-topics`).\n"
+             "\n## 常见问法\n- mulan2-config 能改哪些东西 / what can mulan2-config change\n- 怎么列出服务商 / how to list providers\n")
     pages["config/topics/_collections.md"] = coll
     return pages
 
@@ -638,7 +638,7 @@ def index_page(all_pages: dict):
             if k:
                 inv.setdefault(k.lower(), set()).add(path)
     out = header("关键词索引 / keyword index", "index, 索引, keywords, 关键词", "concept", "ios,android,windows", "",
-                 ["note: rg -i '<word>' /var/minis/docs/INDEX.md, then open the listed file"])
+                 ["note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file"])
     out += "\n"
     for k in sorted(inv):
         out += f"- {k}: {', '.join(sorted(inv[k]))}\n"
@@ -669,18 +669,18 @@ def _swift_files(name: str, files) -> list[str]:
 
 
 def swift_payload(ios, macos) -> str:
-    """The iOS manual, and how the macOS one differs from it (MinisMac
-    compiles the same file; MinisManual.bundled picks)."""
+    """The iOS manual, and how the macOS one differs from it (Mulan2Mac
+    compiles the same file; Mulan2Manual.bundled picks)."""
     (ifiles, iversion), (mfiles, mversion) = ios, macos
     removed = sorted(p for p in ifiles if p not in mfiles)
     changed = sorted(p for p in mfiles if ifiles.get(p) != mfiles[p])
     out = ["// Generated by scripts/manual/gen_manual.py from src/shared/manual - do not edit.",
-           "// [DOC-261103-01] The built-in manual, synced to /var/minis/docs by MinisManual.",
+           "// [DOC-261103-01] The built-in manual, synced to /var/mulan2/docs by Mulan2Manual.",
            "// [DOC-261104-01] The iOS manual (`--platform ios`); macOS = these files minus",
            "// `macRemoved`, with `macFiles` replacing or adding pages (`--platform macos`).",
            "// Bundled as source so no project file change is needed; ManualContentTests",
            "// fails when this file is stale.", "",
-           "enum MinisManualPayload {",
+           "enum Mulan2ManualPayload {",
            f'    static let version = "{iversion}"',
            f'    static let macVersion = "{mversion}"', "",
            "    /// (relative path, file body)"]
@@ -723,7 +723,7 @@ def build(cmds):
 # ---------------------------------------------------------------- per platform (DOC-261104-01)
 
 PLATFORMS = ("ios", "macos", "android", "windows")
-# ios and macos are one app (MinisMac compiles src/ios/Shared/Platform), so a
+# ios and macos are one app (Mulan2Mac compiles src/ios/Shared/Platform), so a
 # page may name both; the others stand alone.
 FAMILY = {"ios": ("ios", "macos"), "macos": ("ios", "macos"), "android": ("android",), "windows": ("windows",)}
 BUILD_OUT = ROOT / "build/manual"
@@ -731,7 +731,7 @@ BUILD_OUT = ROOT / "build/manual"
 # What must never appear in a platform's manual: other platforms' command
 # prefixes and their own vocabulary. Case-insensitive unless the pattern says.
 _OTHERS = {
-    "apple": [r"apple-", r"\biSH\b(?#case)", r"Save Environment Variable to Minis", r"iCloud", r"\bShortcuts\b(?#case)", r"快捷指令"],
+    "apple": [r"apple-", r"\biSH\b(?#case)", r"Save Environment Variable to Mulan2", r"iCloud", r"\bShortcuts\b(?#case)", r"快捷指令"],
     "android": [r"android-", r"Shizuku", r"PRoot", r"\bSAF\b(?#case)"],
     "windows": [r"windows-", r"powershell", r"\bWSL\b", r"%LOCALAPPDATA%", r"\.exe\b"],
 }
@@ -751,17 +751,17 @@ def _rx(pattern: str):
 
 
 REQUIRED = ["README.md", "VERSION", "INDEX.md", "platforms.md",
-            "concepts/directories.md", "concepts/minis-url-scheme.md", "concepts/mounts.md",
-            "cli/_map.md", "cli/_gotchas.md", "cli/minis-config.md",
+            "concepts/directories.md", "concepts/mulan2-url-scheme.md", "concepts/mounts.md",
+            "cli/_map.md", "cli/_gotchas.md", "cli/mulan2-config.md",
             "config/envvars.md", "config/image-voice-video.md", "config/providers.md",
             "config/topics/_collections.md",
             "errors/tool-errors.md", "errors/config-errors.md",
             "faq/shared-vs-workspace.md", "faq/ish-limits.md"]
 REQUIRED_EXTRA = {
-    "ios": ["cli/minis-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
-    "macos": ["cli/minis-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
-    "android": ["cli/minis-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md"],
-    "windows": ["cli/minis-open.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
+    "ios": ["cli/mulan2-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
+    "macos": ["cli/mulan2-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
+    "android": ["cli/mulan2-open.md", "config/network-tailscale.md", "deeplinks/writing-rules.md", "deeplinks/routes.md"],
+    "windows": ["cli/mulan2-open.md", "deeplinks/writing-rules.md", "deeplinks/routes.md", "errors/mounts.md"],
 }
 KINDS = {"cli", "concept", "recipe", "faq", "deeplink", "error"}
 
@@ -812,28 +812,28 @@ def all_commands():
     """(every command for the source tree, per-platform help overrides)."""
     cmds = ios_commands()
     for name in list(cmds):
-        if name.startswith("minis-"):
-            cmds[name].platforms = minis_platforms(name)
+        if name.startswith("mulan2-"):
+            cmds[name].platforms = mulan2_platforms(name)
     cmds.update(android_commands())
     cmds.update(windows_commands())
-    own = {"android": android_commands("minis-"), "windows": windows_commands("minis-")}
+    own = {"android": android_commands("mulan2-"), "windows": windows_commands("mulan2-")}
     return cmds, own
 
 
 # Rootfs scripts each platform ships itself (the help is read from its copy).
 SCRIPTS = {
-    "android": {"minis-open": "src/android/app/src/main/assets/default_mount/usr/local/bin/minis-open",
-                "minis-mcp-cli": "src/android/app/src/main/assets/default_mount/usr/local/lib/minis-mcp-cli/main.py"},
-    "windows": {"minis-open": "src/windows/crates/minis-shell/assets/minis-open",
-                "minis-mcp-cli": "src/windows/crates/minis-shell/assets/minis-mcp-cli/lib/main.py"},
+    "android": {"mulan2-open": "src/android/app/src/main/assets/default_mount/usr/local/bin/mulan2-open",
+                "mulan2-mcp-cli": "src/android/app/src/main/assets/default_mount/usr/local/lib/mulan2-mcp-cli/main.py"},
+    "windows": {"mulan2-open": "src/windows/crates/mulan2-shell/assets/mulan2-open",
+                "mulan2-mcp-cli": "src/windows/crates/mulan2-shell/assets/mulan2-mcp-cli/lib/main.py"},
 }
 
 def _script_help(name: str, path: Path) -> str | None:
     if not path.exists():
         return None
     text = path.read_text(encoding="utf-8")
-    if name == "minis-open":
-        return minis_open_help(text)
+    if name == "mulan2-open":
+        return mulan2_open_help(text)
     usage = re.search(r'USAGE\s*=\s*"""(.*?)"""', text, re.S)
     return textwrap.dedent(usage.group(1)).strip("\n") if usage else None
 
@@ -863,7 +863,7 @@ def platform_cli_pages(cmds):
                                      + (CMD_KEYWORDS_APPLE.get(name, []) if "ios" in c.platforms or "macos" in c.platforms else [])))
         extra = []
         if not c.own_help:
-            extra.append("note: help text below comes from another build of Minis; run `" + name
+            extra.append("note: help text below comes from another build of Mulan2; run `" + name
                          + " --help` here for the exact options")
         if name in CMD_NOTES:
             extra.append("note: " + CMD_NOTES[name])
@@ -879,21 +879,21 @@ def platform_cli_pages(cmds):
 
 
 _PREFIX_RULE = {
-    "ios": "`apple-*` = iOS system features (calendar, photos, health, ...), `minis-*` = Minis itself",
-    "macos": "`apple-*` = macOS system features, `minis-*` = Minis itself",
-    "android": "`android-*` = Android system features (calendar, photos, contacts, accessibility, ...), `minis-*` = Minis itself",
-    "windows": "`windows-*` = Windows system features, `minis-*` = Minis itself",
+    "ios": "`apple-*` = iOS system features (calendar, photos, health, ...), `mulan2-*` = Mulan2 itself",
+    "macos": "`apple-*` = macOS system features, `mulan2-*` = Mulan2 itself",
+    "android": "`android-*` = Android system features (calendar, photos, contacts, accessibility, ...), `mulan2-*` = Mulan2 itself",
+    "windows": "`windows-*` = Windows system features, `mulan2-*` = Mulan2 itself",
 }
 _ALSO = {
-    "ios": "Also present: `ffmpeg` (its own `-h`). Debug-only and not listed: `minis-hangtest`.\n",
-    "macos": "Also present: `ffmpeg` (its own `-h`). Debug-only and not listed: `minis-hangtest`.\n",
+    "ios": "Also present: `ffmpeg` (its own `-h`). Debug-only and not listed: `mulan2-hangtest`.\n",
+    "macos": "Also present: `ffmpeg` (its own `-h`). Debug-only and not listed: `mulan2-hangtest`.\n",
     "android": "",
     "windows": "Also present: `ffmpeg` and `ffprobe` (their own `-h`), `windows-powershell` (a custom command the user can switch off).\n",
 }
 _SOURCES = {
     "ios": "src/ios/iSH/ISHKernel.m, src/ios/NativeOffloads",
     "macos": "src/ios/iSH/ISHKernel.m, src/ios/NativeOffloads",
-    "android": "src/android/app/src/main/java/com/openminis/app/MinisApp.kt",
+    "android": "src/android/app/src/main/java/com/mulan2/app/Mulan2App.kt",
     "windows": "src/windows/crates",
 }
 
@@ -902,19 +902,19 @@ def platform_map_page(platform, cmds):
     prefixes = sorted({c.klass for c in cmds.values()})
     rows = [f"| `{n}` | {c.klass} | {c.purpose.replace('|', '/')} | cli/{n}.md |"
             for n, c in sorted(cmds.items(), key=lambda kv: (kv[1].klass, kv[0]))]
-    kw = ["命令", "命令列表", "CLI", "command", "commands", "command list", "Minis CLI", "Minis CLI commands",
-          "Minis 命令", "前缀", "prefix", "哪些命令"] + [x.rstrip("*") for x in prefixes]
-    body = header("Minis 命令总表 / command map", ", ".join(kw), "cli", ",".join(FAMILY[platform] if platform in ("ios", "macos") else [platform]),
+    kw = ["命令", "命令列表", "CLI", "command", "commands", "command list", "Mulan2 CLI", "Mulan2 CLI commands",
+          "Mulan2 命令", "前缀", "prefix", "哪些命令"] + [x.rstrip("*") for x in prefixes]
+    body = header("Mulan2 命令总表 / command map", ", ".join(kw), "cli", ",".join(FAMILY[platform] if platform in ("ios", "macos") else [platform]),
                   _SOURCES[platform], ["see_also: cli/_gotchas.md, platforms.md"])
     body += (f"\nPrefix rule: {_PREFIX_RULE[platform]}. Any other command (ffmpeg, python, a skill's script) is not a "
-             "Minis mechanism. Run `<cmd> --help` for the authoritative options"
-             + (" (except `minis-open`)" if "minis-open" in cmds else "") + ".\n\n"
+             "Mulan2 mechanism. Run `<cmd> --help` for the authoritative options"
+             + (" (except `mulan2-open`)" if "mulan2-open" in cmds else "") + ".\n\n"
              "| command | class | purpose (first help line) | page |\n|---|---|---|---|\n")
     body += "\n".join(rows) + "\n"
     if _ALSO[platform]:
         body += "\n" + _ALSO[platform]
-    body += ("\n## 常见问法\n- 有哪些 minis 命令 / which Minis commands exist\n"
-             "- 这个命令是 Minis 自带的吗 / is this command built into Minis\n"
+    body += ("\n## 常见问法\n- 有哪些 mulan2 命令 / which Mulan2 commands exist\n"
+             "- 这个命令是 Mulan2 自带的吗 / is this command built into Mulan2\n"
              "- 有没有读日历 / 相册的命令 / is there a command for the calendar or photos\n")
     return body
 
@@ -943,9 +943,9 @@ def android_settings_arms():
     return out
 
 
-WIN_APP_MAIN = WIN / "minis-app/src/main.rs"
-WIN_SETTINGS = WIN / "minis-ui/src/settings/mod.rs"
-WIN_INTENTS = WIN / "minis-platform-win/src/intents.rs"
+WIN_APP_MAIN = WIN / "mulan2-app/src/main.rs"
+WIN_SETTINGS = WIN / "mulan2-ui/src/settings/mod.rs"
+WIN_INTENTS = WIN / "mulan2-platform-win/src/intents.rs"
 
 
 def _rust_fn(src: str, sig: str) -> str:
@@ -980,16 +980,16 @@ def windows_routes():
 
 def platform_routes_page(platform):
     common = ("\n## 常见问法\n- 有没有打开某个设置页的链接 / is there a link to open a settings page\n"
-              "- minis:// 支持哪些路径 / which minis:// paths exist\n- 怎么用链接新建对话 / link that starts a new chat\n")
-    kw = "deeplink, 深链接, minis://, settings 路径, 设置链接, url scheme, 路由, routes, open_terminal, action, new_chat"
+              "- mulan2:// 支持哪些路径 / which mulan2:// paths exist\n- 怎么用链接新建对话 / link that starts a new chat\n")
+    kw = "deeplink, 深链接, mulan2://, settings 路径, 设置链接, url scheme, 路由, routes, open_terminal, action, new_chat"
     if platform in ("ios", "macos"):
         src, hosts, settings, actions = ios_routes()
-        out = header("minis:// 路由表 / deeplink routes", kw, "deeplink", "ios,macos", src,
-                     ["see_also: deeplinks/writing-rules.md, concepts/minis-url-scheme.md"])
+        out = header("mulan2:// 路由表 / deeplink routes", kw, "deeplink", "ios,macos", src,
+                     ["see_also: deeplinks/writing-rules.md, concepts/mulan2-url-scheme.md"])
         out += "\n## Hosts\n\n| host | sub-path | query |\n|---|---|---|\n"
         for names, q, sub in hosts:
             out += f"| {', '.join(names)} | {', '.join(sub) or ('/<name>: ' + ', '.join(actions) if 'action' in names else '')} | {', '.join(q)} |\n"
-        out += ("\n## Settings paths `minis://settings/<path>`\n\nFirst name is canonical, the rest are aliases. "
+        out += ("\n## Settings paths `mulan2://settings/<path>`\n\nFirst name is canonical, the rest are aliases. "
                 "`/<id>` = takes a second path segment. Unknown paths open Settings home.\n\n"
                 "| path (aliases) | /<id> | query |\n|---|---|---|\n")
         for names, q, arg in settings:
@@ -998,8 +998,8 @@ def platform_routes_page(platform):
         return out + common
     if platform == "android" and ANDROID_DEEPLINK.exists():
         src, hosts, _ = android_routes()
-        out = header("minis:// 路由表 / deeplink routes", kw, "deeplink", "android", src,
-                     ["see_also: deeplinks/writing-rules.md, concepts/minis-url-scheme.md"])
+        out = header("mulan2:// 路由表 / deeplink routes", kw, "deeplink", "android", src,
+                     ["see_also: deeplinks/writing-rules.md, concepts/mulan2-url-scheme.md"])
         s = ANDROID_DEEPLINK.read_text(encoding="utf-8")
         actions = []
         if '"action" -> when' in s:
@@ -1013,7 +1013,7 @@ def platform_routes_page(platform):
             sub = {"action": "/<name>: " + ", ".join(actions), "session": "/<id>, /<id>/<resource path>",
                    "views": "/alarm"}.get(names[0], "/<path>" if names[0] == "settings" else "")
             out += f"| {', '.join(names)} | {sub} | {', '.join(q)} |\n"
-        out += ("\n## Settings paths `minis://settings/<path>`\n\nFirst name is canonical, the rest are aliases. "
+        out += ("\n## Settings paths `mulan2://settings/<path>`\n\nFirst name is canonical, the rest are aliases. "
                 "`/<id>` = takes a second path segment. Unknown paths open Settings home.\n\n"
                 "| path (aliases) | /<id> | query |\n|---|---|---|\n")
         arms = android_settings_arms()
@@ -1023,16 +1023,16 @@ def platform_routes_page(platform):
         return out + common
     if platform == "windows" and WIN_APP_MAIN.exists():
         srcs, hosts, settings, actions = windows_routes()
-        out = header("minis:// 路由表 / deeplink routes", kw, "deeplink", "windows", ", ".join(srcs),
-                     ["see_also: deeplinks/writing-rules.md, concepts/minis-url-scheme.md"])
+        out = header("mulan2:// 路由表 / deeplink routes", kw, "deeplink", "windows", ", ".join(srcs),
+                     ["see_also: deeplinks/writing-rules.md, concepts/mulan2-url-scheme.md"])
         out += "\n## Hosts\n\n| host | opens |\n|---|---|\n"
         out += f"| action | /<name>: {', '.join(actions)} (starts a chat) |\n"
         for names in hosts:
             what = {"session": "the chat `/<id>` (also `?id=`, `?session=`)", "open_terminal": "the terminal",
                     "views": "/alarm: the alarm list", "settings": "`/<page>` below"}.get(names[0], "that settings page")
             out += f"| {', '.join(names)} | {what} |\n"
-        out += ("\n## Settings paths `minis://settings/<page>`\n\nFirst name is canonical, the rest are aliases. "
-                "`?tab=<tab>` opens a part of the page (`minis://settings/logs?tab=config-audit`); "
+        out += ("\n## Settings paths `mulan2://settings/<page>`\n\nFirst name is canonical, the rest are aliases. "
+                "`?tab=<tab>` opens a part of the page (`mulan2://settings/logs?tab=config-audit`); "
                 "`environment-variables` also takes `create_key`, `create_value`, `create_note`. "
                 "Unknown pages open Settings.\n\n| page (aliases) |\n|---|\n")
         for slug, al in settings:

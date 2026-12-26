@@ -146,7 +146,7 @@ final class VoiceInputViewModel: ObservableObject {
     /// `@Published` set on purpose: `AIChatView` owns this view model as a
     /// `@StateObject`, so every publish here re-evaluates the whole chat screen.
     /// The tap delivered ~93 level updates/s, which held the main thread at
-    /// ~36% for as long as the mic was open (Minis-1.16-1.trace). Only the
+    /// ~36% for as long as the mic was open (Mulan2-1.16-1.trace). Only the
     /// waveform view observes `waveform`.
     let waveform = VoiceWaveformLevels()
     /// Last time `waveform` was published; see `voiceActivityDidUpdate`.
@@ -210,7 +210,7 @@ final class VoiceInputViewModel: ObservableObject {
         lastFailure = failure
         VoiceLog.log("[voice-failure] \(failure.logTag): \(failure.message)")
         guard !silent else { return }
-        MinisToast.show(failure.message, duration: 2.2, systemImage: failure.systemImage)
+        Mulan2Toast.show(failure.message, duration: 2.2, systemImage: failure.systemImage)
     }
 
     /// Total recording session cap (5 minutes). When continuous recording
@@ -654,7 +654,7 @@ final class VoiceInputViewModel: ObservableObject {
         finishCompletion = nil
         VoiceLog.log("[voice-send] #\(attempt) ended: \(end.rawValue)\(end == .send ? " — sending" : " — not sent, send button released")")
         if end == .timedOut {
-            MinisToast.show(AppLocalized("Still transcribing. Tap Send again when the text appears."),
+            Mulan2Toast.show(AppLocalized("Still transcribing. Tap Send again when the text appears."),
                             duration: 3, systemImage: "hourglass")
         }
         completion?(end == .send)
@@ -1313,7 +1313,7 @@ final class VoiceInputViewModel: ObservableObject {
                                     comment: "Voice ASR: generic fallback target name in the retry toast")
         }
         VoiceLog.log("ASR stall: skip → next segments start on \(nextName)")
-        MinisToast.show(AppLocalized("Retrying with \(nextName)",
+        Mulan2Toast.show(AppLocalized("Retrying with \(nextName)",
                                      comment: "Voice ASR: toast after skipping a stalled model; %@ is the next model"),
                         duration: 1.8, systemImage: "forward.end.fill")
     }

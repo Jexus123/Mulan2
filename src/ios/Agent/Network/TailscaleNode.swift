@@ -24,7 +24,7 @@ private let tailscaleLogCallback: @convention(c) (UnsafePointer<CChar>?) -> Void
 /// Rclone.xcframework: one process cannot link two Go c-archives, so rclone
 /// and tsnet share one Go runtime. Every C entry point returns a JSON string
 /// `{"ok":true[,"result":...]}` / `{"ok":false,"error":"..."}` that must be
-/// freed with MinisTsFreeString; `call` does both.
+/// freed with Mulan2TsFreeString; `call` does both.
 ///
 /// The Go calls block (Start waits for the control server, Dial for the
 /// peer), so callers run them off the main thread.
@@ -38,11 +38,11 @@ final class TailscaleNode: @unchecked Sendable {
 
     private let lock = NSLock()
     private var pathMonitor: NWPathMonitor?
-    private let monitorQueue = DispatchQueue(label: "com.openminis.tailscale.path")
+    private let monitorQueue = DispatchQueue(label: "com.mulan2.tailscale.path")
     private var lastDefaultInterface: String?
 
     private init() {
-        MinisTsSetLogger(tailscaleLogCallback)
+        Mulan2TsSetLogger(tailscaleLogCallback)
     }
 
     // MARK: - State directory
@@ -91,7 +91,7 @@ final class TailscaleNode: @unchecked Sendable {
     @discardableResult
     private static func call(_ raw: UnsafeMutablePointer<CChar>?) throws -> Any? {
         guard let raw else { throw NodeError(message: "tsnet returned NULL") }
-        defer { MinisTsFreeString(raw) }
+        defer { Mulan2TsFreeString(raw) }
         let text = String(cString: raw)
         guard let data = text.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -112,10 +112,10 @@ final class TailscaleNode: @unchecked Sendable {
             // Read on every start; a running node keeps the one it started
             // with (NetworkHub.setControlServer restarts it on a change).
             let control = NetworkSettings.load().controlURL
-            _ = try Self.withCStrings([control]) { try Self.call(MinisTsSetControlURL($0[0])) }
+            _ = try Self.withCStrings([control]) { try Self.call(Mulan2TsSetControlURL($0[0])) }
             // Idempotent: a running node returns at once. The Go side logs a
             // real start ("[Net][TS] started in Nms") or its failure.
-            _ = try Self.withCStrings([authKey ?? "", hostname, dir.path]) { try Self.call(MinisTsStart($0[0], $0[1], $0[2])) }
+            _ = try Self.withCStrings([authKey ?? "", hostname, dir.path]) { try Self.call(Mulan2TsStart($0[0], $0[1], $0[2])) }
             // Tailscale accepts peers' subnet routes by default; ours is off
             // until the user turns it on (a peer advertising the user's own
             // LAN would otherwise pull it into the tailnet).
@@ -136,7 +136,7 @@ final class TailscaleNode: @unchecked Sendable {
     func setAcceptRoutes(_ on: Bool) throws {
         lock.lock(); let same = appliedAcceptRoutes == on; lock.unlock()
         guard !same else { return }
-        try Self.call(MinisTsSetAcceptRoutes(on ? 1 : 0))
+        try Self.call(Mulan2TsSetAcceptRoutes(on ? 1 : 0))
         lock.lock(); appliedAcceptRoutes = on; lock.unlock()
     }
 
@@ -144,7 +144,7 @@ final class TailscaleNode: @unchecked Sendable {
     func setExitNode(_ ip: String) throws {
         lock.lock(); let same = appliedExitNode == ip; lock.unlock()
         guard !same else { return }
-        _ = try Self.withCStrings([ip]) { try Self.call(MinisTsSetExitNode($0[0])) }
+        _ = try Self.withCStrings([ip]) { try Self.call(Mulan2TsSetExitNode($0[0])) }
         lock.lock(); appliedExitNode = ip; lock.unlock()
     }
 
@@ -163,7 +163,7 @@ final class TailscaleNode: @unchecked Sendable {
     func configureEntry(_ config: [String: Any]) throws -> (port: Int, password: String, httpPort: Int?) {
         let data = try JSONSerialization.data(withJSONObject: config)
         let json = String(decoding: data, as: UTF8.self)
-        let r = try Self.withCStrings([json]) { try Self.call(MinisNetConfigure($0[0])) } as? [String: Any]
+        let r = try Self.withCStrings([json]) { try Self.call(Mulan2NetConfigure($0[0])) } as? [String: Any]
         guard let port = (r?["port"] as? NSNumber)?.intValue, let password = r?["password"] as? String, port > 0 else {
             throw NodeError(message: "local entry did not report its port")
         }
@@ -171,29 +171,29 @@ final class TailscaleNode: @unchecked Sendable {
         return (port, password, (httpPort ?? 0) > 0 ? httpPort : nil)
     }
 
-    func stopEntry() throws { try Self.call(MinisNetStop()) }
+    func stopEntry() throws { try Self.call(Mulan2NetStop()) }
 
     /// Debug fault injection: stops only the entry's HTTP front.
-    func stopHTTPFront() throws { try Self.call(MinisNetStopHTTP()) }
+    func stopHTTPFront() throws { try Self.call(Mulan2NetStopHTTP()) }
 
     /// {alive, addr, active, connections, failures, goroutines, heapMB}
     func entryHealth() throws -> [String: Any] {
-        (try Self.call(MinisNetHealth()) as? [String: Any]) ?? [:]
+        (try Self.call(Mulan2NetHealth()) as? [String: Any]) ?? [:]
     }
 
     /// Go-side diagnose: {checks: [{name, status, detail, ms}], runtime: {...}}.
     func diagnose(timeoutMs: Int32 = 8000) throws -> [String: Any] {
-        (try Self.call(MinisNetDiagnose(timeoutMs)) as? [String: Any]) ?? [:]
+        (try Self.call(Mulan2NetDiagnose(timeoutMs)) as? [String: Any]) ?? [:]
     }
 
     /// {listening, addr, connections, failures}
     func entryStatus() throws -> [String: Any] {
-        (try Self.call(MinisNetStatus()) as? [String: Any]) ?? [:]
+        (try Self.call(Mulan2NetStatus()) as? [String: Any]) ?? [:]
     }
 
     /// Where a connection from `tag` to `host` would go: {kind, route}.
     func decide(tag: String, host: String) throws -> [String: Any] {
-        (try Self.withCStrings([tag, host]) { try Self.call(MinisNetDecide($0[0], $0[1])) } as? [String: Any]) ?? [:]
+        (try Self.withCStrings([tag, host]) { try Self.call(Mulan2NetDecide($0[0], $0[1])) } as? [String: Any]) ?? [:]
     }
 
     /// [FEAT-261020-07] What iSH's transparent forwarding hooks for `tag`
@@ -201,7 +201,7 @@ final class TailscaleNode: @unchecked Sendable {
     /// `localNetworks`: the device's current networks as CIDRs (exempt).
     func hookRoutes(tag: String, localNetworks: [String]) throws -> [String: Any] {
         let json = String(decoding: try JSONSerialization.data(withJSONObject: localNetworks), as: UTF8.self)
-        return (try Self.withCStrings([tag, json]) { try Self.call(MinisNetHookRoutes($0[0], $0[1])) } as? [String: Any]) ?? [:]
+        return (try Self.withCStrings([tag, json]) { try Self.call(Mulan2NetHookRoutes($0[0], $0[1])) } as? [String: Any]) ?? [:]
     }
 
     /// [T-xnet-stage2] hookRoutes plus "udpHook", "resolvers" and
@@ -209,55 +209,55 @@ final class TailscaleNode: @unchecked Sendable {
     func hookRoutes(tag: String, localNetworks: [String], resolvers: [String]) throws -> [String: Any] {
         let local = String(decoding: try JSONSerialization.data(withJSONObject: localNetworks), as: UTF8.self)
         let dns = String(decoding: try JSONSerialization.data(withJSONObject: resolvers), as: UTF8.self)
-        return (try Self.withCStrings([tag, local, dns]) { try Self.call(MinisNetHookRoutes2($0[0], $0[1], $0[2])) } as? [String: Any]) ?? [:]
+        return (try Self.withCStrings([tag, local, dns]) { try Self.call(Mulan2NetHookRoutes2($0[0], $0[1], $0[2])) } as? [String: Any]) ?? [:]
     }
 
     /// [T-xnet-stage2] The shell's UDP and DNS paths, checked from the app:
     /// {"udp":{"ms"|"error"},"dns":[{name,via,rule,rcode,answers,ms,error}]}.
     func shellProbe(resolver: String, names: [String], timeoutMs: Int32 = 5000) throws -> [String: Any] {
         let json = String(decoding: try JSONSerialization.data(withJSONObject: names), as: UTF8.self)
-        return (try Self.withCStrings([resolver, json]) { try Self.call(MinisNetShellProbe($0[0], $0[1], timeoutMs)) } as? [String: Any]) ?? [:]
+        return (try Self.withCStrings([resolver, json]) { try Self.call(Mulan2NetShellProbe($0[0], $0[1], timeoutMs)) } as? [String: Any]) ?? [:]
     }
 
     /// Dials `address` for `tag` exactly as an entry client would be routed:
     /// {kind, route, ms}.
     func probe(tag: String, address: String, timeoutMs: Int32 = 8000) throws -> [String: Any] {
-        (try Self.withCStrings([tag, address]) { try Self.call(MinisNetProbe($0[0], $0[1], timeoutMs)) } as? [String: Any]) ?? [:]
+        (try Self.withCStrings([tag, address]) { try Self.call(Mulan2NetProbe($0[0], $0[1], timeoutMs)) } as? [String: Any]) ?? [:]
     }
 
     /// Connects through one upstream proxy to `target`; milliseconds.
     func testUpstream(_ upstream: [String: Any], target: String, timeoutMs: Int32 = 8000) throws -> Int {
         let json = String(decoding: try JSONSerialization.data(withJSONObject: upstream), as: UTF8.self)
-        let r = try Self.withCStrings([json, target]) { try Self.call(MinisNetTestUpstream($0[0], $0[1], timeoutMs)) } as? [String: Any]
+        let r = try Self.withCStrings([json, target]) { try Self.call(Mulan2NetTestUpstream($0[0], $0[1], timeoutMs)) } as? [String: Any]
         return (r?["ms"] as? NSNumber)?.intValue ?? -1
     }
 
     func stop() throws {
         forgetAppliedPrefs()
-        try Self.call(MinisTsStop())   // the Go side logs "[Net][TS] stopped" when it was running
+        try Self.call(Mulan2TsStop())   // the Go side logs "[Net][TS] stopped" when it was running
     }
 
     func logout() throws {
         forgetAppliedPrefs()
-        try Self.call(MinisTsLogout())
+        try Self.call(Mulan2TsLogout())
         logger.info("[Net][TS] logged out")
     }
 
     /// Node status: running, backendState, authURL, tailscaleIPs, dnsName,
     /// tailnet, magicDNSSuffix, peers[], socks, error.
     func status() throws -> [String: Any] {
-        (try Self.call(MinisTsStatus()) as? [String: Any]) ?? [:]
+        (try Self.call(Mulan2TsStatus()) as? [String: Any]) ?? [:]
     }
 
     /// Prefixes reachable through the tailnet now (peers, accepted subnet
     /// routes, 0.0.0.0/0 while an exit node is used) and the MagicDNS suffix.
     func routes() throws -> [String: Any] {
-        (try Self.call(MinisTsRoutes()) as? [String: Any]) ?? [:]
+        (try Self.call(Mulan2TsRoutes()) as? [String: Any]) ?? [:]
     }
 
     /// Dials `address` ("host:port") through the tailnet; returns milliseconds.
     func dialTest(address: String, timeoutMs: Int32 = 8000) throws -> Int {
-        let r = try Self.withCStrings([address]) { try Self.call(MinisTsDialTest($0[0], timeoutMs)) } as? [String: Any]
+        let r = try Self.withCStrings([address]) { try Self.call(Mulan2TsDialTest($0[0], timeoutMs)) } as? [String: Any]
         return (r?["ms"] as? NSNumber)?.intValue ?? -1
     }
 
@@ -280,7 +280,7 @@ final class TailscaleNode: @unchecked Sendable {
             self.lastDefaultInterface = iface.name
             self.lock.unlock()
             guard changed else { return }
-            Self.withCStrings([iface.name]) { MinisTsSetDefaultRouteInterface($0[0]) }
+            Self.withCStrings([iface.name]) { Mulan2TsSetDefaultRouteInterface($0[0]) }
             logger.info("[Net][TS] default interface → \(iface.name) (\(iface.type))")
         }
         monitor.start(queue: monitorQueue)

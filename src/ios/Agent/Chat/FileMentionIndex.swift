@@ -1,6 +1,6 @@
 //
 //  FileMentionIndex.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Backing index for the chat input's `@` file-mention feature.
 //  Layered scan (session → shared → mounts) with 10-minute cache and
@@ -52,7 +52,7 @@ struct FileMentionEntry: Identifiable, Equatable, Hashable {
         }
     }
 
-    /// iSH-visible path (e.g. `/var/minis/workspace/foo/bar.py`). Inserted into input.
+    /// iSH-visible path (e.g. `/var/mulan2/workspace/foo/bar.py`). Inserted into input.
     let linuxPath: String
     let scope: Scope
     /// Name of the specific mount (only set for `.mount`), used for grouping.
@@ -68,9 +68,9 @@ struct FileMentionEntry: Identifiable, Equatable, Hashable {
         (linuxPath as NSString).lastPathComponent
     }
 
-    /// Path shown in the menu (strips the `/var/minis/` prefix for density).
+    /// Path shown in the menu (strips the `/var/mulan2/` prefix for density).
     var displayPath: String {
-        let prefix = "/var/minis/"
+        let prefix = "/var/mulan2/"
         if linuxPath.hasPrefix(prefix) {
             return String(linuxPath.dropFirst(prefix.count))
         }
@@ -136,7 +136,7 @@ final class FileMentionIndex: ObservableObject {
 
     private var lastScanAt: Date?
     private var lastScannedSessionId: String?
-    private var scanQueue = DispatchQueue(label: "com.openminis.filementionindex", qos: .userInitiated)
+    private var scanQueue = DispatchQueue(label: "com.mulan2.filementionindex", qos: .userInitiated)
     /// Monotonic token — cancels stale scans when a new one starts.
     private var currentScanToken: UUID?
     /// Entries produced by the IN-FLIGHT scan only. Main-thread confined (written
@@ -437,14 +437,14 @@ final class FileMentionIndex: ObservableObject {
         return [
             ScanRoot(
                 scope: .workspace,
-                hostURL: AIChatViewModel.minisWorkspacePersistentDir(for: sid),
-                linuxPrefix: AIChatViewModel.minisWorkspaceLinuxDir,
+                hostURL: AIChatViewModel.mulan2WorkspacePersistentDir(for: sid),
+                linuxPrefix: AIChatViewModel.mulan2WorkspaceLinuxDir,
                 mountName: nil
             ),
             ScanRoot(
                 scope: .attachments,
-                hostURL: AIChatViewModel.minisAttachmentsPersistentDir(for: sid),
-                linuxPrefix: AIChatViewModel.minisAttachmentsLinuxDir,
+                hostURL: AIChatViewModel.mulan2AttachmentsPersistentDir(for: sid),
+                linuxPrefix: AIChatViewModel.mulan2AttachmentsLinuxDir,
                 mountName: nil
             ),
         ]
@@ -454,20 +454,20 @@ final class FileMentionIndex: ObservableObject {
         [
             ScanRoot(
                 scope: .shared,
-                hostURL: AIChatViewModel.minisSharedPersistentDir,
-                linuxPrefix: AIChatViewModel.minisSharedLinuxDir,
+                hostURL: AIChatViewModel.mulan2SharedPersistentDir,
+                linuxPrefix: AIChatViewModel.mulan2SharedLinuxDir,
                 mountName: nil
             ),
             ScanRoot(
                 scope: .skills,
-                hostURL: AIChatViewModel.minisSkillsPersistentDir,
-                linuxPrefix: AIChatViewModel.minisSkillsLinuxDir,
+                hostURL: AIChatViewModel.mulan2SkillsPersistentDir,
+                linuxPrefix: AIChatViewModel.mulan2SkillsLinuxDir,
                 mountName: nil
             ),
             ScanRoot(
                 scope: .memory,
-                hostURL: AIChatViewModel.minisMemoryPersistentDir,
-                linuxPrefix: AIChatViewModel.minisMemoryLinuxDir,
+                hostURL: AIChatViewModel.mulan2MemoryPersistentDir,
+                linuxPrefix: AIChatViewModel.mulan2MemoryLinuxDir,
                 mountName: nil
             ),
         ]
@@ -477,7 +477,7 @@ final class FileMentionIndex: ObservableObject {
         let mgr = MountedFoldersManager.shared
         return mgr.entries.compactMap { entry -> ScanRoot? in
             guard let url = mgr.resolvedURL(for: entry.id) else { return nil }
-            let linuxPrefix = "\(AIChatViewModel.minisMountsLinuxDir)/\(entry.name)"
+            let linuxPrefix = "\(AIChatViewModel.mulan2MountsLinuxDir)/\(entry.name)"
             return ScanRoot(scope: .mount, hostURL: url, linuxPrefix: linuxPrefix, mountName: entry.name)
         }
     }
@@ -487,7 +487,7 @@ final class FileMentionIndex: ObservableObject {
     private struct ScanRoot {
         let scope: FileMentionEntry.Scope
         let hostURL: URL
-        /// Linux-visible path prefix (e.g. `/var/minis/workspace`).
+        /// Linux-visible path prefix (e.g. `/var/mulan2/workspace`).
         let linuxPrefix: String
         let mountName: String?
     }
@@ -557,7 +557,7 @@ final class FileMentionIndex: ObservableObject {
     ]
 
     /// True if any `/`-delimited component of `path` contains `query` as a
-    /// substring. Lets `@mounts` match `/var/minis/mounts/<name>/...` even
+    /// substring. Lets `@mounts` match `/var/mulan2/mounts/<name>/...` even
     /// when the file's basename doesn't contain "mounts".
     private static func anyPathComponentMatches(path: String, query: String) -> Bool {
         for component in path.split(separator: "/") where component.contains(query) {
@@ -566,16 +566,16 @@ final class FileMentionIndex: ObservableObject {
         return false
     }
 
-    /// Is this the immediate child of a scope root (e.g. `/var/minis/skills/foo`,
-    /// `/var/minis/mounts/bar`, `/var/minis/shared/baz`)? These top-level
+    /// Is this the immediate child of a scope root (e.g. `/var/mulan2/skills/foo`,
+    /// `/var/mulan2/mounts/bar`, `/var/mulan2/shared/baz`)? These top-level
     /// directories are first-class `@` targets, boosted above their descendants.
     private static func isTopLevelScopeRoot(_ entry: FileMentionEntry) -> Bool {
         guard entry.isDirectory else { return false }
         let path = entry.linuxPath
         let tops = [
-            "/var/minis/skills/",
-            "/var/minis/mounts/",
-            "/var/minis/shared/",
+            "/var/mulan2/skills/",
+            "/var/mulan2/mounts/",
+            "/var/mulan2/shared/",
         ]
         for top in tops where path.hasPrefix(top) {
             let rest = path.dropFirst(top.count)

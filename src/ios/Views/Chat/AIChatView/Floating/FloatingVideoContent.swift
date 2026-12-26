@@ -1,13 +1,13 @@
 //
 //  FloatingVideoContent.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] M4: a video in a floating window.
 //
 //  The window does not own the player: the AVPlayer lives in
 //  FloatingMediaSessionStore and keeps playing (sound) while only the icon
 //  is on screen. [G10] A tap on the icon opens the chat's own full-screen
-//  player (MinisVideoFullscreenPlayer) driving this same player, so playback
+//  player (Mulan2VideoFullscreenPlayer) driving this same player, so playback
 //  goes on where it is; its Float button / pull returns to the icon.
 //  Closing the window stops the video (an apple-player session also ends,
 //  as `apple-player stop` would).
@@ -26,7 +26,7 @@ final class FloatingVideoContent: FloatingContent {
     /// here (apple-player sessions end through PlayerOffloadBridge).
     private let onClose: (() -> Void)?
     /// Start playing the first time the window is on screen (a video opened
-    /// by `minis-open --float`, possibly for a chat that is not on screen).
+    /// by `mulan2-open --float`, possibly for a chat that is not on screen).
     var startsOnFirstShow = false
     private var shownOnce = false
 
@@ -44,7 +44,7 @@ final class FloatingVideoContent: FloatingContent {
     func makeOriginalPreview() -> FloatingOriginalPreview? {
         let media = FloatingMediaSessionStore.shared
         guard let player = media.player(mediaId), let fileURL = media.fileURL(mediaId) else { return nil }
-        return FloatingOriginalPreview(view: AnyView(MinisVideoFullscreenPlayer(fileURL: fileURL, externalPlayer: player)),
+        return FloatingOriginalPreview(view: AnyView(Mulan2VideoFullscreenPlayer(fileURL: fileURL, externalPlayer: player)),
                                        style: .fullScreen)
     }
 

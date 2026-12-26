@@ -4,7 +4,7 @@ import SwiftUI
 
 private let logger = AppLogger(category: "Backup")
 
-/// Routes a `.minisbak` file opened from outside the app (Files, AirDrop, a
+/// Routes a `.mulan2bak` file opened from outside the app (Files, AirDrop, a
 /// share sheet) into the restore flow.
 ///
 /// Without this, `ExternalFileImporter.canIngest` accepts ANY file URL and a
@@ -82,7 +82,7 @@ final class BackupOpenRouter: ObservableObject {
             // The restore sheet is mounted at the WindowGroup root, and iOS
             // will not present a second sheet from the same root while one is
             // already up. Settings is itself a `.sheet`, so a user who opened a
-            // .minisbak while sitting in Settings got nothing at all — the
+            // .mulan2bak while sitting in Settings got nothing at all — the
             // package was staged, `pendingPackage` was set, and the sheet
             // silently never appeared. That is the primary device-migration
             // entry point failing in the one place a user is most likely to be
@@ -123,7 +123,7 @@ struct HandoffPackageUnsupportedView: View {
                     .foregroundStyle(.secondary)
                 Text("Can't Open This File")
                     .font(.title3.weight(.semibold))
-                Text("This file was sent with Handoff, which this version of Minis doesn't support yet. Nothing was imported. To restore a backup, open a backup file instead.")
+                Text("This file was sent with Handoff, which this version of Mulan2 doesn't support yet. Nothing was imported. To restore a backup, open a backup file instead.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

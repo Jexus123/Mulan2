@@ -315,7 +315,7 @@ private struct BrowserPageStage: View {
 // MARK: - Fullscreen
 
 /// [FIX-261104-05] The browser page covering the whole screen, like a page
-/// opened from a minis:// link. Pull the handle at the top down, or tap the
+/// opened from a mulan2:// link. Pull the handle at the top down, or tap the
 /// button at the bottom right, to go back to the sheet. Same tabs, same page: the
 /// WKWebView moves here and back, nothing reloads.
 private struct BrowserFullscreenPage: View {
@@ -382,7 +382,7 @@ private struct BrowserFullscreenPage: View {
     /// How far the handle reaches up into the top safe-area band.
     private static let handleIntoBand: CGFloat = 10
 
-    /// Bottom right, where minis:// pages keep their menu: the top corners
+    /// Bottom right, where mulan2:// pages keep their menu: the top corners
     /// are where pages put their own buttons.
     private var exitControls: some View {
         HStack(spacing: 8) {
@@ -454,7 +454,7 @@ private struct BrowserFullscreenPage: View {
 }
 
 // [UI-261020-03] Building blocks of the browser sheet: a modern tab strip,
-// a Safari-style address field, the tab overview grid, and the "Minis is
+// a Safari-style address field, the tab overview grid, and the "Mulan2 is
 // operating" glow + centred action card shown while an agent drives the page.
 
 // MARK: - Action labels
@@ -583,7 +583,7 @@ struct BrowserAgentActivityCard: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     } else {
-                        Text("Minis is browsing")
+                        Text("Mulan2 is browsing")
                             .font(.system(size: 15, weight: .semibold))
                     }
                 }
@@ -678,7 +678,7 @@ struct BrowserTakeoverControl: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("You're in control"))
-            .accessibilityValue(Text("Minis is paused"))
+            .accessibilityValue(Text("Mulan2 is paused"))
 
             Button(action: onHandBack) {
                 Image(systemName: "arrow.uturn.backward")

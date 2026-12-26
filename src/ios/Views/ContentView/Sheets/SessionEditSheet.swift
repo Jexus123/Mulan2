@@ -1,6 +1,6 @@
 //
 //  SessionEditSheet.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Edit a session's title and category; SpinningRing is shared with the rows
 //  and section headers.

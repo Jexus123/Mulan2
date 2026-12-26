@@ -3,7 +3,7 @@ import UserNotifications
 
 private let logger = AppLogger(category: "ScheduledJobRunner")
 
-// [T-p2-minis-scheduled] The execution half of component B: arms a job's
+// [T-p2-mulan2-scheduled] The execution half of component B: arms a job's
 // trigger (once / loop / cron / on-completion / immediate) as an in-process
 // Task and, when it fires, lands the job's prompt on its target through
 // component A (`submitProgrammaticPrompt`).
@@ -441,7 +441,7 @@ enum ScheduledJobRunner {
             JobInsuranceNotification.schedule(
                 jobId: job.id,
                 at: Date().addingTimeInterval(TimeInterval(AIChatViewModel.helperMaxMinutes * 60)),
-                title: AppLocalized("Minis agent"),
+                title: AppLocalized("Mulan2 agent"),
                 body: String(format: AppLocalized("The agent \"%@\" may have finished or been interrupted. Open to check."), title),
                 userInfo: ["sessionId": parentSid, "childSessionId": session.id, "helperJobId": job.id])
             return session.id
@@ -594,7 +594,7 @@ enum ScheduledJobRunner {
         return store.resolvedAgentLoopEntries.first
     }
 
-    /// The entry a job's `--model` pins. [OpenMinis#445] A job created before
+    /// The entry a job's `--model` pins. [Mulan2#445] A job created before
     /// create-time resolution may hold `entry:<id>` or a bare model id: those
     /// are read through the same ModelSourceRef rules (a bare model id only
     /// when one visible entry serves it). Anything else falls back as before.
@@ -699,8 +699,8 @@ enum ScheduledJobRunner {
         let name = job.label ?? job.title
         JobInsuranceNotification.schedule(
             jobId: job.id, at: date.addingTimeInterval(5),
-            title: AppLocalized("Minis scheduled task"),
-            body: String(format: AppLocalized("\"%@\" is due. Open Minis to see whether it ran."), name),
+            title: AppLocalized("Mulan2 scheduled task"),
+            body: String(format: AppLocalized("\"%@\" is due. Mulan2 to see whether it ran."), name),
             userInfo: job.target.parentSessionId.map { ["sessionId": $0] }
                 ?? job.target.sessionIdForNavigation.map { ["sessionId": $0] } ?? [:])
     }
@@ -765,7 +765,7 @@ extension AgentJobTarget {
 // BEGIN ScheduledFireClaim
 /// [T-sched-run-now] Pure rules behind the pill's "Run now" and the one claim
 /// every fire of a scheduled job takes. Foundation-only:
-/// MinisTests/Standalone/ScheduledRunNowTests.swift compiles this block.
+/// Mulan2Tests/Standalone/ScheduledRunNowTests.swift compiles this block.
 enum ScheduledFireClaim {
     enum Kind: Equatable { case once, loop, cron, onCompletion, immediate }
 
@@ -890,7 +890,7 @@ enum ScheduledJobRecovery {
 
     /// A calendar run missed by up to this much is still run on launch;
     /// older ones are skipped for the next calendar time (Android skips
-    /// every missed calendar time; a short grace keeps "Minis was killed at
+    /// every missed calendar time; a short grace keeps "Mulan2 was killed at
     /// 7:59, reopened at 8:10" from losing the 8:00 run).
     static let cronLateWindow: TimeInterval = 30 * 60
 
@@ -983,10 +983,10 @@ extension ScheduledJobRecord.Target {
 
 /// [T-sched-persist] Scheduled jobs on disk, so a timer outlives the app
 /// process. The registry stays the live source of truth; this mirrors its
-/// scheduled jobs into `Library/MinisChat/scheduled-jobs.json` and rebuilds
+/// scheduled jobs into `Library/Mulan2Chat/scheduled-jobs.json` and rebuilds
 /// them once per launch.
 ///
-/// Persisted: jobs made by `minis-scheduled` / Shortcuts (not delegate_task
+/// Persisted: jobs made by `mulan2-scheduled` / Shortcuts (not delegate_task
 /// runs) with a timer or completion trigger, while pending or running.
 /// Finished, cancelled and deleted jobs drop out of the file with the next
 /// save.
@@ -1010,7 +1010,7 @@ final class ScheduledJobStore {
 
     var fileURL: URL {
         let library = AppDirectories.library
-        return library.appendingPathComponent("MinisChat/scheduled-jobs.json")
+        return library.appendingPathComponent("Mulan2Chat/scheduled-jobs.json")
     }
 
     static func isPersisted(_ job: AgentJob) -> Bool {

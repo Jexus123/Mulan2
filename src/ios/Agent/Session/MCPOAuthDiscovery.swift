@@ -4,7 +4,7 @@ import Foundation
 
 // [T-mcp-oauth-signin] The decisions of the browser sign-in that need no UI,
 // network or Keychain, so they are tested on their own
-// (MinisTests/Standalone/MCPOAuthSignInTests.swift cuts this block out of the
+// (Mulan2Tests/Standalone/MCPOAuthSignInTests.swift cuts this block out of the
 // file and runs it). GitHub #432: the browser sign-in stopped at a
 // confirmation card whose Continue button did nothing, and a failure anywhere
 // on the path was silent.
@@ -566,7 +566,7 @@ enum MCPOAuthDiscovery {
         }
         let body: [String: Any] = [
             "redirect_uris": [redirectURI],
-            "client_name": "Minis",
+            "client_name": "Mulan2",
             "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"],
             "token_endpoint_auth_method": "none",

@@ -1,6 +1,6 @@
 //
 //  ContentView+Navigation.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, navigation: row highlight, alarm lookup, and moving between
 //  chats - new-chat requests (notification / Quick Action), pop-to-home,

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minis: guard in front of busybox `time` (/usr/bin/time -> /bin/busybox).
+# Mulan2: guard in front of busybox `time` (/usr/bin/time -> /bin/busybox).
 #
 # busybox `time` vforks and, when exec fails, the child calls exit() instead
 # of _exit(). The child shares the parent's memory, so musl's exit lock stays

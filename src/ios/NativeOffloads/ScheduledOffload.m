@@ -1,8 +1,8 @@
 //
 //  ScheduledOffload.m
-//  MinisApp
+//  Mulan2App
 //
-//  Native offload handler for `minis-scheduled` (T-p2-minis-scheduled).
+//  Native offload handler for `mulan2-scheduled` (T-p2-mulan2-scheduled).
 //  Contract mirrors Android's ScheduledTaskOffloadHandler (list / create /
 //  delete / enable / disable / run, same flags) plus the iOS-side additions
 //  --trigger / --after / --interval / --count / --of and the
@@ -15,8 +15,8 @@
 #include "kernel/native_offload.h"
 #include <unistd.h>
 
-#if __has_include("Minis-Swift.h")
-#import "Minis-Swift.h"
+#if __has_include("Mulan2-Swift.h")
+#import "Mulan2-Swift.h"
 #else
 @interface ScheduledOffloadBridge : NSObject
 + (NSDictionary * _Nonnull)createWithArgs:(NSDictionary * _Nonnull)args;
@@ -27,14 +27,14 @@
 @end
 #endif
 
-static NSString *const TOOL_NAME = @"minis-scheduled";
+static NSString *const TOOL_NAME = @"mulan2-scheduled";
 
 static NSString *const HELP_TEXT =
-    @"minis-scheduled - Schedule prompts to run later in Minis (saved across app restarts)\n"
+    @"mulan2-scheduled - Schedule prompts to run later in Mulan2 (saved across app restarts)\n"
      "\n"
      "USAGE:\n"
-     "  minis-scheduled list\n"
-     "  minis-scheduled create --prompt \"...\" [--label L] [--target follow-up|new|rerun|child-of-current]\n"
+     "  mulan2-scheduled list\n"
+     "  mulan2-scheduled create --prompt \"...\" [--label L] [--target follow-up|new|rerun|child-of-current]\n"
      "                         [--trigger once|loop|cron|on-completion]\n"
      "                         [--after 30m]                          # once, relative\n"
      "                         [--interval 10m] [--count N]           # loop\n"
@@ -46,10 +46,10 @@ static NSString *const HELP_TEXT =
      "                         [--thinking off|low|medium|high|xhigh]\n"
      "                         [--command \"<shell>\" [--command-timeout 2m]]  # prefilled first step\n"
      "                         [--tool shell_execute --tool-args '{\"command\":\"...\"}']\n"
-     "  minis-scheduled delete  --id <jobId|label>\n"
-     "  minis-scheduled enable  --id <jobId|label>\n"
-     "  minis-scheduled disable --id <jobId|label>\n"
-     "  minis-scheduled run     --id <jobId|label>     # fire now, off-schedule\n"
+     "  mulan2-scheduled delete  --id <jobId|label>\n"
+     "  mulan2-scheduled enable  --id <jobId|label>\n"
+     "  mulan2-scheduled disable --id <jobId|label>\n"
+     "  mulan2-scheduled run     --id <jobId|label>     # fire now, off-schedule\n"
      "\n"
      "TRIGGER (inferred when --trigger is omitted: --after→once, --interval→loop, --time→cron, --of→on-completion):\n"
      "  once           fire once after --after <duration> (30m, 2h, 90s) or at the next --time HH:MM\n"
@@ -78,7 +78,7 @@ static NSString *const HELP_TEXT =
      "another chat, a new chat, a rerun, a helper). Check it; if it is not what the user asked for,\n"
      "`delete --id` and create again with the right --target.\n"
      "\n"
-     "IMPORTANT: tasks are saved. If Minis is killed, the next launch restores them; a run missed\n"
+     "IMPORTANT: tasks are saved. If Mulan2 is killed, the next launch restores them; a run missed\n"
      "while the app was not running runs once then (a calendar time missed by more than 30 minutes\n"
      "is skipped), and a run that was in progress when the app stopped is not repeated. Nothing runs\n"
      "while the app is not running: the reminder notification registered at creation says the task\n"
@@ -86,12 +86,12 @@ static NSString *const HELP_TEXT =
      "automation instead.\n"
      "\n"
      "EXAMPLES:\n"
-     "  minis-scheduled create --prompt \"Check the build status\" --interval 10m --count 6 --label build-watch\n"
-     "  minis-scheduled create --prompt \"Remind me to drink water\" --after 30m\n"
-     "  minis-scheduled create --prompt \"Morning summary of my notes\" --time 09:00 --repeat weekdays --target new\n"
-     "  minis-scheduled create --prompt \"Summarise today's weather in one line\" --time 08:00 --command \"curl -s 'wttr.in/Shanghai?format=3'\"\n"
-     "  minis-scheduled list\n"
-     "  minis-scheduled delete --id build-watch\n";
+     "  mulan2-scheduled create --prompt \"Check the build status\" --interval 10m --count 6 --label build-watch\n"
+     "  mulan2-scheduled create --prompt \"Remind me to drink water\" --after 30m\n"
+     "  mulan2-scheduled create --prompt \"Morning summary of my notes\" --time 09:00 --repeat weekdays --target new\n"
+     "  mulan2-scheduled create --prompt \"Summarise today's weather in one line\" --time 08:00 --command \"curl -s 'wttr.in/Shanghai?format=3'\"\n"
+     "  mulan2-scheduled list\n"
+     "  mulan2-scheduled delete --id build-watch\n";
 
 static NSString *arg(int argc, char **argv, const char *name) {
     NSString *v = noff_find_arg(argc, argv, name);
@@ -152,7 +152,7 @@ static int cmd_with_id(NSString *action, int argc, char **argv, int stdout_fd, i
     NSString *jobId = arg(argc, argv, "--id") ?: arg(argc, argv, "--label");
     if (!jobId) {
         NSArray *pos = noff_positional_args(argc, argv);
-        if (pos.count >= 2) jobId = pos[1];   // `minis-scheduled delete <id>`
+        if (pos.count >= 2) jobId = pos[1];   // `mulan2-scheduled delete <id>`
     }
     if (!jobId) {
         NSDictionary *err = noff_json_error(TOOL_NAME, action, NOFF_ERR_INVALID_ARGS, @"--id <jobId|label> required");
@@ -226,11 +226,11 @@ static int scheduled_handler(int argc, char **argv, int stdin_fd, int stdout_fd,
 }
 
 void scheduled_offload_register(void) {
-    int err = native_offload_add_handler("minis-scheduled", scheduled_handler);
+    int err = native_offload_add_handler("mulan2-scheduled", scheduled_handler);
     if (err == 0) {
-        noff_ensure_guest_stub("/usr/local/bin/minis-scheduled");
-        NSLog(@"NativeOffloads: minis-scheduled handler registered");
+        noff_ensure_guest_stub("/usr/local/bin/mulan2-scheduled");
+        NSLog(@"NativeOffloads: mulan2-scheduled handler registered");
     } else {
-        NSLog(@"NativeOffloads: failed to register minis-scheduled handler (err=%d)", err);
+        NSLog(@"NativeOffloads: failed to register mulan2-scheduled handler (err=%d)", err);
     }
 }

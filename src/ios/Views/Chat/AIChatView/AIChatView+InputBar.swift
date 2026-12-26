@@ -1,6 +1,6 @@
 //
 //  AIChatView+InputBar.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, input bar: wires the composer's key callbacks through
 //  ComposerActionChannel (return, arrows, tab, caret) and builds `inputBar` -
@@ -42,9 +42,9 @@ extension AIChatView {
             case .send: performSend(); return true
             case .enqueue: performEnqueue(); return true
             case .openSoulSettings:
-                // Same handler every `minis://` link in the transcript uses.
-                guard let url = URL(string: "minis://settings/soul") else { return false }
-                _ = handleMinisURLTap(url)
+                // Same handler every `mulan2://` link in the transcript uses.
+                guard let url = URL(string: "mulan2://settings/soul") else { return false }
+                _ = handleMulan2URLTap(url)
                 return true
             case .editMessage(let id):
                 vm.editMessage(id)

@@ -14,7 +14,7 @@ struct AssistantBlockView: View {
     /// capsule sits under; when set, blank taps only count in its last lines.
     var blankTapEligible: (() -> Bool)? = nil
     var onShareMessages: (() -> Void)?
-    /// [T-selection-menu-minis-tts] Selection-menu read-aloud hooks, plumbed
+    /// [T-selection-menu-mulan2-tts] Selection-menu read-aloud hooks, plumbed
     /// down to SelectableMarkdownView (nil for non-text or streaming contexts).
     var onReadAloud: (() -> Void)?
     var onSpeakText: ((String) -> Void)?
@@ -161,7 +161,7 @@ struct AssistantBlockView: View {
             }
         )
         .fixedSize(horizontal: false, vertical: true)
-        .modifier(MinisOpenURLHandler())
+        .modifier(Mulan2OpenURLHandler())
     }
 }
 
@@ -584,7 +584,7 @@ struct ToolCapsuleView: View {
             Button(AppLocalized("Go Enable")) {
                 // Deep-link to Settings → Permissions → Background, nudging the
                 // recommended rows ON — they highlight only while still OFF
-                // (= minis://settings/background?focus=…:true,…:true). Location
+                // (= mulan2://settings/background?focus=…:true,…:true). Location
                 // Tracking is included too: it is the background heartbeat that
                 // keeps the Live Activity refreshing.
                 DeepLinkCoordinator.shared.setFocus(
@@ -1283,7 +1283,7 @@ extension ThinkingBlockView {
         NotificationCenter.default.post(name: .thinkingBlockToggled, object: block.id)
     }
 
-    // Kept byte-identical with MinisTests/Standalone/ThinkingExpandHeightTests.swift.
+    // Kept byte-identical with Mulan2Tests/Standalone/ThinkingExpandHeightTests.swift.
     // BEGIN remeasureHeight
     /// The capped body height to report, or nil when the cell need not be
     /// re-measured: the first visible height, each ~line of growth, and the

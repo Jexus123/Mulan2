@@ -1,6 +1,6 @@
 //
 //  UnreadSectionViews.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261024-04] The Unread section's own rows: its header (title, count,
 //  Mark All as Read, fold), "Show N More", a row's source label and the

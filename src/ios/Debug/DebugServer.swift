@@ -81,12 +81,12 @@ final class DebugServer: @unchecked Sendable {
     /// and the EBADF branch in acceptLoop already breaks cleanly. Total cost is
     /// ~ms on the foreground transition — cheaper than risking a "dead but
     /// looks alive" socket again.
-    /// [FEAT-261030-03] 8321, or MINIS_DEBUG_PORT from the launch environment.
+    /// [FEAT-261030-03] 8321, or MULAN2_DEBUG_PORT from the launch environment.
     /// A Simulator shares the Mac's loopback, where 8321 can already be taken
     /// (an iproxy to a device, a tunnel); the malloc-diagnostics runs launch
-    /// with SIMCTL_CHILD_MINIS_DEBUG_PORT set.
+    /// with SIMCTL_CHILD_MULAN2_DEBUG_PORT set.
     static var configuredPort: UInt16 {
-        ProcessInfo.processInfo.environment["MINIS_DEBUG_PORT"].flatMap { UInt16($0) } ?? 8321
+        ProcessInfo.processInfo.environment["MULAN2_DEBUG_PORT"].flatMap { UInt16($0) } ?? 8321
     }
 
     func restartIfDead(port: UInt16 = 8321) {
@@ -161,7 +161,7 @@ final class DebugServer: @unchecked Sendable {
         func schemaJSON() -> String {
             let info = Bundle.main.infoDictionary ?? [:]
             return """
-            {"app":"MinisApp","version":"\(info["CFBundleShortVersionString"] as? String ?? "?")",\
+            {"app":"Mulan2App","version":"\(info["CFBundleShortVersionString"] as? String ?? "?")",\
             "rpc":"jsonrpc-2.0","auth":"\(auth.authRequired ? "v1" : "off")",\
             "pair_path":"/pair","rpc_path":"/rpc","skill_path":"/skill"}
             """
@@ -192,15 +192,15 @@ final class DebugServer: @unchecked Sendable {
                 }
                 close(fd)
                 return
-            case "/skill/examples/python", "/skill/examples/minis_rpc.py":
+            case "/skill/examples/python", "/skill/examples/mulan2_rpc.py":
                 sendSkillClient(fd, base64: DebugSkillGenerated.clientPythonB64, contentType: "text/x-python; charset=utf-8")
                 close(fd)
                 return
-            case "/skill/examples/node", "/skill/examples/minis_rpc.mjs":
+            case "/skill/examples/node", "/skill/examples/mulan2_rpc.mjs":
                 sendSkillClient(fd, base64: DebugSkillGenerated.clientNodeB64, contentType: "text/javascript; charset=utf-8")
                 close(fd)
                 return
-            case "/skill/examples/bash", "/skill/examples/minis_rpc.sh":
+            case "/skill/examples/bash", "/skill/examples/mulan2_rpc.sh":
                 sendSkillClient(fd, base64: DebugSkillGenerated.clientBashB64, contentType: "text/x-shellscript; charset=utf-8")
                 close(fd)
                 return

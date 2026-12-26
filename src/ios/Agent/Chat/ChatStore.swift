@@ -1,6 +1,6 @@
 //
 //  ChatStore.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore - the SQLite-backed store (an actor) for chat sessions, messages,
 //  folders, media and compaction markers, plus the bookkeeping iCloud sync
@@ -54,7 +54,7 @@
 //    calls); a method declared in the actor body is dispatched through the
 //    actor's method table in unoptimised builds.
 //  - New code goes into the file of its concern (or a new ChatStore+X file).
-//  - Source-scanning tests (MinisTests/Standalone) read the files split out of
+//  - Source-scanning tests (Mulan2Tests/Standalone) read the files split out of
 //    the old ChatStore.swift together (chatStoreSource() lists them).
 //
 //  History: the files above other than this one were split out of
@@ -97,8 +97,8 @@ actor ChatStore {
     #endif
 
     var db: OpaquePointer?
-    /// Base URL for per-session media storage: Library/MinisChat/minis/
-    let minisBaseURL: URL
+    /// Base URL for per-session media storage: Library/Mulan2Chat/mulan2/
+    let mulan2BaseURL: URL
 
     let dbURL: URL
 
@@ -177,12 +177,12 @@ actor ChatStore {
     ///      `runDeferredMigrations()`, called off the init path.
     init() {
         let libraryURL = AppDirectories.library
-        let baseURL = libraryURL.appendingPathComponent("MinisChat", isDirectory: true)
-        self.dbURL = baseURL.appendingPathComponent("minis.db")
-        self.minisBaseURL = baseURL.appendingPathComponent("minis", isDirectory: true)
+        let baseURL = libraryURL.appendingPathComponent("Mulan2Chat", isDirectory: true)
+        self.dbURL = baseURL.appendingPathComponent("mulan2.db")
+        self.mulan2BaseURL = baseURL.appendingPathComponent("mulan2", isDirectory: true)
 
         try? FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
-        try? FileManager.default.createDirectory(at: minisBaseURL, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: mulan2BaseURL, withIntermediateDirectories: true)
 
         AppLogger.withDeferredLogging {
             openDatabase()
@@ -195,7 +195,7 @@ actor ChatStore {
 
     /// True when the DB cannot actually serve queries after open. After a
     /// device reboot iOS can relaunch the app in the background BEFORE first
-    /// unlock (BGTask / CloudKit push / location session). minis.db carries
+    /// unlock (BGTask / CloudKit push / location session). mulan2.db carries
     /// the default completeUntilFirstUserAuthentication protection class, so
     /// sqlite3_open "succeeds" lazily but every statement fails — the session
     /// list reads as empty and the home screen looks freshly installed until
@@ -213,7 +213,7 @@ actor ChatStore {
     private func armRebootGuardIfDegraded() {
         guard !probeDBUsable() else { return }
         dbDegraded = true
-        logger.error("[RebootGuard] minis.db unusable after open — likely launched before first unlock; arming post-unlock reopen")
+        logger.error("[RebootGuard] mulan2.db unusable after open — likely launched before first unlock; arming post-unlock reopen")
         // Recover when protected data unlocks, plus on every foreground
         // activation (covers the unlock racing observer registration).
         // Observers stay registered after recovery; reopenIfDegraded no-ops.
@@ -236,16 +236,16 @@ actor ChatStore {
         // FULL: the database just came back after being unusable — nothing
         // about the cached list can be trusted.
         invalidateSessionListCache()
-        logger.info("[RebootGuard] minis.db reopened after unlock — session store restored")
+        logger.info("[RebootGuard] mulan2.db reopened after unlock — session store restored")
     }
 
     /// Initialize with a custom base URL (for testing).
     init(baseURL: URL) {
-        self.dbURL = baseURL.appendingPathComponent("minis.db")
-        self.minisBaseURL = baseURL.appendingPathComponent("minis", isDirectory: true)
+        self.dbURL = baseURL.appendingPathComponent("mulan2.db")
+        self.mulan2BaseURL = baseURL.appendingPathComponent("mulan2", isDirectory: true)
 
         try? FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
-        try? FileManager.default.createDirectory(at: minisBaseURL, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: mulan2BaseURL, withIntermediateDirectories: true)
 
         openDatabase()
         createTables()

@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+Send.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, starting a turn: send() (composer, programmatic prompts,
 //  edit re-send, compaction gate, queueing while busy), retry() of the failed
@@ -318,7 +318,7 @@ extension AIChatViewModel {
             // Copy attachment files to session uploads dir and build metadata
             let fm = FileManager.default
             let sid = self.sessionId ?? "unknown"
-            let uploadsDir = Self.minisUploadsDir(for: sid)
+            let uploadsDir = Self.mulan2UploadsDir(for: sid)
             try? fm.createDirectory(at: uploadsDir, withIntermediateDirectories: true)
 
             let isoFormatter = ISO8601DateFormatter()
@@ -379,7 +379,7 @@ extension AIChatViewModel {
                     continue
                 }
                 try? fm.setAttributes([.creationDate: fileDate, .modificationDate: fileDate], ofItemAtPath: destURL.path)
-                let linuxPath = "/var/minis/attachments/uploads/\(safeName)"
+                let linuxPath = "/var/mulan2/attachments/uploads/\(safeName)"
                 let meta = AttachmentMeta(path: linuxPath, size: fileSize, modified: fileDate)
                 attachmentMetas.append(meta)
                 logger.info("📎[SEND-ASYNC]   saved \(safeName): \(fileSize) bytes → \(linuxPath)")
@@ -475,7 +475,7 @@ extension AIChatViewModel {
                 // a plain assignment here would wipe them.
                 userMsg.attachments = attachmentMetas + pastePlanned.metas
                 if !attachmentMetas.isEmpty {
-                    NotificationCenter.default.post(name: .minisUserAttachmentsMounted,
+                    NotificationCenter.default.post(name: .mulan2UserAttachmentsMounted,
                                                     object: userMsg.id)
                 }
             }
@@ -484,7 +484,7 @@ extension AIChatViewModel {
             if !attachmentMetas.isEmpty {
                 var xml = "<user-attached-files>\n"
                 for meta in attachmentMetas {
-                    xml += "  <file path=\"\(meta.path)\" url=\"\(meta.minisURL)\" size=\"\(meta.size)\" modified=\"\(nowStr)\" />\n"
+                    xml += "  <file path=\"\(meta.path)\" url=\"\(meta.mulan2URL)\" size=\"\(meta.size)\" modified=\"\(nowStr)\" />\n"
                 }
                 xml += "</user-attached-files>"
                 userParts.append(.text(xml))
@@ -524,7 +524,7 @@ extension AIChatViewModel {
                     if !extra.isEmpty {
                         await MainActor.run {
                             userMsg.attachments.append(contentsOf: extra)
-                            NotificationCenter.default.post(name: .minisUserAttachmentsMounted,
+                            NotificationCenter.default.post(name: .mulan2UserAttachmentsMounted,
                                                             object: userMsg.id)
                         }
                     }

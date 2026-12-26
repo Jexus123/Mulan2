@@ -118,7 +118,7 @@ struct ModelGroup: Identifiable, Codable, Hashable {
 
 // BEGIN GroupOrderDiff
 // [T-group-order-log] Self-contained on purpose (Foundation only):
-// MinisTests/Standalone/GroupOrderLogTests compiles this block as it ships.
+// Mulan2Tests/Standalone/GroupOrderLogTests compiles this block as it ships.
 
 /// What happened to a group's member list between two states.
 ///

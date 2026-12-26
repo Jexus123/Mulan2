@@ -1,6 +1,6 @@
 //
 //  ISHCommandExecutionExample.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Examples of how to execute shell commands with proper completion detection
 //

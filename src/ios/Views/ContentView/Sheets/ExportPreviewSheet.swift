@@ -1,6 +1,6 @@
 //
 //  ExportPreviewSheet.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Export result: ExportSummary and the preview sheet, with the share sheet
 //  and document picker it presents (private to this file).
@@ -265,8 +265,8 @@ private struct ShareSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
         // [T-share-sheet-uti] Defense against ShareKit's
         // UTTypeGetForIdentifier assert on Mac Catalyst — see
-        // MinisShareSheet.sanitizedShareURL for context.
-        let safeURL = MinisShareSheet.sanitizedShareURL(url) ?? url
+        // Mulan2ShareSheet.sanitizedShareURL for context.
+        let safeURL = Mulan2ShareSheet.sanitizedShareURL(url) ?? url
         return UIActivityViewController(activityItems: [safeURL], applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}

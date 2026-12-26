@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel - one chat session's view model: messages, the agent loop
 //  that talks to the model and runs tools, and the state the chat UI binds to.
@@ -50,7 +50,7 @@
 //  - Members used from another file are internal; treat them as private to
 //    the view model.
 //  - New behaviour goes into the extension file of its concern (or a new one).
-//  - Source-scanning tests (MinisTests/Standalone) read this file together with
+//  - Source-scanning tests (Mulan2Tests/Standalone) read this file together with
 //    the files split out of it (chatViewModelSource() lists them), so code may
 //    move between those files; a new file split out of this one belongs on
 //    that list too.
@@ -493,7 +493,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // [T-deferred-sync-reload] If a send is in flight, don't
             // reload mid-stream — that would re-snapshot messages and
             // could clobber the streaming assistant block / hide the
-            // "Minis is thinking" indicator. Flip a flag instead; the
+            // "Mulan2 is thinking" indicator. Flip a flag instead; the
             // $isProcessing observer below picks it up and replays one
             // reload as soon as the send completes. This avoids waiting
             // the full sync-timer cycle (~60s) for the next refresh.
@@ -1324,7 +1324,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// context-capacity threshold fires, compact automatically instead of
     /// prompting — the same no-UI path shortcut sessions already use. Set
     /// from the confirm dialog's "Compact & Enable Auto-Compact" button, or
-    /// Settings > Appearance > Auto-Compact / minis-config chat.autoCompact
+    /// Settings > Appearance > Auto-Compact / mulan2-config chat.autoCompact
     /// [FIX-261106-06]; persisted in UserDefaults so every conversation
     /// shares it. Read from UserDefaults at send time (`autoCompactSetting`),
     /// so switching it off in Settings applies to chats already open.
@@ -1374,7 +1374,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     // Attachments
     @Published var attachments: [InputAttachment] = []
-    /// [OpenMinis#433] The composer holds something worth keeping when the
+    /// [Mulan2#433] The composer holds something worth keeping when the
     /// user leaves: non-blank text (which also covers `[Pasted#N]`
     /// placeholders, whose buffer lives on this VM) or an attachment.
     var hasUnsentDraft: Bool {
@@ -1439,7 +1439,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// A concurrent mutation on the outgoing vm here can cause
     /// AG::Subgraph::NodeCache::~NodeCache to deref a dangling pointer
     /// (FB13213926, recurring), evidenced by build-48 crash
-    /// Minis-2026-06-01-134710.ips: user switched sessions while both vms had
+    /// Mulan2-2026-06-01-134710.ips: user switched sessions while both vms had
     /// `isProcessing=true`, EXC_BAD_ACCESS in
     /// `_UIHostingView.isHiddenForReuse.setter → ViewGraphHost.updateRemovedState
     /// → AG::Subgraph::invalidate_now → AG::Subgraph::NodeCache::~NodeCache`.
@@ -1568,7 +1568,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// [T-shortcut-duplicate-completion-notification] Suppresses the *generic*
     /// background-completion notification for this run, because a Shortcuts
     /// intent already posts its own via `ShortcutNotification`. Without this the
-    /// user gets two overlapping notifications for one task: "Minis Task
+    /// user gets two overlapping notifications for one task: "Mulan2 Task
     /// Completed" from the intent and "✅ {sessionTitle}" from
     /// `endBackgroundProcessing`.
     ///
@@ -1590,7 +1590,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// Model group to bind when creating a new session (from long-press FAB).
     var initialGroupId: String?
 
-    /// Currently active session ID — accessible from anywhere for minis:// URL resolution.
+    /// Currently active session ID — accessible from anywhere for mulan2:// URL resolution.
     /// Updated whenever a session is loaded.
     nonisolated(unsafe) static var activeSessionId: String?
     /// REPRO-DIAG(2026-05-16): global round counter — each runAgentLoop
@@ -1771,7 +1771,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// isProcessing → false transition.
     var programmaticSilentTurn = false
     /// [T-shortcut-speech-mode] Read-aloud choice of the prompt the current turn
-    /// is answering (OpenMinis#463). Set when a Shortcut's prompt starts a turn
+    /// is answering (Mulan2#463). Set when a Shortcut's prompt starts a turn
     /// or is taken off the queue, reset to `.auto` on every isProcessing → false
     /// transition, so the next turn follows Read Replies again.
     var turnSpeechOverride: TurnSpeechOverride = .auto

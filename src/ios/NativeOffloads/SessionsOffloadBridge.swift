@@ -1,8 +1,8 @@
 //
 //  SessionsOffloadBridge.swift
-//  MinisApp
+//  Mulan2App
 //
-//  Swift bridge for minis-sessions-cli offload.
+//  Swift bridge for mulan2-sessions-cli offload.
 //  Provides synchronous @objc entry points that query ChatStore.
 //
 
@@ -493,7 +493,7 @@ private let logger = AppLogger(category: "SessionsOffload")
     // MARK: - Open Session (navigate UI to a given session)
 
     /// Routes the app UI to the given session, mirroring what
-    /// `minis://sessions/<id>` does. Validates that the session exists
+    /// `mulan2://sessions/<id>` does. Validates that the session exists
     /// (via ChatStore) before posting the open-session notification so
     /// a typo from the CLI doesn't leave the user staring at a stale
     /// navigation. Returns immediately — UI navigation happens on the
@@ -683,7 +683,7 @@ private let logger = AppLogger(category: "SessionsOffload")
 
 // MARK: - Update / Groups  [FEAT-261018-08]
 //
-// `minis-sessions-cli update` and `groups`. The shared cross-platform spec is
+// `mulan2-sessions-cli update` and `groups`. The shared cross-platform spec is
 // src/shared/cli/sessions-update.md; Android implements the same contract.
 
 extension Optional {
@@ -694,8 +694,8 @@ extension Optional {
 }
 
 // BEGIN sessions-update-rules
-/// Pure argument rules of `minis-sessions-cli update`, kept free of app types
-/// so MinisTests/Standalone/SessionsCliUpdateTests.swift can compile them.
+/// Pure argument rules of `mulan2-sessions-cli update`, kept free of app types
+/// so Mulan2Tests/Standalone/SessionsCliUpdateTests.swift can compile them.
 enum SessionsUpdateRules {
     /// The session icon keys: `ChatSession.category`, the 16 tiles of the
     /// edit sheet (SessionEditSheet.categories). "" = the default icon.
@@ -810,7 +810,7 @@ extension SessionsOffloadBridge {
         ["ok": false, "code": code, "message": message] as NSDictionary
     }
 
-    /// `minis-sessions-cli update`. Returns {ok:true, data:{id,title,group,
+    /// `mulan2-sessions-cli update`. Returns {ok:true, data:{id,title,group,
     /// icon,changed}} or {ok:false, code, message}.
     ///
     /// Every write is the UI's own: the edit sheet's title/category update
@@ -958,7 +958,7 @@ extension SessionsOffloadBridge {
         }
     }
 
-    /// `minis-sessions-cli groups`: every group in the app's order, with the
+    /// `mulan2-sessions-cli groups`: every group in the app's order, with the
     /// number of home-list sessions in it. Same-named groups are listed
     /// separately.
     @objc public static func listGroups() -> NSDictionary {
@@ -978,10 +978,10 @@ extension SessionsOffloadBridge {
 // MARK: - Default session  [FEAT-261018-11]
 
 // BEGIN sessions-default-session
-/// Which session a `minis-sessions-cli` command acts on when the user gives no
+/// Which session a `mulan2-sessions-cli` command acts on when the user gives no
 /// session id: the chat that RAN the command, and only when that is known for
 /// certain. Pure rules, compiled by
-/// MinisTests/Standalone/SessionsCliDefaultSessionTests.swift.
+/// Mulan2Tests/Standalone/SessionsCliDefaultSessionTests.swift.
 enum SessionsDefaultSession {
     /// Subcommands whose `--id` may be left out inside a chat. `send` and
     /// `retry` are deliberately absent:

@@ -1,6 +1,6 @@
 //
 //  UserAskBannerView.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261030-08] The in-app ask banner, at the top of the window over
 //  every screen: a user_ask waiting for an answer in a chat that is not on

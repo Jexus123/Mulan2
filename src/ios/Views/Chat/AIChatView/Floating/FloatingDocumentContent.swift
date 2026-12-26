@@ -1,6 +1,6 @@
 //
 //  FloatingDocumentContent.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03 G12] A text, code, Markdown or PDF / Office file in a
 //  floating window (owner: "previewing a PDF, a file or other content should
@@ -8,7 +8,7 @@
 //
 //  Like the other kinds, the window is an icon (the file type's symbol) and a
 //  tap opens the file's own preview again:
-//    - text / code: MinisTextPreviewView, Markdown: MinisMarkdownPreviewView
+//    - text / code: Mulan2TextPreviewView, Markdown: Mulan2MarkdownPreviewView
 //      (sheets). They are new views, so the scroll position is carried over:
 //      read from the preview's main scroll view as it floats or closes, set
 //      again once the reopened preview has laid its text out
@@ -66,9 +66,9 @@ final class FloatingDocumentContent: FloatingContent {
     /// The form a file of this extension previews in; nil: not a document.
     static func form(forExtension ext: String) -> Form? {
         let ext = ext.lowercased()
-        if minisMarkdownExtensions.contains(ext) { return .markdown }
-        if minisTextExtensions.contains(ext) { return .text }
-        if minisDocumentExtensions.contains(ext) { return .quickLook }
+        if mulan2MarkdownExtensions.contains(ext) { return .markdown }
+        if mulan2TextExtensions.contains(ext) { return .text }
+        if mulan2DocumentExtensions.contains(ext) { return .quickLook }
         return nil
     }
 
@@ -86,10 +86,10 @@ final class FloatingDocumentContent: FloatingContent {
     func makeOriginalPreview() -> FloatingOriginalPreview? {
         switch form {
         case .text:
-            return FloatingOriginalPreview(view: AnyView(MinisTextPreviewView(fileURL: fileURL)), style: .sheet,
+            return FloatingOriginalPreview(view: AnyView(Mulan2TextPreviewView(fileURL: fileURL)), style: .sheet,
                                            restoreScrollOffset: scrollOffset)
         case .markdown:
-            return FloatingOriginalPreview(view: AnyView(MinisMarkdownPreviewView(fileURL: fileURL, sessionId: sessionId)),
+            return FloatingOriginalPreview(view: AnyView(Mulan2MarkdownPreviewView(fileURL: fileURL, sessionId: sessionId)),
                                            style: .sheet, restoreScrollOffset: scrollOffset)
         case .quickLook:
             let controller = FloatingQuickLookController(fileURL: fileURL)

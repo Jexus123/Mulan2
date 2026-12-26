@@ -38,7 +38,7 @@ enum RcloneBridge {
     /// Idempotent. Must run before any RPC; safe to call from anywhere.
     static func initializeIfNeeded() {
         guard !initialised else { return }
-        MinisRcloneInitialize()
+        Mulan2RcloneInitialize()
         initialised = true
         applyGlobalOptions()
         logger.info("[Rclone] initialised")
@@ -46,7 +46,7 @@ enum RcloneBridge {
 
     /// rclone's defaults are tuned for a desktop batch job, not a phone.
     ///
-    /// `MinisRcloneRPC` is a BLOCKING cgo call — nothing on the Swift side can
+    /// `Mulan2RcloneRPC` is a BLOCKING cgo call — nothing on the Swift side can
     /// interrupt it, so whatever rclone decides to wait for, the calling
     /// thread waits too. A server that accepts a connection and then stops
     /// responding must therefore be bounded by something, or a backup "appears
@@ -113,8 +113,8 @@ enum RcloneBridge {
     private static func applySocksProxy(_ socks: String) {
         proxyLock.lock(); defer { proxyLock.unlock() }
         guard socks != lastAppliedSocks else { return }
-        guard let raw = socks.withCString({ MinisRcloneSetSocks(UnsafeMutablePointer(mutating: $0)) }) else { return }
-        defer { MinisTsFreeString(raw) }
+        guard let raw = socks.withCString({ Mulan2RcloneSetSocks(UnsafeMutablePointer(mutating: $0)) }) else { return }
+        defer { Mulan2TsFreeString(raw) }
         let reply = String(cString: raw)
         guard reply.hasPrefix("{\"ok\":true") else {
             logger.warning("[Net][Backup] couldn't set rclone SFTP/FTP socks_proxy: \(reply)")
@@ -211,10 +211,10 @@ enum RcloneBridge {
         let cInput = strdup(input)
         defer { free(cMethod); free(cInput) }
         var status: Int32 = 0
-        guard let raw = MinisRcloneRPC(cMethod, cInput, &status) else {
+        guard let raw = Mulan2RcloneRPC(cMethod, cInput, &status) else {
             throw RPCError(status: -1, payload: "")
         }
-        defer { MinisRcloneFreeString(raw) }
+        defer { Mulan2RcloneFreeString(raw) }
         let out = String(cString: raw)
         guard status == 200 else { throw RPCError(status: Int(status), payload: out) }
         guard let d = out.data(using: .utf8),
@@ -240,12 +240,12 @@ enum RcloneBridge {
         defer { free(cMethod); free(cInput) }
 
         var status: Int32 = 0
-        guard let raw = MinisRcloneRPC(cMethod, cInput, &status) else {
+        guard let raw = Mulan2RcloneRPC(cMethod, cInput, &status) else {
             throw RPCError(status: -1, payload: "")
         }
         // The C string is malloc'd by Go and owned by us — free it on every
         // path, including the throwing ones.
-        defer { MinisRcloneFreeString(raw) }
+        defer { Mulan2RcloneFreeString(raw) }
         let out = String(cString: raw)
 
         guard status == 200 else { throw RPCError(status: Int(status), payload: out) }

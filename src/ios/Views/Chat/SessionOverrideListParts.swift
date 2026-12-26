@@ -1,6 +1,6 @@
 //
 //  SessionOverrideListParts.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Pieces shared by the in-chat per-session override sheets ("Skills in
 //  Session", "MCPs in Session"): the Enable All / Disable All header, the
@@ -8,7 +8,7 @@
 //
 
 // [FEAT-261108-05] Moved out of Views/Chat/AIChatView (the iOS chat screen,
-// excluded from MinisMac) so the Mac can compile the per-chat Skills / MCP
+// excluded from Mulan2Mac) so the Mac can compile the per-chat Skills / MCP
 // sheets that use these parts.
 import SwiftUI
 

@@ -1,6 +1,6 @@
 # Mulan2
 
-**Mulan2** is a private fork of [OpenMinis](https://github.com/OpenMinis/OpenMinis), kept under GPL-3.0 with upstream attribution preserved. It is the working copy for improvements to the OpenMinis codebase.
+**Mulan2** is a private fork kept under GPL-3.0, with upstream licence notices preserved. It is the working copy for improvements to the Mulan2 codebase.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android-lightgrey.svg)](#beta-programme)
@@ -19,17 +19,15 @@ where a product's advantage lies. The best agent emerges from a tight feedback
 loop with the people who use it — their expectations and their reports are
 what converge on the product.**
 
-Upstream project: **[openminis.app](https://openminis.app)**
-
 <a href="https://apps.apple.com/app/id6759188481">
   <img alt="Download on the App Store" height="48" src="assets/badge-appstore.svg" />
 </a>
 &nbsp;
-<a href="https://github.com/OpenMinis/OpenMinis/releases">
+<a href="https://github.com/cedrickfavour2000-source/Mulan2/releases">
   <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
 </a>
 
-![OpenMinis (upstream) on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
+![Mulan2 on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
 
 ---
 
@@ -42,7 +40,7 @@ Upstream project: **[openminis.app](https://openminis.app)**
 | **Device integration** | Health, Calendar, Reminders, Contacts, HomeKit, Bluetooth, Clipboard, Media, Alarms and more, exposed to the agent as tools. |
 | **Browser automation** | The agent can browse and interact with the web on your behalf. |
 | **Skills & memory** | Extensible skills plus persistent memory across sessions. |
-| **Workspaces** | Organise work into separate contexts, addressable via `minis://workspace/`. |
+| **Workspaces** | Organise work into separate contexts, addressable via `mulan2://workspace/`. |
 | **Native offloads** | Heavy or platform-specific work is handed to native code instead of the sandbox. |
 
 ---
@@ -62,12 +60,6 @@ A few things people actually use it for:
 - **Share anything into a calendar event** — send a page or message to Mulan2 via the
   iOS Share Sheet and it creates the event, time and place included.
 
-**→ [OpenMinis/AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** — a curated,
-community-contributed collection of use cases and workflows across health,
-productivity, research, finance and developer tooling.
-
----
-
 ## Skills
 
 A **skill** is a folder with a `SKILL.md` file — instructions, and optionally scripts,
@@ -75,35 +67,10 @@ references and assets — that the agent loads on demand when a request matches 
 Metadata stays in context for triggering; the body and bundled resources load only
 when the skill is actually used.
 
-Mulan2 keeps the Minis tool system, but it does not require skills written specifically
+Mulan2 keeps the Mulan2 tool system, but it does not require skills written specifically
 for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run in
-Mulan2 as-is.** Skills that have been adapted to Minis' tools simply run better —
+Mulan2 as-is.** Skills that have been adapted to Mulan2 tools simply run better —
 they can reach the Linux shell, device integrations and native offloads directly.
-
-**→ [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — skills
-adapted for Minis alongside ones built for it from scratch, covering TTS, search,
-media downloads, health analysis, cloud APIs and more.
-
----
-
-## Press
-
-> "the most impressive indie app I've seen in a while"
->
-> — Federico Viticci, [**Open Minis Is the iOS Agent I Wish Siri AI Could Be**](https://www.macstories.net/reviews/open-minis-is-the-ios-agent-i-wish-siri-ai-could-be/),
-> MacStories (July 2026)
-
-> "在很大程度上实现甚至局部超越了 Apple Intelligence"
->
-> — Ye Han, [**这可能是 iPhone 最强 Agent 软件，没有之一 丨Open Minis 入门指南**](https://zhuanlan.zhihu.com/p/2045570157783807562),
-> 知乎 / Zhihu (June 2026)
-
-> "可能是 iOS 端最强 AI Agent"
->
-> — [**Open Minis：可能是 iOS 端最强 AI Agent**](https://www.appinn.com/open-minis/),
-> 小众软件 / Appinn (March 2026)
-
----
 
 ## Beta programme
 
@@ -113,7 +80,7 @@ and new features land first.
 
 **→ [Join the TestFlight beta](https://testflight.apple.com/join/3BdkA5c3)**
 
-On Android, the [releases page](https://github.com/OpenMinis/OpenMinis/releases)
+On Android, the [releases page](https://github.com/cedrickfavour2000-source/Mulan2/releases)
 always carries the latest APK.
 
 ---
@@ -138,14 +105,14 @@ cd Mulan2
 ./deps/build_lame.sh && ./deps/build_ffmpeg.sh
 ./deps/build_ish.sh && ./deps/prepare_alpine_rootfs.sh
 ./deps/build_rclone_ios.sh
-open src/ios/Minis.xcodeproj
+open src/ios/Mulan2.xcodeproj
 
 # Android — needs NDK r28+, Go 1.25+ and gomobile
 ./deps/build_proot.sh && ./scripts/prepare_android_sandbox.sh
 ./deps/build_rclone_android.sh
 mkdir -p src/android/app/libs && cp deps/build/rclone/rclone.aar src/android/app/libs/
 cd src/android && ./gradlew :app:assembleDebug
-git remote add upstream https://github.com/OpenMinis/OpenMinis.git
+git remote add upstream https://github.com/cedrickfavour2000-source/Mulan2.git
 ```
 
 `BUILDING.md` covers the toolchain requirements per platform, the build-time
@@ -169,7 +136,7 @@ scripts/          Rootfs preparation and developer tooling
 
 ## Acknowledgements
 
-Mulan2 stands on OpenMinis and a great deal of open-source work. Our thanks to the
+Mulan2 stands on a great deal of open-source work. Our thanks to the
 maintainers of these projects — the full inventory, with versions and license
 terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
@@ -203,7 +170,7 @@ Apple / Swift Server Workgroup packages (Apache-2.0).
 
 ## License
 
-Mulan2 is licensed under the **[GNU General Public License v3.0](LICENSE)**, as a fork of OpenMinis. Upstream copyright notices, the full GPL text, and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) are retained unchanged.
+Mulan2 is licensed under the **[GNU General Public License v3.0](LICENSE)**. Upstream copyright notices, the full GPL text, and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) are retained unchanged.
 
 The app links GPL-licensed components — [iSH](https://github.com/OpenMinis/ish-arm64)
 (GPLv3) and [PRoot](https://github.com/OpenMinis/proot) (GPLv2) — so the combined
@@ -215,22 +182,17 @@ work is distributed under GPLv3. Bundled third-party licenses are listed in
 ## Community
 
 - **Telegram**: [Join the group](https://t.me/+2NzhOJuzRyI1YmM1)
-- **Upstream issues**: Bug reports, feature requests and discussion via upstream
-  [GitHub Issues](https://github.com/OpenMinis/OpenMinis/issues)
+- **Issues**: Bug reports, feature requests and discussion via
+  [GitHub Issues](https://github.com/cedrickfavour2000-source/Mulan2/issues)
 
-Mulan2 is a private fork. Upstream OpenMinis is a mirror of a private development
-tree and **does not accept pull requests**; this fork keeps that upstream attribution
-and licence intact. [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
-and [MinisSkills](https://github.com/OpenMinis/MinisSkills) both take
-contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Mulan2 is a private fork. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Naming retained on purpose
+### Installed identifiers
 
-Changing a fork's display name is safe; changing its installed identity is not.
-Mulan2 therefore keeps upstream build-sensitive identifiers unchanged for now:
-the iOS bundle/application-group/iCloud identifiers (`com.openminis.app`,
-`group.com.openminis.app`, `iCloud.com.openminis.app`), the Android namespace and
-`applicationId` (`com.openminis.app`), Xcode targets/schemes (`Minis`,
-`MinisShare`, `MinisFileProvider`, tests), the `minis://` URL scheme, and
-`/var/minis` workspace paths. Renaming any of those is a separate migration
-with install/sync/data-loss consequences, not part of this rebrand.
+The fork's installed identifiers were renamed with the product name: the iOS
+bundle/application-group/iCloud identifiers (`com.mulan2.app`,
+`group.com.mulan2.app`, `iCloud.com.mulan2.app`), the Android namespace and
+`applicationId` (`com.mulan2.app`), Xcode targets/schemes (`Mulan2`,
+`Mulan2Share`, `Mulan2FileProvider`, tests), the `mulan2://` URL scheme, and
+`/var/mulan2` workspace paths. Existing installs or data under the old
+identifiers are not migrated automatically.

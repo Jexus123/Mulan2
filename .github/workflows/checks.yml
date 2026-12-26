@@ -33,12 +33,12 @@ jobs:
       - name: Shell syntax
         run: bash -n deps/*.sh scripts/*.sh
 
-      # stdlib-unittest suites for the shipped minis-mcp-cli package.
+      # stdlib-unittest suites for the shipped mulan2-mcp-cli package.
       # test_call_timeout.py and test_first_start_timeout.py target the
       # Windows copy (src/windows/...), which is not in this repository,
       # so they are intentionally not run here.
-      - name: minis-mcp-cli tests
-        working-directory: scripts/tests/minis-mcp-cli
+      - name: mulan2-mcp-cli tests
+        working-directory: scripts/tests/mulan2-mcp-cli
         run: |
           python3 -m pip install --quiet httpx
           for t in test_call_args.py test_http_reinit.py test_httpx_late_install.py test_pool_stdio_cap.py test_startup_timeout.py; do

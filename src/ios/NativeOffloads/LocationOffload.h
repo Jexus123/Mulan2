@@ -1,6 +1,6 @@
 //
 //  LocationOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-location` — CoreLocation.
 //

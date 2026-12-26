@@ -433,7 +433,7 @@ struct BackupSettingsView: View {
                     // A failed delivery is not left without an exit: the
                     // per-destination rows below name what went wrong, and the
                     // footer states the local copy was kept, so the package is
-                    // still reachable from Files (Minis ▸ Backups).
+                    // still reachable from Files (Mulan2 ▸ Backups).
                     if shareURL != nil, deliveryResults.isEmpty {
                         Button {
                             showShare = true
@@ -472,12 +472,12 @@ struct BackupSettingsView: View {
                     if localCopyRemoved {
                         Text("Delivered to all \(deliveryResults.count) destination(s) and verified. The copy on this iPhone was removed to save space.")
                     } else if deliveryResults.isEmpty {
-                        Text("Saved in Minis ▸ Backups. Use Save to Files to copy it to iCloud Drive, a connected server, or another cloud provider.")
+                        Text("Saved in Mulan2 ▸ Backups. Use Save to Files to copy it to iCloud Drive, a connected server, or another cloud provider.")
                     } else {
                         let ok = deliveryResults.filter(\.succeeded).count
                         // The local copy is stated explicitly so a user whose
                         // NAS was offline can see the backup still exists.
-                        Text("Saved in Minis ▸ Backups, and copied to \(ok) of \(deliveryResults.count) selected folder(s).")
+                        Text("Saved in Mulan2 ▸ Backups, and copied to \(ok) of \(deliveryResults.count) selected folder(s).")
                     }
                 }
             }
@@ -581,8 +581,8 @@ struct BackupSettingsView: View {
             }
         }
         // [review S14] The `pendingPackage` sheet used to live here. It is now
-        // mounted at the WindowGroup root (MinisApp.swift) so opening a
-        // .minisbak from Files works from ANY screen — this view is the one
+        // mounted at the WindowGroup root (Mulan2App.swift) so opening a
+        // .mulan2bak from Files works from ANY screen — this view is the one
         // place the user is least likely to already be standing when they
         // migrate to a new device.
     }
@@ -831,7 +831,7 @@ struct BackupSettingsView: View {
     /// Lets the user send every backup to one or more mounted folders.
     ///
     /// No networking lives behind this: an SMB / AFP / WebDAV / cloud folder
-    /// mounted in Files and authorised in Minis is just a directory, and
+    /// mounted in Files and authorised in Mulan2 is just a directory, and
     /// iOS's FileProvider does the protocol work. That is why the same list
     /// covers a NAS and iCloud Drive without either being special-cased.
     @ViewBuilder

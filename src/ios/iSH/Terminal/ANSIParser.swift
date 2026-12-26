@@ -1,6 +1,6 @@
 //
 //  ANSIParser.swift
-//  MinisApp
+//  Mulan2App
 //
 //  VT100/xterm escape sequence parser (state machine)
 //

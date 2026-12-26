@@ -1,6 +1,6 @@
 //
 //  StreamTrace.swift
-//  Minis
+//  Mulan2
 //
 //  [FEAT-261031-01] Stream tracing for every LLM stream (OpenAI Chat /
 //  Responses, official, third-party and Codex; Anthropic OAuth and API key;
@@ -631,7 +631,7 @@ final class StreamTraceRegistry: @unchecked Sendable {
     /// [FEAT-261031-02] One 1 s timer for every stream's wait lines, running
     /// only while a stream is in flight.
     private var timer: DispatchSourceTimer?
-    private let tickQueue = DispatchQueue(label: "com.minis.streamTrace.tick", qos: .utility)
+    private let tickQueue = DispatchQueue(label: "com.mulan2.streamTrace.tick", qos: .utility)
     private var appState = "?"
     private var observing = false
 

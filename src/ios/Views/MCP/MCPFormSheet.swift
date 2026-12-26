@@ -1,6 +1,6 @@
 //
 //  MCPFormSheet.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Add / edit form for a single MCP server. Transport picker switches between
 //  HTTP (URL + custom headers) and STDIO (command + args + env). SSE is treated
@@ -372,7 +372,7 @@ struct MCPFormSheet: View {
     @ViewBuilder
     private var browserAuthRows: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
+            Text(AppLocalized("Mulan2 will find this service's sign-in page automatically. No Client ID needed."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
@@ -432,7 +432,7 @@ struct MCPFormSheet: View {
                 Button(AppLocalized("Reset"), role: .destructive) { resetBrowserSignIn() }
                 Button(AppLocalized("Cancel"), role: .cancel) {}
             } message: {
-                Text(AppLocalized("You are signed out and Minis forgets its registration with the service. The next sign-in registers again."))
+                Text(AppLocalized("You are signed out and Mulan2 forgets its registration with the service. The next sign-in registers again."))
             }
         }
     }
@@ -602,7 +602,7 @@ struct MCPFormSheet: View {
             } header: {
                 Text("Startup timeout (seconds)")
             } footer: {
-                Text("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). Minis setting, not part of the MCP protocol.")
+                Text("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). Mulan2 setting, not part of the MCP protocol.")
             }
         }
     }
@@ -832,7 +832,7 @@ struct MCPFormSheet: View {
                 oauthScopes = oauth.scopes ?? ""
                 oauthRedirectURI = oauth.redirectURI ?? ""
                 // [T-mcp-cli-oauth-flags] Pull in a CLI-seeded secret before
-                // reading the Keychain, so `minis-mcp-cli add
+                // reading the Keychain, so `mulan2-mcp-cli add
                 // --oauth-client-secret` shows up pre-filled here.
                 MCPOAuthController.importPendingSecretIfAny(server: server.id)
                 oauthClientSecret = MCPOAuthController.clientSecret(server: server.id) ?? ""
@@ -968,7 +968,7 @@ struct MCPFormSheet: View {
 private struct MCPConfigShareSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        let safeURL = MinisShareSheet.sanitizedShareURL(url) ?? url
+        let safeURL = Mulan2ShareSheet.sanitizedShareURL(url) ?? url
         return UIActivityViewController(activityItems: [safeURL], applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}

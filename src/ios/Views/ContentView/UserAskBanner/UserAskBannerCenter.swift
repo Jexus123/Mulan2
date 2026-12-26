@@ -1,6 +1,6 @@
 //
 //  UserAskBannerCenter.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261030-08] Feeds the in-app ask banner's state machine
 //  (UserAskBannerQueue) from the app: the asks waiting for an answer

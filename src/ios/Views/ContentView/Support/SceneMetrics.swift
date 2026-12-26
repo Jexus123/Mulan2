@@ -1,6 +1,6 @@
 //
 //  SceneMetrics.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261024-01] The size and scale of the scene the app is showing in,
 //  instead of `UIScreen.main`.

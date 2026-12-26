@@ -38,7 +38,7 @@ struct AboutView: View {
         let osv = ProcessInfo.processInfo.operatingSystemVersion
         let os = "\(osv.majorVersion).\(osv.minorVersion).\(osv.patchVersion)"
         #if os(macOS)
-        // The native Mac app (MinisMac), neither of the two iOS-on-Mac modes.
+        // The native Mac app (Mulan2Mac), neither of the two iOS-on-Mac modes.
         return "nativeMac · mac · OS \(os) · built:macos"
         #else
         let idiom: String = switch UIDevice.current.userInterfaceIdiom {
@@ -90,7 +90,7 @@ struct AboutView: View {
                                     .stroke(Color(UIColor.separator), lineWidth: 0.5)
                             )
                     }
-                    Text("Minis")
+                    Text("Mulan2")
                         .font(.title2.bold())
                     Text("Version \(appVersion)")
                         .font(.subheadline)
@@ -114,7 +114,7 @@ struct AboutView: View {
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .textSelection(.enabled)
-                    Text("Minis is Your Fully Local, Fully Private On-Device Agent.")
+                    Text("Mulan2 is Your Fully Local, Fully Private On-Device Agent.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -125,7 +125,7 @@ struct AboutView: View {
 
             // MARK: - Links
             Section("Links") {
-                Link(destination: URL(string: "https://github.com/OpenMinis")!) {
+                Link(destination: URL(string: "https://github.com/cedrickfavour2000-source/Mulan2")!) {
                     Label {
                         HStack {
                             Text("GitHub Repository")
@@ -139,7 +139,7 @@ struct AboutView: View {
                         Image(systemName: "link.circle.fill")
                     }
                 }
-                Link(destination: URL(string: "https://github.com/OpenMinis/OpenMinis/issues")!) {
+                Link(destination: URL(string: "https://github.com/cedrickfavour2000-source/Mulan2/issues")!) {
                     Label {
                         HStack {
                             Text("Report an Issue")

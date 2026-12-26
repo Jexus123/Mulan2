@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  The Coordinator class: callbacks, ScrollMode, every stored property (in
 //  original declaration order, so the object layout is unchanged), and deinit.
@@ -209,7 +209,7 @@ extension CollectionViewMessageListV3 {
 
         // === Attachment mount invalidation ===
         // [T-ios-user-attach-mount-invalidate] Drain mounts attachments onto an
-        // already-inserted user message; see .minisUserAttachmentsMounted.
+        // already-inserted user message; see .mulan2UserAttachmentsMounted.
         var attachMountSub: AnyCancellable?
 
         // === Async attachment size invalidate ===
@@ -220,7 +220,7 @@ extension CollectionViewMessageListV3 {
         // bottom of content gets clipped until the chat is re-entered.
         var attachmentSizeChangedSub: AnyCancellable?
         /// [T-ios-image-squish-probe §2] Same-runloop-tick coalescing for
-        /// `.minisAttachmentSizeChanged` bursts (a six-image message fires up
+        /// `.mulan2AttachmentSizeChanged` bursts (a six-image message fires up
         /// to 12: header probe + decode completion per image). The handler is
         /// a full-list invalidate + reconfigure, so one pass per tick is the
         /// budget.

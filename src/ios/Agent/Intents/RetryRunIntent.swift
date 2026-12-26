@@ -67,7 +67,7 @@ struct RetryRunIntent: AppIntent {
         // intent (`openAppWhenRun = false`) never builds — so on a cold or
         // force-quit launch nothing acquired the security scopes, `activeURLs`
         // stayed empty, and the external-mount snapshot the agent reads was
-        // empty too. `/var/minis/mounts/<name>` was simply absent until the user
+        // empty too. `/var/mulan2/mounts/<name>` was simply absent until the user
         // opened the app once.
         //
         // Bounded so a slow FileProvider cannot stall the Shortcut: on expiry the
@@ -190,7 +190,7 @@ struct RetryRunIntent: AppIntent {
         if sendCompletionNotification {
             ShortcutNotification.post(
                 id: "shortcut-retry-\(sid)",
-                title: AppLocalized("Minis: Retrying"),
+                title: AppLocalized("Mulan2: Retrying"),
                 body: "\(modelName): \(promptPreview)\(targetMessage.content.count > 50 ? "…" : "")",
                 sessionId: sid
             )
@@ -211,7 +211,7 @@ struct RetryRunIntent: AppIntent {
             if sendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-retry-done-\(sid)",
-                    title: AppLocalized("Minis: Retry Done"),
+                    title: AppLocalized("Mulan2: Retry Done"),
                     body: "\(modelName): \(String(responseText.prefix(200)))",
                     sessionId: sid
                 )
@@ -246,7 +246,7 @@ struct RetryRunIntent: AppIntent {
             if capturedSendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-retry-done-\(capturedSid)",
-                    title: AppLocalized("Minis: Retry Done"),
+                    title: AppLocalized("Mulan2: Retry Done"),
                     body: "\(capturedModelName): \(summary)",
                     sessionId: capturedSid
                 )

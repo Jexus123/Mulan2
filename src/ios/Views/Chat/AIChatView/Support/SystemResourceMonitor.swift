@@ -1,6 +1,6 @@
 //
 //  SystemResourceMonitor.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  SystemResourceMonitor: samples device CPU and app memory every 2 s for the
 //  tool sheets' resource readout (ToolLiveSheet).

@@ -10,7 +10,7 @@ import Foundation
 /// A separate, dependency-free type on purpose: it is the part worth testing,
 /// and the picker view itself cannot be unit-tested here (the test target does
 /// not link — `deps/libs/libish_emu.a` is device-only). See
-/// `MinisTests/Standalone/ModelSearchScorerTests.swift`.
+/// `Mulan2Tests/Standalone/ModelSearchScorerTests.swift`.
 enum ModelSearchScorer {
 
     /// Tiers, in the order the issue specifies. Spread wide so no combination

@@ -1,6 +1,6 @@
 //
 //  ProviderImportPrompt.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Shared / opened Provider-export JSON: ProviderImportPromptModifier presents
 //  ProviderImportSheet, which offers "Import as Provider" or "Add as Chat

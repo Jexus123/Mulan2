@@ -1,6 +1,6 @@
 //
 //  SidebarIdentityTracer.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  DEBUG-only: logs the sidebar ForEach identity sequence when it changes, to
 //  attribute ForEach LazyEdits crashes. Instrumentation only.
@@ -20,7 +20,7 @@ import SwiftUI
 /// (EXC_BAD_ACCESS / KERN_PROTECTION_FAILURE at 0x24, CODESIGNING/Invalid Page)
 /// has been seen three times — 2026-08-26, and twice on 2026-09-17 — and its
 /// stack carries **zero app frames**: frames 0-39 are libswiftCore /
-/// SwiftUICore / AttributeGraph / UIKitCore, with only `MinisApp.$main()` and
+/// SwiftUICore / AttributeGraph / UIKitCore, with only `Mulan2App.$main()` and
 /// `main` at the bottom. A .ips therefore cannot name the offending view, and
 /// the one structural guess already tried (duplicate session ids) was falsified
 /// when the crash recurred on a build that contained the dedup guard.

@@ -1,10 +1,10 @@
 //
 //  AIChatViewModel+AutoPlayAudio.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, static media helpers: auto-play of audio links marked
 //  ?auto_play=true in assistant text (works in the background, e.g. from
-//  Shortcuts), resolving their minis:// URLs, and image MIME detection used
+//  Shortcuts), resolving their mulan2:// URLs, and image MIME detection used
 //  by the concurrent tool extensions.
 //
 //  Map of the AIChatViewModel files: AIChatViewModel.swift.
@@ -24,7 +24,7 @@ extension AIChatViewModel {
     // MARK: - Auto-Play Audio
 
     /// Regex to find Markdown image syntax with audio extensions and ?auto_play=true query.
-    /// Matches: ![...](minis://attachments/file.mp3?auto_play=true)
+    /// Matches: ![...](mulan2://attachments/file.mp3?auto_play=true)
     private static let autoPlayAudioPattern: NSRegularExpression? = {
         // Match ![alt](url) where url ends with audio extension and has auto_play=true/1
         try? NSRegularExpression(
@@ -49,10 +49,10 @@ extension AIChatViewModel {
         components.queryItems = nil
         guard let cleanURL = components.url else { return }
 
-        // Resolve minis:// to file URL
+        // Resolve mulan2:// to file URL
         let fileURL: URL?
-        if cleanURL.scheme == "minis" {
-            fileURL = resolveMinisFileURLForAutoPlay(url: cleanURL)
+        if cleanURL.scheme == "mulan2" {
+            fileURL = resolveMulan2FileURLForAutoPlay(url: cleanURL)
         } else {
             fileURL = cleanURL
         }
@@ -68,12 +68,12 @@ extension AIChatViewModel {
         GlobalAudioPlayer.shared.play(url: resolved)
     }
 
-    /// Resolve minis:// URL to local file URL (standalone, no UI dependency).
-    private static func resolveMinisFileURLForAutoPlay(url: URL) -> URL? {
-        guard url.scheme == "minis", let host = url.host else { return nil }
+    /// Resolve mulan2:// URL to local file URL (standalone, no UI dependency).
+    private static func resolveMulan2FileURLForAutoPlay(url: URL) -> URL? {
+        guard url.scheme == "mulan2", let host = url.host else { return nil }
         // Tolerate double-encoded links alongside single-encoded.
         // [T-fix-double-encoding]
-        let subPaths = MinisURLPathDecoding.subPathCandidates(for: url)
+        let subPaths = Mulan2URLPathDecoding.subPathCandidates(for: url)
         let fm = FileManager.default
 
         // Global directories resolve without session ID
@@ -81,7 +81,7 @@ extension AIChatViewModel {
         if globalDirs.contains(host) {
             let library = AppDirectories.library
             for subPath in subPaths {
-                let globalURL = library.appendingPathComponent("MinisChat/\(host)", isDirectory: true)
+                let globalURL = library.appendingPathComponent("Mulan2Chat/\(host)", isDirectory: true)
                     .appendingPathComponent(subPath)
                 if fm.fileExists(atPath: globalURL.path) { return globalURL }
             }
@@ -89,7 +89,7 @@ extension AIChatViewModel {
 
         if let sid = activeSessionId {
             for subPath in subPaths {
-                let persistURL = minisPersistentBase
+                let persistURL = mulan2PersistentBase
                     .appendingPathComponent(sid, isDirectory: true)
                     .appendingPathComponent(host, isDirectory: true)
                     .appendingPathComponent(subPath)
@@ -97,10 +97,10 @@ extension AIChatViewModel {
             }
         }
 
-        // [T-ios-minisurl-cross-session-isolation] Fallback to the iSH-visible
-        // /var/minis data dir ONLY for the global, non-session-scoped
+        // [T-ios-mulan2url-cross-session-isolation] Fallback to the iSH-visible
+        // /var/mulan2 data dir ONLY for the global, non-session-scoped
         // namespaces (memory/skills/shared). For a session-scoped host like
-        // `attachments`, /var/minis/<host> binds to whichever session is
+        // `attachments`, /var/mulan2/<host> binds to whichever session is
         // currently MOUNTED — which may not be the session whose message is
         // being rendered — so reaching it here would be a cross-session leak.
         // Session-scoped resolution already happened above against
@@ -108,7 +108,7 @@ extension AIChatViewModel {
         if globalDirs.contains(host) {
             let dataPath = RootfsManager.shared.dataPath
             for subPath in subPaths {
-                let linuxPath = "/var/minis/\(host)/\(subPath)"
+                let linuxPath = "/var/mulan2/\(host)/\(subPath)"
                 let hostPath = dataPath.appendingPathComponent(linuxPath.hasPrefix("/") ? String(linuxPath.dropFirst()) : linuxPath)
                 if fm.fileExists(atPath: hostPath.path) { return hostPath }
             }

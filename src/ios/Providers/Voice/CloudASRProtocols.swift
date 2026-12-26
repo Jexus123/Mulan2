@@ -3,7 +3,7 @@ import CryptoKit
 
 // MARK: - Cloud ASR wire formats (Bailian / iFlytek / Doubao)
 //
-// [FIX-261022-06, OpenMinis#468 / #469] The cloud ASR vendors whose protocol is
+// [FIX-261022-06, Mulan2#468 / #469] The cloud ASR vendors whose protocol is
 // not OpenAI's /audio/transcriptions. Foundation only, so the Standalone test
 // compiles this file as is. Android (CloudAsrProtocols.kt) and Windows
 // (speech/cloud_asr.rs) build the same requests; all three run
@@ -265,7 +265,7 @@ enum CloudASRProtocols {
     /// WebSocket or file-URL only and have no route in the compatible mode, so
     /// they go to qwen3-asr-flash, the one ASR family that mode serves.
     ///
-    /// [OpenMinis#545] A Qwen-Omni id (qwen3.8-omni-flash, ...) is kept: the
+    /// [Mulan2#545] A Qwen-Omni id (qwen3.8-omni-flash, ...) is kept: the
     /// user picked it, and it transcribes on the same endpoint through
     /// `bailianOmniBody`. A realtime id (`-realtime`, asr or omni) is
     /// WebSocket-only, so it falls back like any other id.
@@ -276,20 +276,20 @@ enum CloudASRProtocols {
         return lower.contains("asr") || isBailianOmni(lower) ? id : bailianASRModel
     }
 
-    /// [OpenMinis#545] A Qwen-Omni model (multimodal chat that hears audio).
+    /// [Mulan2#545] A Qwen-Omni model (multimodal chat that hears audio).
     static func isBailianOmni(_ model: String) -> Bool {
         let lower = model.lowercased()
         return lower.hasPrefix("qwen") && lower.contains("omni") && !isRealtimeModel(lower)
     }
 
-    /// [OpenMinis#545] A realtime model (WebSocket / Realtime API only), never
+    /// [Mulan2#545] A realtime model (WebSocket / Realtime API only), never
     /// a one-shot transcription model: `-realtime` and its dated / suffixed
     /// forms (`...-realtime-2025-09-15`, `...-realtime-latest`).
     static func isRealtimeModel(_ model: String) -> Bool {
         model.lowercased().contains("realtime")
     }
 
-    /// [OpenMinis#545] What a Qwen-Omni model is told: transcribe, nothing else
+    /// [Mulan2#545] What a Qwen-Omni model is told: transcribe, nothing else
     /// (an omni model handed only audio would answer it, not write it down).
     static func bailianOmniInstruction(language: String?) -> String {
         "You are a speech-to-text transcription engine. Output ONLY the exact verbatim transcription of the audio. "
@@ -297,7 +297,7 @@ enum CloudASRProtocols {
             + "output an empty string. Language hint: \(primaryLanguage(language) ?? "auto")."
     }
 
-    /// [OpenMinis#545] The request for a Qwen-Omni model, as Bailian's Qwen-Omni
+    /// [Mulan2#545] The request for a Qwen-Omni model, as Bailian's Qwen-Omni
     /// docs write it: the clip as a data URL with its `format`, the
     /// instruction as text, text-only output, and streamed - Qwen3-Omni-Flash
     /// and Qwen3.5-Omni answer only a streamed request (an error otherwise),
@@ -321,7 +321,7 @@ enum CloudASRProtocols {
         ]
     }
 
-    /// [OpenMinis#545] The text of a streamed (SSE) chat completion read whole:
+    /// [Mulan2#545] The text of a streamed (SSE) chat completion read whole:
     /// every `data:` line's `choices[0].delta.content`, joined. Nil when no
     /// line was a chat chunk (an error body, another shape).
     static func bailianStreamParse(_ body: Data) -> String? {
@@ -385,7 +385,7 @@ enum CloudASRProtocols {
 
     static func doubaoBody(wav: Data) -> [String: Any] {
         [
-            "user": ["uid": "minis_user"],
+            "user": ["uid": "mulan2_user"],
             "audio": ["data": wav.base64EncodedString()],
             // enable_punc defaults to false in the API, which left dictation unpunctuated.
             "request": ["model_name": "bigmodel", "enable_itn": true, "enable_punc": true] as [String: Any],

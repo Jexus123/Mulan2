@@ -23,7 +23,7 @@ enum ISHCoordinatorError: Error, LocalizedError {
         case .noSession: return "No session ID provided"
         case .disabledByDiagnostics:
             return "The shell runtime is turned off by a diagnostics switch (Settings > Logs > Crash Diagnostics > "
-                + "Do Not Start the Shell Runtime). Shell commands are unavailable until the user turns it off and restarts Minis."
+                + "Do Not Start the Shell Runtime). Shell commands are unavailable until the user turns it off and restarts Mulan2."
         }
     }
 }
@@ -59,7 +59,7 @@ actor ISHExecutionCoordinator {
     ///
     /// Serial on purpose: concurrent sweeps would contend on the same kernel
     /// lock and multiply the wait rather than shorten it.
-    static let killQueue = DispatchQueue(label: "com.openminis.ish.killpg", qos: .userInitiated)
+    static let killQueue = DispatchQueue(label: "com.mulan2.ish.killpg", qos: .userInitiated)
 
     /// [T-shell-spawn-stall-stop] Where `runCommand` calls
     /// `ISHShellExecutor.executeExecutable`, instead of on the actor.
@@ -69,7 +69,7 @@ actor ISHExecutionCoordinator {
     /// queued command. Stop and the timeout are armed before a command is
     /// queued here, so a spawn stuck in this queue - or waiting behind one
     /// that is - can still be stopped or time out.
-    static let spawnQueue = DispatchQueue(label: "com.openminis.ish.spawn", qos: .userInitiated)
+    static let spawnQueue = DispatchQueue(label: "com.mulan2.ish.spawn", qos: .userInitiated)
 
     /// [T-shell-spawn-stall-stop] Shortest wait before a spawn that has not
     /// returned is given up on, even when the command's own timeout is
@@ -123,14 +123,14 @@ actor ISHExecutionCoordinator {
 
     /// Set of sessions for which the static (memory/skills/shared/external)
     /// mount layer has been initialized. The per-session 4 buckets are now
-    /// handled by MinisFsRouter's hook, not by bind_mount, so they don't
+    /// handled by Mulan2FsRouter's hook, not by bind_mount, so they don't
     /// need to be re-mounted on session switch.
     private var staticMountsInitialized: Set<String> = []
 
-    /// Maps linux mount paths (e.g. "/var/minis/memory") to their host
+    /// Maps linux mount paths (e.g. "/var/mulan2/memory") to their host
     /// persistent URLs. Holds only the static (global) mounts and external
     /// folders today. Per-session buckets are no longer in this map; use
-    /// MinisFsRouter to resolve their host paths.
+    /// Mulan2FsRouter to resolve their host paths.
     private var mountedPaths: [String: URL] = [:]
 
     // MARK: - Constants
@@ -170,7 +170,7 @@ actor ISHExecutionCoordinator {
         mountedSessionId = sessionId
         ensureStaticMountsInitialized(for: sessionId)
 
-        let fsContext = MinisFsRouter.shared.context(for: sessionId)
+        let fsContext = Mulan2FsRouter.shared.context(for: sessionId)
 
         defer {
             // Dequeue self. No waiters to wake — concurrent dispatch.
@@ -195,7 +195,7 @@ actor ISHExecutionCoordinator {
     }
 
     /// Called from loadSession() for UI readiness. Per-session buckets are
-    /// routed by MinisFsRouter's hook now (no bind-mount swap needed), so
+    /// routed by Mulan2FsRouter's hook now (no bind-mount swap needed), so
     /// this just kicks off the one-time static mount layer and remembers
     /// the most-recently-active session for backward-compat consumers.
     func mountForSession(_ sessionId: String) {
@@ -209,7 +209,7 @@ actor ISHExecutionCoordinator {
             mountedSessionId = nil
             return
         }
-        _ = MinisFsRouter.shared.context(for: sessionId)
+        _ = Mulan2FsRouter.shared.context(for: sessionId)
         ensureStaticMountsInitialized(for: sessionId)
         mountedSessionId = sessionId
     }
@@ -229,7 +229,7 @@ actor ISHExecutionCoordinator {
         // Static mounts are session-independent, but performMount needs a sid
         // to log against; once the first session has initialized them, all
         // others are no-ops. The per-session buckets are NOT touched here —
-        // they're hooked by MinisFsRouter.
+        // they're hooked by Mulan2FsRouter.
         if !staticMountsInitialized.isEmpty { return }
         performMount(sessionId)
         staticMountsInitialized.insert(sessionId)
@@ -243,9 +243,9 @@ actor ISHExecutionCoordinator {
     }
     #endif
 
-    /// Resolve a Linux path under /var/minis/ to its current host URL.
+    /// Resolve a Linux path under /var/mulan2/ to its current host URL.
     /// Tries the static bind-mount table first (memory/skills/shared +
-    /// external folders), then falls back to MinisFsRouter for the per-
+    /// external folders), then falls back to Mulan2FsRouter for the per-
     /// session buckets. Per-session lookups need a sessionId because the
     /// router routes by fs_context; pass it via `sessionId` for those paths.
     func hostURL(for linuxPath: String, sessionId: String? = nil) -> URL? {
@@ -259,7 +259,7 @@ actor ISHExecutionCoordinator {
             }
         }
         if let sid = sessionId ?? mountedSessionId,
-           let url = MinisFsRouter.shared.hostURL(forGuest: linuxPath, sid: sid) {
+           let url = Mulan2FsRouter.shared.hostURL(forGuest: linuxPath, sid: sid) {
             return url
         }
         return nil
@@ -514,7 +514,7 @@ actor ISHExecutionCoordinator {
                     continuation.resume(returning: ISHCommandResult(output: notice, exitCode: -1))
                     return
                 }
-                let notice = "[Stopped by user. The command did not exit within \(Int(Self.stopAbandonGrace))s of the stop signal - it is probably blocked in file I/O (for example an iCloud folder waiting to sync) - so Minis stopped waiting for it.]"
+                let notice = "[Stopped by user. The command did not exit within \(Int(Self.stopAbandonGrace))s of the stop signal - it is probably blocked in file I/O (for example an iCloud folder waiting to sync) - so Mulan2 stopped waiting for it.]"
                 let output = outputEndingWith(notice, emptyNotice: notice)
                 logger.warning("[ShellStop] abandoned pid=\(pid) sid=\(sessionId.prefix(8)) — no exit \(Self.stopAbandonGrace)s after stop")
                 continuation.resume(returning: ISHCommandResult(output: output, exitCode: -1))
@@ -691,7 +691,7 @@ actor ISHExecutionCoordinator {
 
     // MARK: - Mount Logic
 
-    /// Bind-mount a session's minis directories into iSH-visible /var/minis/.
+    /// Bind-mount a session's mulan2 directories into iSH-visible /var/mulan2/.
     private func performMount(_ sid: String) {
         let mountStart = CFAbsoluteTimeGetCurrent()
         let fm = FileManager.default
@@ -709,24 +709,24 @@ actor ISHExecutionCoordinator {
         logger.info("MOUNT-DIAG performMount-entry sid=\(sid) booted=\(booted) snapshotCount=\(extSnap.count) staticInit=\(self.staticMountsInitialized.count)")
 
         // Ensure parent dirs exist in meta.db
-        ensureParentDirsInMetaDB(for: "\(AIChatViewModel.minisLinuxBaseDir)/placeholder")
-        ensureFakefsMetadata(for: AIChatViewModel.minisLinuxBaseDir, isDirectory: true)
+        ensureParentDirsInMetaDB(for: "\(AIChatViewModel.mulan2LinuxBaseDir)/placeholder")
+        ensureFakefsMetadata(for: AIChatViewModel.mulan2LinuxBaseDir, isDirectory: true)
 
         // Only the global (cross-session) directories are bind-mounted here.
         // The per-session buckets (offloads/attachments/workspace/browser) are
-        // routed dynamically by MinisFsRouter's path-translate hook based on
+        // routed dynamically by Mulan2FsRouter's path-translate hook based on
         // the calling task's fs_context, so they don't need a static mount and
         // don't need to be swapped on session change.
         // [DOC-261103-01] The built-in manual: refreshed from the app bundle
         // when its VERSION changed, then bound read-only (fakefs gives EROFS
-        // on any write, see MinisManual).
-        MinisManual.syncIfNeeded()
+        // on any write, see Mulan2Manual).
+        Mulan2Manual.syncIfNeeded()
         let subdirs: [(persistDir: URL, linuxDir: String, readOnly: Bool)] = [
-            (AIChatViewModel.minisMemoryPersistentDir, AIChatViewModel.minisMemoryLinuxDir, false),
-            (AIChatViewModel.minisSkillsPersistentDir, AIChatViewModel.minisSkillsLinuxDir, false),
-            (AIChatViewModel.minisSharedPersistentDir, AIChatViewModel.minisSharedLinuxDir, false),
-            (AIChatViewModel.minisMcpServersPersistentDir, AIChatViewModel.minisMcpServersLinuxDir, false),
-            (MinisManual.hostDir, MinisManual.linuxDir, true),
+            (AIChatViewModel.mulan2MemoryPersistentDir, AIChatViewModel.mulan2MemoryLinuxDir, false),
+            (AIChatViewModel.mulan2SkillsPersistentDir, AIChatViewModel.mulan2SkillsLinuxDir, false),
+            (AIChatViewModel.mulan2SharedPersistentDir, AIChatViewModel.mulan2SharedLinuxDir, false),
+            (AIChatViewModel.mulan2McpServersPersistentDir, AIChatViewModel.mulan2McpServersLinuxDir, false),
+            (Mulan2Manual.hostDir, Mulan2Manual.linuxDir, true),
         ]
 
         for (idx, (persistDir, linuxDir, readOnly)) in subdirs.enumerated() {
@@ -780,11 +780,11 @@ actor ISHExecutionCoordinator {
                         }
                     }
                     // Force-remove whatever is at hostDir (file, dir, or non-empty dir)
-                    // Safety: only remove paths under data/var/minis/ to avoid accidentally
+                    // Safety: only remove paths under data/var/mulan2/ to avoid accidentally
                     // deleting other fakefs directories (e.g. data/dev/) due to path bugs.
-                    let dataVarMinis = RootfsManager.shared.dataPath.appendingPathComponent("var/minis").path
-                    guard hostDir.path.hasPrefix(dataVarMinis) else {
-                        logger.error("MOUNT [\(idx)] SAFETY: refusing removeItem outside var/minis: \(hostDir.path)")
+                    let dataVarMulan2 = RootfsManager.shared.dataPath.appendingPathComponent("var/mulan2").path
+                    guard hostDir.path.hasPrefix(dataVarMulan2) else {
+                        logger.error("MOUNT [\(idx)] SAFETY: refusing removeItem outside var/mulan2: \(hostDir.path)")
                         break
                     }
                     let kind = isDir ? "dir" : "file"
@@ -836,7 +836,7 @@ actor ISHExecutionCoordinator {
 
         // After session-scoped mounts, also bind-mount every user-mounted
         // external folder (see MountedFoldersManager) so iSH shell can read/write
-        // them just like /var/minis/shared.
+        // them just like /var/mulan2/shared.
         mountExternalFoldersLocked()
 
         let elapsed = (CFAbsoluteTimeGetCurrent() - mountStart) * 1000
@@ -1023,7 +1023,7 @@ actor ISHExecutionCoordinator {
     /// names whichever chat started a command last, not the caller. Falls back
     /// to it only when the command carries no fs_context (interactive terminal).
     nonisolated static func callerSessionId(fsContext: UInt64) -> (sid: String?, source: String) {
-        if let sid = MinisFsRouter.shared.sid(for: fsContext) { return (sid, "fs_context") }
+        if let sid = Mulan2FsRouter.shared.sid(for: fsContext) { return (sid, "fs_context") }
         return (mountedSessionIdSnapshot, fsContext == 0 ? "mounted (no fs_context)" : "mounted (unknown fs_context)")
     }
 
@@ -1088,10 +1088,10 @@ actor ISHExecutionCoordinator {
 
         guard !snapshot.isEmpty else { return }
 
-        // Ensure the parent /var/minis/mounts dir exists in meta.db so fakefs
+        // Ensure the parent /var/mulan2/mounts dir exists in meta.db so fakefs
         // can list it.
-        ensureParentDirsInMetaDB(for: "\(AIChatViewModel.minisMountsLinuxDir)/placeholder")
-        ensureFakefsMetadata(for: AIChatViewModel.minisMountsLinuxDir, isDirectory: true)
+        ensureParentDirsInMetaDB(for: "\(AIChatViewModel.mulan2MountsLinuxDir)/placeholder")
+        ensureFakefsMetadata(for: AIChatViewModel.mulan2MountsLinuxDir, isDirectory: true)
 
         for (idx, entry) in snapshot.enumerated() {
             logger.info("MOUNT external [\(idx)] \(entry.linuxDir) -> \(entry.hostPath) (ro=\(entry.readOnly))")

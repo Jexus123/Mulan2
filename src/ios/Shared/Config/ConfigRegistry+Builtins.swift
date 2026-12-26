@@ -6,7 +6,7 @@ import Foundation
 /// keyed by topic; topic names line up with the CLI subcommands.
 ///
 /// Registration is idempotent and runs once at app launch from
-/// `MinisApp.onAppear` via `ConfigRegistry.shared.registerBuiltinsIfNeeded()`.
+/// `Mulan2App.onAppear` via `ConfigRegistry.shared.registerBuiltinsIfNeeded()`.
 extension ConfigRegistry {
     @MainActor
     static func registerBuiltins(into r: ConfigRegistry) {
@@ -55,7 +55,7 @@ extension ConfigRegistry {
         r.register(AppStorageBoolField(
             path: UserAskSettings.notifyInBackgroundPath,
             displayName: "Notify about questions in the background",
-            description: "Post a notification when the assistant asks while Minis is in the background.",
+            description: "Post a notification when the assistant asks while Mulan2 is in the background.",
             userDefaultsKey: UserAskSettings.notifyInBackgroundKey,
             defaultValue: UserAskSettings.defaultNotifyInBackground
         ))
@@ -91,7 +91,7 @@ extension ConfigRegistry {
     // MARK: Soul — SOUL.md (persistent personality / identity file)
     //
     // Each field reads/writes one piece of SOUL.md (path:
-    // <minisMemoryPersistentDir>/SOUL.md). The four fields below mirror
+    // <mulan2MemoryPersistentDir>/SOUL.md). The four fields below mirror
     // the SOUL Settings UI exactly; everything goes through SoulStore so
     // the on-disk file, the cached metadata, the chat bubble header, the
     // sidebar title, and the system-prompt builder all observe the same
@@ -158,8 +158,8 @@ extension ConfigRegistry {
 
         // [T-soul-custom-icon] [T-soul-icon-config-images] Emoji OR an image.
         //
-        // An image may be given as a data URI, bare base64, a `minis://`
-        // resource, a path inside the minis directories, or an http(s) URL.
+        // An image may be given as a data URI, bare base64, a `mulan2://`
+        // resource, a path inside the mulan2 directories, or an http(s) URL.
         // Whatever the source, it is decoded and pushed through the SAME
         // `SoulIconImage.encode` the Settings picker uses — alpha check,
         // square crop, 96px cap, PNG — and the RESULT is stored inline.
@@ -175,14 +175,14 @@ extension ConfigRegistry {
         // data URI. See `SoulIconSource` for why.
         //
         // Reading stays summarized: a data URI is reported as `<image>` so
-        // `minis-config get` never floods the context with base64, and the
+        // `mulan2-config get` never floods the context with base64, and the
         // same substitution keeps the confirmation sheet and the audit log
         // clean. Clearing (empty string) restores the default sparkle.
         r.register(ClosureField(
             path: "soul.icon",
             displayName: "Soul icon",
             // [T-soul-icon-config-images] The description IS the API doc —
-            // `minis-config topic-help soul` renders it verbatim, so every
+            // `mulan2-config topic-help soul` renders it verbatim, so every
             // accepted form is spelled out with a runnable example. Claims
             // here are limited to what is actually implemented: the decodable
             // formats were checked against ImageIO on-device rather than
@@ -200,8 +200,8 @@ extension ConfigRegistry {
                 + "      data:image/png;base64,iVBORw0KGgo...\n"
                 + "      MIME may be image/png, image/jpeg, image/webp, image/gif, image/heic or image/tiff.\n"
                 + "  • bare base64 (no data: prefix) — auto-detected, e.g. iVBORw0KGgo...\n"
-                + "  • minis:// resource, e.g. minis://attachments/icon.png or minis://workspace/icon.png\n"
-                + "  • local path inside the minis directories, e.g. /var/minis/attachments/icon.png\n"
+                + "  • mulan2:// resource, e.g. mulan2://attachments/icon.png or mulan2://workspace/icon.png\n"
+                + "  • local path inside the mulan2 directories, e.g. /var/mulan2/attachments/icon.png\n"
                 + "  • https:// URL, e.g. https://example.com/icon.png (http:// also works; "
                 + "private/loopback/link-local hosts are refused)\n"
                 + "\n"
@@ -219,16 +219,16 @@ extension ConfigRegistry {
                 + "READING — `get soul.icon` returns \"<image>\" for an image, never the base64.\n"
                 + "\n"
                 + "EXAMPLES (note the value is JSON, so the string needs its own quotes)\n"
-                + "  minis-config set soul.icon '\"⚡\"'\n"
-                + "  minis-config set soul.icon '\"minis://attachments/icon.png\"'\n"
-                + "  minis-config set soul.icon '\"https://example.com/icon.png\"'\n"
-                + "  minis-config set soul.icon '\"data:image/png;base64,iVBORw0KGgo...\"'\n"
-                + "  minis-config set soul.icon '\"\"'    # back to the default sparkle\n"
+                + "  mulan2-config set soul.icon '\"⚡\"'\n"
+                + "  mulan2-config set soul.icon '\"mulan2://attachments/icon.png\"'\n"
+                + "  mulan2-config set soul.icon '\"https://example.com/icon.png\"'\n"
+                + "  mulan2-config set soul.icon '\"data:image/png;base64,iVBORw0KGgo...\"'\n"
+                + "  mulan2-config set soul.icon '\"\"'    # back to the default sparkle\n"
                 + "A long data URI is easier to pass via a file. --file reads the JSON VALUE "
                 + "(a quoted string), not the raw image — write the quoted data URI to the file first:\n"
                 + "  printf '\"%s\"' \"data:image/png;base64,$(base64 -w0 icon.png)\" > /tmp/icon-value.json\n"
-                + "  minis-config set soul.icon --file /tmp/icon-value.json\n"
-                + "Simpler still: point at the file directly with minis:// or a path and skip base64 entirely.",
+                + "  mulan2-config set soul.icon --file /tmp/icon-value.json\n"
+                + "Simpler still: point at the file directly with mulan2:// or a path and skip base64 entirely.",
             // Wide enough for an inline base64 argument; `SoulIconSource`
             // applies the real byte/pixel limits once it knows the source
             // kind. Emoji validation below is unchanged.
@@ -470,8 +470,8 @@ extension ConfigRegistry {
     @MainActor
     private static func parseModelSource(_ s: String,
                                          store: ProviderConfigStore) throws -> SessionModelSource {
-        // [OpenMinis#445] The grammar lives in ModelSourceRef, shared with
-        // `minis-scheduled create --model`. Entry ids are composite keys now,
+        // [Mulan2#445] The grammar lives in ModelSourceRef, shared with
+        // `mulan2-scheduled create --model`. Entry ids are composite keys now,
         // but the agent may pass a legacy random uuid: store the normalized
         // (current) id so the binding never carries a stale ref.
         let entries = store.config.modelEntries.map {
@@ -537,7 +537,7 @@ extension ConfigRegistry {
         r.register(SubAgentsCollection())
         r.register(SubAgentsCollection.orderField())
 
-        // [T-thinking-rules-minis-config] One `order` field per provider instance.
+        // [T-thinking-rules-mulan2-config] One `order` field per provider instance.
         // These are flat fields rather than collection children because the collection
         // keys its children `<instanceId>:<ruleId>`, so `<instanceId>.order` would not
         // resolve as a child path. Registered at launch from the instances that exist
@@ -617,7 +617,7 @@ extension ConfigRegistry {
             }
         ))
 
-        // Aggregate read-only summary so `minis-config get providers`
+        // Aggregate read-only summary so `mulan2-config get providers`
         // returns a useful list of configured instances. Credentials
         // (apiKey / oauthToken) are deliberately omitted — only the
         // identity / type / endpoint-config fields ship.
@@ -644,7 +644,7 @@ extension ConfigRegistry {
             }
         ))
 
-        // Aggregate read-only summary so `minis-config get models`
+        // Aggregate read-only summary so `mulan2-config get models`
         // returns every model entry along with its provider context —
         // enough for the agent to find an entry_id to feed into
         // `defaults.agentLoopEntries.append`.
@@ -679,7 +679,7 @@ extension ConfigRegistry {
             }
         ))
 
-        // Aggregate read-only summary so `minis-config get envvars`
+        // Aggregate read-only summary so `mulan2-config get envvars`
         // returns every env var key with its non-secret metadata. The
         // value (stored in Keychain) is never exposed; agents only see
         // the key, note, and createdAt.
@@ -725,7 +725,7 @@ extension ConfigRegistry {
             }
         ))
 
-        // Aggregate read-only summary so `minis-config get groups`
+        // Aggregate read-only summary so `mulan2-config get groups`
         // returns every model group with its expanded entries. Each
         // entry is enriched with display_name + provider info so the
         // agent doesn't need to cross-reference `models` to know what
@@ -834,10 +834,10 @@ extension ConfigRegistry {
         r.register(ClosureField(
             path: "defaults.agentLoopEntries",
             displayName: "Agent loop model entries",
-            description: "Model entries available via minis-model-use. Replace with full list to set.",
+            description: "Model entries available via mulan2-model-use. Replace with full list to set.",
             valueSchema: .array(.string()),
             risk: .sensitive, revertable: true,
-            // [T-ios-minis-config-entry-id-composite] Emit normalized ids so
+            // [T-ios-mulan2-config-entry-id-composite] Emit normalized ids so
             // the agent never sees (and round-trips) a stale legacy uuid that
             // survived in storage from before the composite-key migration.
             // [T-ios-agentloop-dirty-data-skip] Normalize, then drop any id that
@@ -855,7 +855,7 @@ extension ConfigRegistry {
             writer: { v in
                 guard case .array(let arr) = v else { throw ConfigError.typeMismatch(expected: "array") }
                 let rawIds: [String] = arr.compactMap { if case .string(let s) = $0 { return s } else { return nil } }
-                // [T-ios-minis-config-entry-id-composite] Entry ids became
+                // [T-ios-mulan2-config-entry-id-composite] Entry ids became
                 // composite keys ("{instanceId}/{modelId}"); lists written by
                 // the agent may still carry legacy random uuids (read from an
                 // un-normalized store or older notes). Normalize each ref
@@ -874,7 +874,7 @@ extension ConfigRegistry {
                 let ids = normalized.filter { valid.contains($0) }
                 let skipped = normalized.filter { !valid.contains($0) }
                 if !skipped.isEmpty {
-                    AppLogger(category: "MinisConfig").info("[MinisConfig] skipped unknown agentLoopEntries ids: \(skipped.joined(separator: ", "))")
+                    AppLogger(category: "Mulan2Config").info("[Mulan2Config] skipped unknown agentLoopEntries ids: \(skipped.joined(separator: ", "))")
                 }
                 store.agentLoopModelEntryIds = ids
             }
@@ -882,7 +882,7 @@ extension ConfigRegistry {
         r.register(ClosureField(
             path: "defaults.agentLoopGroups",
             displayName: "Agent loop groups",
-            description: "Whole groups exposed via minis-model-use.",
+            description: "Whole groups exposed via mulan2-model-use.",
             valueSchema: .array(.string()),
             risk: .sensitive, revertable: true,
             // [T-ios-agentloop-dirty-data-skip] Filter unknown group ids on read.
@@ -901,7 +901,7 @@ extension ConfigRegistry {
                 let ids = rawIds.filter { valid.contains($0) }
                 let skipped = rawIds.filter { !valid.contains($0) }
                 if !skipped.isEmpty {
-                    AppLogger(category: "MinisConfig").info("[MinisConfig] skipped unknown agentLoopGroups ids: \(skipped.joined(separator: ", "))")
+                    AppLogger(category: "Mulan2Config").info("[Mulan2Config] skipped unknown agentLoopGroups ids: \(skipped.joined(separator: ", "))")
                 }
                 ProviderConfigStore.shared.agentLoopGroupIds = ids
             }
@@ -911,7 +911,7 @@ extension ConfigRegistry {
     // MARK: iCloud sync
 
     /// [FIX-261107-24] `sync.enabled` reader: true when any engine is enabled.
-    /// v1 only counts when MinisApp would actually boot it (`!shouldPauseV1`).
+    /// v1 only counts when Mulan2App would actually boot it (`!shouldPauseV1`).
     @MainActor
     private static func syncAnyEngineEnabled() -> Bool {
         let v1On = UserDefaults.standard.bool(forKey: "cloudSync.enabled")
@@ -925,7 +925,7 @@ extension ConfigRegistry {
     /// [GH#101] Not simply `SyncV2Bootstrap.isEnabled`: `shouldPauseV1()`
     /// deliberately keeps v1 alive when a v2 migration has FAILED, so a user in
     /// that state is really running v1 and must not be shown v2's flags. This
-    /// mirrors the exact condition MinisApp uses to decide which engine to boot.
+    /// mirrors the exact condition Mulan2App uses to decide which engine to boot.
     @MainActor
     private static func syncV2Live() -> Bool {
         guard #available(iOS 17.0, *) else { return false }
@@ -956,7 +956,7 @@ extension ConfigRegistry {
         // The whole sync stack (CloudSyncEngine V2 + its Settings entry) is
         // iOS 17+ — ContentView doesn't even show the iCloud Sync row on
         // iOS 16. Register the same paths as UnavailableField stubs there so
-        // minis-config answers with a clear feature_unavailable instead of
+        // mulan2-config answers with a clear feature_unavailable instead of
         // silently flipping cloudSync.* UserDefaults keys no engine will
         // ever read — or worse, keys a later OS upgrade would suddenly honor
         // without the user ever having seen a sync consent surface.
@@ -967,13 +967,13 @@ extension ConfigRegistry {
         // UserDefaults keys while the Settings UI and the engine that actually
         // runs (SyncCore/v2) use `cloudSync.v2.*`. The two sets diverge
         // permanently after `SyncV2Bootstrap.isEnabled` inherits v1 once, so
-        // `minis-config get sync.enabled` could report `false` while the UI
+        // `mulan2-config get sync.enabled` could report `false` while the UI
         // showed "ON / Running" — and, worse, `set sync.files false` wrote a key
         // no running engine reads and still reported success. Both sides were
         // "current"; they described different subsystems.
         //
         // The fields now mirror whichever engine is actually live. v1 is NOT
-        // dead code: MinisApp starts it when v2 is off, and `shouldPauseV1()`
+        // dead code: Mulan2App starts it when v2 is off, and `shouldPauseV1()`
         // deliberately lets it keep running when a v2 migration has failed, so
         // reading v2 unconditionally would misreport state for those users.
         //
@@ -1176,13 +1176,13 @@ extension ConfigRegistry {
         // The master switch surface. Agent CAN read it (so it knows why
         // it might be denied later in the session) but CAN'T write it —
         // the writer always throws. The bridge's first-line check on
-        // `MinisConfigPermissionStore.shared.enabled` will short-circuit
+        // `Mulan2ConfigPermissionStore.shared.enabled` will short-circuit
         // most of these calls when the switch is off; the registration
         // exists for the rare case where the agent reads while we're
         // still enabled, plus to surface the switch in topic-help.
         // [T-ish-container-identity GH#99] Storage-identity fields. Users and
         // agents had NO sanctioned way to tell which session's storage
-        // /var/minis currently points at, or that the iOS data container UUID
+        // /var/mulan2 currently points at, or that the iOS data container UUID
         // rotates on every app update (contents migrate) — so a per-session
         // empty workspace or a post-update path change read as "my files are
         // gone". Read-only, side-effect-free.
@@ -1205,7 +1205,7 @@ extension ConfigRegistry {
         r.register(ReadOnlyField(
             path: "system.mountedSession",
             displayName: "Mounted session",
-            description: "Chat session whose storage /var/minis currently points at. Each session has its own attachments/offloads/workspace — files from other sessions are not visible here. Empty when no session is mounted. Read-only.",
+            description: "Chat session whose storage /var/mulan2 currently points at. Each session has its own attachments/offloads/workspace — files from other sessions are not visible here. Empty when no session is mounted. Read-only.",
             valueSchema: .string(maxLength: 64),
             reader: {
                 .string(ISHExecutionCoordinator.mountedSessionIdSnapshot ?? "")
@@ -1213,15 +1213,15 @@ extension ConfigRegistry {
         ))
 
         r.register(ClosureField(
-            path: "permissions.minisConfig.enabled",
-            displayName: "Allow minis-config",
+            path: "permissions.mulan2Config.enabled",
+            displayName: "Allow mulan2-config",
             description: "Master switch. Read-only here — toggle via Settings → Permissions.",
             valueSchema: .bool,
             access: .readonly,
             risk: .destructive,
             revertable: false,
             readable: .notWritable,
-            reader: { .bool(MinisConfigPermissionStore.shared.enabled) },
+            reader: { .bool(Mulan2ConfigPermissionStore.shared.enabled) },
             writer: { _ in
                 throw ConfigError.permissionDenied(
                     reason: "Master switch — toggle via Settings → Permissions only")
@@ -1371,7 +1371,7 @@ extension ConfigRegistry {
             userDefaultsKey: AIChatViewModel.autoCompactKey,
             defaultValue: false
         ))
-        // [T-minis-config-coverage] Settings → Appearance → Thinking; same key
+        // [T-mulan2-config-coverage] Settings → Appearance → Thinking; same key
         // the thinking block's long-press menu writes (ThinkingAutoExpand.key).
         r.register(AppStorageBoolField(
             path: "chat.autoExpandThinking",
@@ -1380,10 +1380,10 @@ extension ConfigRegistry {
             userDefaultsKey: "chat.autoExpandThinking",
             defaultValue: true
         ))
-        // [T-minis-config-coverage] [FIX-261108-01] The global auto-grouping
+        // [T-mulan2-config-coverage] [FIX-261108-01] The global auto-grouping
         // switch: the same key as Settings → Appearance → Global Auto-Grouping
         // and the first row of the Move-to-Group sheet's Groups list.
-        // MinisApp registers the same default.
+        // Mulan2App registers the same default.
         r.register(AppStorageBoolField(
             path: "chat.autoGrouping",
             displayName: "Global Auto-Grouping",
@@ -1391,7 +1391,7 @@ extension ConfigRegistry {
             userDefaultsKey: AutoGroupingSetting.key,
             defaultValue: AutoGroupingSetting.defaultValue
         ))
-        // [T-minis-config-coverage] The composer's Speed setting (Standard /
+        // [T-mulan2-config-coverage] The composer's Speed setting (Standard /
         // Fast / Ultrafast). Through SpeedTierSettings, not the raw key: it
         // also keeps the legacy fast-mode flag older code paths read in step.
         r.register(ClosureField(
@@ -1579,7 +1579,7 @@ extension ConfigRegistry {
             userDefaultsKey: "fileBrowser.foldersFirst",
             defaultValue: true
         ))
-        // [T-minis-config-coverage] The file browser's "Show Hidden Files" menu item.
+        // [T-mulan2-config-coverage] The file browser's "Show Hidden Files" menu item.
         r.register(AppStorageBoolField(
             path: "files.showHidden",
             displayName: "Show Hidden Files",
@@ -1718,7 +1718,7 @@ extension ConfigRegistry {
         r.register(AppStorageBoolField(
             path: "background.continuedProcessing",
             displayName: "Prefer continued background processing (iOS 26+)",
-            description: "Use iOS 26's continued-processing task instead of the location keep-alive to keep the Live Activity refreshing, for runs started in the foreground. Shows a Minis task status on screen while the task runs. Off by default.",
+            description: "Use iOS 26's continued-processing task instead of the location keep-alive to keep the Live Activity refreshing, for runs started in the foreground. Shows a Mulan2 task status on screen while the task runs. Off by default.",
             userDefaultsKey: "continuedProcessingPreferred",
             defaultValue: false
         ))
@@ -1742,12 +1742,12 @@ extension ConfigRegistry {
         // entirely on devices where ActivityKit doesn't work (iPad < iPadOS
         // 17, iOS-on-Mac, failed runtime probe — see
         // KeepAlive.LiveActivity.isSupported). Same gate here:
-        // where the UI hides the toggle, minis-config returns
+        // where the UI hides the toggle, mulan2-config returns
         // feature_unavailable instead of flipping a switch that does nothing.
         // Routed through BackgroundKeepAliveManager (not raw UserDefaults) so
         // the didSet side effects run: OFF tears down the currently displayed
         // activity, ON restores it for running sessions.
-        // [T-minis-config-coverage] Settings → Background → Task Status Privacy.
+        // [T-mulan2-config-coverage] Settings → Background → Task Status Privacy.
         // Through the manager so its @Published value (and the Settings toggle
         // bound to it) follows the write.
         r.register(ClosureField(
@@ -1813,9 +1813,9 @@ extension ConfigRegistry {
 }
 
 // BEGIN ModelSourceRef
-/// [OpenMinis#445] A model named on a command line: `entry:<id>` or
-/// `group:<id>` (what `minis-config get session.primaryModel` prints) and, where
-/// `allowBare` is set (`minis-scheduled create --model`), a bare entry id
+/// [Mulan2#445] A model named on a command line: `entry:<id>` or
+/// `group:<id>` (what `mulan2-config get session.primaryModel` prints) and, where
+/// `allowBare` is set (`mulan2-scheduled create --model`), a bare entry id
 /// (`<instanceId>/<modelId>`) or a bare model id that exactly one visible entry
 /// serves. Two entries serving a bare model id is an error listing both, never
 /// a guess - two provider instances (an OAuth and an API-key account) often
@@ -1835,7 +1835,7 @@ enum ModelSourceRef: Equatable {
         let message: String
     }
 
-    /// The form `list` and `minis-config get` print.
+    /// The form `list` and `mulan2-config get` print.
     var display: String {
         switch self {
         case .entry(let id): return "entry:\(id)"
@@ -1843,7 +1843,7 @@ enum ModelSourceRef: Equatable {
         }
     }
 
-    private static let lookupHint = "run `minis-config get models` for valid entry_id values"
+    private static let lookupHint = "run `mulan2-config get models` for valid entry_id values"
 
     /// `normalize` maps a legacy entry ref (random uuid, old ":" key) to the
     /// current id; it returns its input when it knows no better.

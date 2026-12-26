@@ -1,6 +1,6 @@
 //
 //  ChatAccessibilityAnnouncer.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-ios-voiceover-announce] Speaks a short VoiceOver announcement when an
 //  agent turn ends.

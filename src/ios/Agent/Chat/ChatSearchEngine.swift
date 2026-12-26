@@ -1,10 +1,10 @@
 //
 //  ChatSearchEngine.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  [T-in-chat-search] The pure half of "Search in Chat": what a search unit
 //  is, how a query matches its text, and how the current result moves.
-//  Foundation only, no app types, so MinisTests/Standalone/ChatSearchEngineTests
+//  Foundation only, no app types, so Mulan2Tests/Standalone/ChatSearchEngineTests
 //  compiles this file as-is.
 //
 //  A match is identified by (unit key, ordinal) - "the Nth occurrence of the

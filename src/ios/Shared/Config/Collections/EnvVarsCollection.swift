@@ -7,7 +7,7 @@ import Foundation
 /// the actual secret only ever moves through Keychain and the user-
 /// facing UI. Adding a variable goes through this collection too, but
 /// the agent must use the existing
-/// `minis://settings/environments?create_key=…` deep link if it wants
+/// `mulan2://settings/environments?create_key=…` deep link if it wants
 /// the user to populate the value — there's no programmatic write
 /// path that accepts a value.
 @MainActor
@@ -37,14 +37,14 @@ struct EnvVarsCollection: ConfigCollection {
                 path: "envvars.\(id).value",
                 displayName: "Value",
                 description: "Hidden — manage via Settings → Environment Variables.",
-                reason: "Env var values are stored in Keychain and never exposed to minis-config"
+                reason: "Env var values are stored in Keychain and never exposed to mulan2-config"
             ),
         ]
     }
 
     func add(_ payload: ConfigValue) throws -> String {
         throw ConfigError.permissionDenied(
-            reason: "Use the deep link `minis://settings/environments?create_key=…` so the user enters the value directly"
+            reason: "Use the deep link `mulan2://settings/environments?create_key=…` so the user enters the value directly"
         )
     }
 
@@ -56,7 +56,7 @@ struct EnvVarsCollection: ConfigCollection {
     // MARK: [T-config-readable] Readable descriptions
     //
     // Only the variable NAME ever appears; there is no code path here that can
-    // reach a value (values live in Keychain and minis-config never reads them).
+    // reach a value (values live in Keychain and mulan2-config never reads them).
 
     let readableSubjectFormat = "Environment variable $%1$@ – %2$@"
 

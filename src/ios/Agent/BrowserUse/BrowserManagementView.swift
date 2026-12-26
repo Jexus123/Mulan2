@@ -49,7 +49,7 @@ struct BrowserManagementView: View {
                 clearAllCookies()
             }
         } message: {
-            Text("This will remove all cookies and website data from the Minis browser.")
+            Text("This will remove all cookies and website data from the Mulan2 browser.")
         }
         .task {
             await loadCookies()
@@ -69,7 +69,7 @@ struct BrowserManagementView: View {
             let vp = pool.userAgentProfile.viewportSize
             Text("Viewport: \(vp.width)×\(vp.height)")
         }
-        // minis-config writes these settings straight to UserDefaults; show
+        // mulan2-config writes these settings straight to UserDefaults; show
         // what is stored now, not what this pool read when it was created.
         .onAppear { pool.syncGlobalDefaultsFromStore() }
     }
@@ -382,7 +382,7 @@ struct BrowserManagementView: View {
         } header: {
             Text("Cookies & Data")
         } footer: {
-            Text("Clearing cookies will sign you out of all websites in the Minis browser.")
+            Text("Clearing cookies will sign you out of all websites in the Mulan2 browser.")
         }
     }
 

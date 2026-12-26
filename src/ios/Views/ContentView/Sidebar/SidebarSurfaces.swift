@@ -1,6 +1,6 @@
 //
 //  SidebarSurfaces.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  View modifiers and backgrounds of the sidebar: selection opt-out, folder
 //  header visibility probe, folder card / member-row surfaces (one source of

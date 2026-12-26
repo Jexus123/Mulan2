@@ -523,7 +523,7 @@ enum SwiftMathRenderer {
     // MARK: - Commands of the Unicode text version
 
     // [T-math-command-names] The Windows port has the same pass and the same
-    // two lists (minis-markdown/src/math.rs: REPLACEMENTS, DROPPED,
+    // two lists (mulan2-markdown/src/math.rs: REPLACEMENTS, DROPPED,
     // replace_commands); LatexToUnicodeCommandTests.swift runs one list of
     // vectors on both.
 

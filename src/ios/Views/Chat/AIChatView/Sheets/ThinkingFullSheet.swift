@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// BEGIN thinking-full-paging (Foundation only; compiled by MinisTests/Standalone/ThinkingFullPagingTests.swift)
+// BEGIN thinking-full-paging (Foundation only; compiled by Mulan2Tests/Standalone/ThinkingFullPagingTests.swift)
 /// [FEAT-261019-11 GH#467] Chunking for the "Show full thinking" sheet.
 ///
 /// A chunk ends after `maxLines` lines or once it reaches `maxChars`

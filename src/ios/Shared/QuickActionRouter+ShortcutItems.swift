@@ -44,7 +44,7 @@ extension QuickActionRouter {
     @discardableResult
     func handle(_ shortcutItem: UIApplicationShortcutItem) -> Bool {
         logger.info("handle shortcut type=\(shortcutItem.type)")
-        let action: MinisQuickAction
+        let action: Mulan2QuickAction
         switch shortcutItem.type {
         case ShortcutType.newChat: action = .newChat
         case ShortcutType.voiceChat: action = .voiceChat

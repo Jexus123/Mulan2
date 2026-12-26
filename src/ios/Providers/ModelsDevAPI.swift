@@ -539,7 +539,7 @@ enum ModelsDevAPI {
 
         // Context window / max output: models.dev is the source of truth, EXCEPT
         // for limits the endpoint reported on its own /models entry
-        // ([OpenMinis#438]). Those are a statement about this exact endpoint;
+        // ([Mulan2#438]). Those are a statement about this exact endpoint;
         // the catalog only fills the ones it left nil. Built-in model lists
         // never set the flag, so their hardcoded values stay overridable.
         let keepReported = model.limitsReportedByEndpoint == true
@@ -568,7 +568,7 @@ enum ModelsDevAPI {
             // OWN provider. Only that may suppress an explicit "thinking off".
             result.effortDeclarationIsAuthoritative = authoritative
         }
-        // [OpenMinis#163] Carry the affirmative "no effort tiers" answer too.
+        // [Mulan2#163] Carry the affirmative "no effort tiers" answer too.
         // Only set when the catalog actually says so, so enriching a model the
         // catalog is silent about cannot overwrite a prior real answer with a
         // meaningless `false`.
@@ -814,7 +814,7 @@ enum ModelsDevAPI {
 
     private static var cacheFileURL: URL {
         let caches = AppDirectories.caches
-        return caches.appendingPathComponent("com.openminis.app.models-dev-cache").appendingPathComponent("api.json")
+        return caches.appendingPathComponent("com.mulan2.app.models-dev-cache").appendingPathComponent("api.json")
     }
 
     private static func loadDiskCache() -> (Data, Date)? {
@@ -915,7 +915,7 @@ private struct ModelsDevModel: Decodable {
         return values
     }
 
-    /// [OpenMinis#163] True when the catalog AFFIRMATIVELY says this model has
+    /// [Mulan2#163] True when the catalog AFFIRMATIVELY says this model has
     /// no effort tiers, as opposed to saying nothing at all.
     ///
     /// `effortValues` collapses both cases to nil, which loses the difference

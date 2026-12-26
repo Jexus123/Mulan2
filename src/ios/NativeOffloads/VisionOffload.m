@@ -1,6 +1,6 @@
 //
 //  VisionOffload.m
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-vision`.
 //  Subcommands: ocr, barcode, classify, detect, faces, analyze, similarity, overlap,
@@ -12,7 +12,7 @@
 #import <Foundation/Foundation.h>
 #import <Vision/Vision.h>
 #import "NativeOffloadUtils.h"
-#import "Minis-Swift.h"
+#import "Mulan2-Swift.h"
 #include "kernel/native_offload.h"
 #include <unistd.h>
 #include <errno.h>
@@ -62,7 +62,7 @@ static NSString *const HELP_TEXT =
      "\n"
      "NOTES:\n"
      "  <image-path> is automatically translated from iSH guest path to host path.\n"
-     "  Supports images in /var/minis/attachments/ and other accessible paths.\n"
+     "  Supports images in /var/mulan2/attachments/ and other accessible paths.\n"
      "  document reads the file only; the original is never changed. Each page\n"
      "  reports status ok or error, and a failed page does not stop the others.\n"
      "  A PDF page with a text layer also carries it as text_layer (exact text).\n"
@@ -73,18 +73,18 @@ static NSString *const HELP_TEXT =
      "  other command output.\n"
      "\n"
      "EXAMPLES:\n"
-     "  apple-vision ocr /var/minis/attachments/photo.jpg\n"
-     "  apple-vision ocr /var/minis/attachments/doc.png --lang zh-Hans,en --level fast\n"
-     "  apple-vision barcode /var/minis/attachments/qr.png --compact -q\n"
-     "  apple-vision classify /var/minis/attachments/photo.jpg --limit 5\n"
-     "  apple-vision analyze /var/minis/attachments/photo.jpg\n"
+     "  apple-vision ocr /var/mulan2/attachments/photo.jpg\n"
+     "  apple-vision ocr /var/mulan2/attachments/doc.png --lang zh-Hans,en --level fast\n"
+     "  apple-vision barcode /var/mulan2/attachments/qr.png --compact -q\n"
+     "  apple-vision classify /var/mulan2/attachments/photo.jpg --limit 5\n"
+     "  apple-vision analyze /var/mulan2/attachments/photo.jpg\n"
      "  apple-vision similarity img1.png img2.png img3.png\n"
      "  apple-vision similarity img1.png img2.png --threshold 0.8\n"
      "  apple-vision overlap top.png bottom.png\n"
      "  apple-vision overlap s1.png s2.png s3.png\n"
-     "  apple-vision document /var/minis/attachments/uploads/scan.pdf --format text\n"
-     "  apple-vision document /var/minis/workspace/invoice.jpg --compact -q\n"
-     "  apple-vision document report.pdf --pages 2-4 --output /var/minis/workspace/report.json\n"
+     "  apple-vision document /var/mulan2/attachments/uploads/scan.pdf --format text\n"
+     "  apple-vision document /var/mulan2/workspace/invoice.jpg --compact -q\n"
+     "  apple-vision document report.pdf --pages 2-4 --output /var/mulan2/workspace/report.json\n"
      "  apple-vision document --list-languages\n";
 
 // ── Image loading ──
@@ -763,7 +763,7 @@ static int do_document(int argc, char **argv, NSArray *posArgs, int stdout_fd, i
         // The kernel translates absolute guest paths only; the host does not
         // share the shell's working directory.
         noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, action, NOFF_ERR_INVALID_ARGS,
-            [NSString stringWithFormat:@"Use an absolute path (got \"%@\"), e.g. /var/minis/attachments/uploads/scan.pdf or \"$PWD/%@\".", path, path]),
+            [NSString stringWithFormat:@"Use an absolute path (got \"%@\"), e.g. /var/mulan2/attachments/uploads/scan.pdf or \"$PWD/%@\".", path, path]),
             compact, quiet);
         return NOFF_EXIT_INVALID_ARGS;
     }

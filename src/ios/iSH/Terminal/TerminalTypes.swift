@@ -1,6 +1,6 @@
 //
 //  TerminalTypes.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Data structures for the terminal emulator
 //

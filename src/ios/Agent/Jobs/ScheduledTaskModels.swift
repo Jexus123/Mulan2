@@ -213,7 +213,7 @@ enum ScheduledAccent {
 
 // [T-scheduled-banner] BEGIN scheduled-banner-model
 /// One live scheduled job, as the chat's top banner sees it. Foundation-only:
-/// MinisTests/Standalone/ScheduledBannerTests.swift compiles this block.
+/// Mulan2Tests/Standalone/ScheduledBannerTests.swift compiles this block.
 struct ScheduledBannerJob: Equatable {
     let id: String
     let title: String

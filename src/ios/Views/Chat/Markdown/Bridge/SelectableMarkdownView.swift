@@ -1,6 +1,6 @@
 //
 //  SelectableMarkdownView.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Bridge - the module's entry point.
 //
@@ -14,7 +14,7 @@
 //  Data flow for one text block:
 //
 //    markdown String
-//      -> MinisMarkdownParser (Agent/Markdown)      [BlockNode] / [InlineNode]
+//      -> Mulan2MarkdownParser (Agent/Markdown)      [BlockNode] / [InlineNode]
 //      -> MarkdownNSRenderer (Rendering/)           NSAttributedString with
 //                                                   NSTextAttachments
 //      -> SelectableMarkdownTextView (TextKit/)     UITextView; puts a UIView
@@ -26,15 +26,15 @@
 //    Bridge/       SelectableMarkdownView, +Sizing, +Coordinator,
 //                  +WatchdogProbe (DEBUG)
 //    TextKit/      SelectableMarkdownTextView (core + 6 extension files),
-//                  MinisLayoutManager, SelectionTextExpander
+//                  Mulan2LayoutManager, SelectionTextExpander
 //    Attachments/  CodeBlock, Math, Image, Video, Audio, ThematicBreak,
 //                  Table/ (TableAttachment, TableLayoutPlanning,
 //                  TableScrollView, TableCellViews)
 //    Rendering/    MarkdownNSRenderer
 //    Media/        NativeMediaImageCache (+ downsampling helpers),
 //                  MediaPreviewPresentation (tap -> full-screen preview)
-//    Support/      MarkdownTheme, MarkdownLoggers, MinisLinkResolution,
-//                  MarkdownUIKitHelpers, MinisToast (app-wide)
+//    Support/      MarkdownTheme, MarkdownLoggers, Mulan2LinkResolution,
+//                  MarkdownUIKitHelpers, Mulan2Toast (app-wide)
 //
 //  Edges that go against that order - do not add more:
 //    - TextKit -> Bridge: the text view casts its delegate to
@@ -43,7 +43,7 @@
 //      +CellSizing), SelectionTextExpander and the bridge check for concrete
 //      attachment classes.
 //    - App state: table-cell read aloud uses the voice player and chat view
-//      model; minis:// resolution reads the active session id.
+//      model; mulan2:// resolution reads the active session id.
 //
 //  Adding an attachment kind touches:
 //    1. Attachments/<Kind>Attachment.swift - NSTextAttachment subclass with
@@ -71,7 +71,7 @@
 //    - extension files wrap their members in `extension <Type> { ... }`.
 //  Large types are split into `Type+Concern.swift` extensions. New code goes
 //  into the file whose concern it belongs to, not back into a catch-all.
-//  Source-scanning tests (MinisTests/Standalone) read every file under
+//  Source-scanning tests (Mulan2Tests/Standalone) read every file under
 //  Views/Chat/Markdown/, so code can move between these files freely.
 //
 
@@ -105,9 +105,9 @@ struct SelectableMarkdownView: UIViewRepresentable {
     var blankTapEligible: (() -> Bool)? = nil
     /// Called when the user picks "Share…" from the text selection menu.
     var onShareMessages: (() -> Void)?
-    /// [T-selection-menu-minis-tts] "Read from Start" (whole reply) via Minis TTS.
+    /// [T-selection-menu-mulan2-tts] "Read from Start" (whole reply) via Mulan2 TTS.
     var onReadAloud: (() -> Void)?
-    /// [T-selection-menu-minis-tts] "Read Selection" (selected text) via Minis TTS.
+    /// [T-selection-menu-mulan2-tts] "Read Selection" (selected text) via Mulan2 TTS.
     var onSpeakText: ((String) -> Void)?
     /// [FIX-261029-12] The owning message's blocks, read when "Copy Full
     /// Reply" is picked (nil outside a chat reply).
@@ -329,7 +329,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
                         ranges.append(range)
                     }
                 }
-                if !ranges.isEmpty, let lm = textView.layoutManager as? MinisLayoutManager {
+                if !ranges.isEmpty, let lm = textView.layoutManager as? Mulan2LayoutManager {
                     for r in ranges {
                         lm.invalidateLayout(forCharacterRange: r, actualCharacterRange: nil)
                     }
@@ -555,11 +555,11 @@ struct SelectableMarkdownView: UIViewRepresentable {
         if !imageMatches.isEmpty {
             for match in imageMatches {
                 let matchStr = String(markdown[match])
-                imgLogger.info("[MinisImage][StreamParse] image markdown found: \(matchStr)")
+                imgLogger.info("[Mulan2Image][StreamParse] image markdown found: \(matchStr)")
             }
             let imageBlockCount = content.blocks.flatMap { Self.collectImageNodes(from: $0) }.count
             if imageBlockCount > 0 {
-                imgLogger.info("[MinisImage][StreamParse] parsed \(imageBlockCount) image node(s) from \(content.blocks.count) block(s), markdownLen=\(markdown.count)")
+                imgLogger.info("[Mulan2Image][StreamParse] parsed \(imageBlockCount) image node(s) from \(content.blocks.count) block(s), markdownLen=\(markdown.count)")
             }
         }
 
@@ -653,16 +653,16 @@ struct SelectableMarkdownView: UIViewRepresentable {
         //   2. invalidate any stale bitmap if the underlying file was
         //      rewritten since the attachment last loaded (size+mtime
         //      fingerprint mismatch). Skips the on-disk stat for
-        //      non-minis schemes.
+        //      non-mulan2 schemes.
         attributed.enumerateAttribute(.attachment,
                                       in: NSRange(location: 0, length: attributed.length),
                                       options: []) { value, _, _ in
             guard let att = value as? ImageAttachment else { return }
             if let messageId { att.messageId = messageId }
             if let loadedFp = att.loadedFingerprint {
-                let currentFp = minisMediaCacheKey(for: att.source)
+                let currentFp = mulan2MediaCacheKey(for: att.source)
                 if loadedFp != currentFp {
-                    imgLogger.info("[MinisImage][CachedAttr] FINGERPRINT CHANGED src=\(att.source) old=\(loadedFp) new=\(currentFp) — invalidating cached image")
+                    imgLogger.info("[Mulan2Image][CachedAttr] FINGERPRINT CHANGED src=\(att.source) old=\(loadedFp) new=\(currentFp) — invalidating cached image")
                     att.invalidateLoadedImage()
                 }
             }

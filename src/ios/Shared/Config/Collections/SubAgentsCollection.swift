@@ -1,6 +1,6 @@
 import Foundation
 
-/// Exposes the Sub Agents roster to `minis-config` under `subagents.<id>.…`.
+/// Exposes the Sub Agents roster to `mulan2-config` under `subagents.<id>.…`.
 ///
 /// [T-sub-agents-cli] Mirrors what Settings › Sub Agents can do — add, edit,
 /// delete, reorder — so an agent can configure its own sub agents without a
@@ -54,7 +54,7 @@ struct SubAgentsCollection: ConfigCollection {
     ///
     /// Its real id is `builtin.general`, which contains a DOT. The resolver
     /// used to cut an id at its first dot, so the built-in got this dot-free
-    /// alias to stay editable. Since [T-config-path-dotted-id] (OpenMinis#390)
+    /// alias to stay editable. Since [T-config-path-dotted-id] (Mulan2#390)
     /// the resolver keeps everything between the first and last dot as the id,
     /// so `subagents.builtin.general.instructions` resolves too; the alias
     /// stays the canonical spelling so existing paths and audit keys are
@@ -255,7 +255,7 @@ struct SubAgentsCollection: ConfigCollection {
     // MARK: - Helpers
 
     /// Accept a group id or a group name, so a caller can write what they see
-    /// in `minis-config get groups` without copying a UUID.
+    /// in `mulan2-config get groups` without copying a UUID.
     private static func resolveGroupId(_ raw: String) throws -> String {
         // Model groups are provider configuration — this one genuinely reads
         // ProviderConfigStore, unlike the roster accesses around it.

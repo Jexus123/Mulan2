@@ -1,12 +1,12 @@
 import Foundation
 
-// [FEAT-261019-01] minis-config for Settings > Network.
+// [FEAT-261019-01] mulan2-config for Settings > Network.
 //
 // Everything the Network Routing, Tailscale and Proxies pages show can be read,
 // and everything they let the user change can be set, from the command line:
 //
 //   network.routingEnabled            master switch
-//   network.bonjourEnabled            Local Discovery (minis-bonjour) on/off
+//   network.bonjourEnabled            Local Discovery (mulan2-bonjour) on/off
 //   network.defaultRoute              direct | tailscale | proxy:<id or name>
 //   network.routes.<scope>            shell / browser / mcp / backup, + default
 //   network.tailscale.enabled|hostname|acceptRoutes|exitNode
@@ -45,7 +45,7 @@ extension ConfigRegistry {
         r.register(ClosureField(
             path: "network.bonjourEnabled",
             displayName: "Local Discovery",
-            description: "Whether minis-bonjour may browse, advertise and connect to Bonjour services nearby (Wi-Fi and AWDL). false = those commands fail with code disabled and open advertisements/forwards are closed at once. Default true; independent of network.routingEnabled.",
+            description: "Whether mulan2-bonjour may browse, advertise and connect to Bonjour services nearby (Wi-Fi and AWDL). false = those commands fail with code disabled and open advertisements/forwards are closed at once. Default true; independent of network.routingEnabled.",
             valueSchema: .bool,
             risk: .sensitive, revertable: true,
             readable: ConfigReadable(.bool()),
@@ -58,7 +58,7 @@ extension ConfigRegistry {
         r.register(ClosureField(
             path: "network.defaultRoute",
             displayName: "Default Route",
-            description: "Route for every part of the app set to follow the default: direct, tailscale, or proxy:<id> (a proxy's name is accepted too, see `minis-config get proxies`). Addresses in the tailnet always go through Tailscale while it is on.",
+            description: "Route for every part of the app set to follow the default: direct, tailscale, or proxy:<id> (a proxy's name is accepted too, see `mulan2-config get proxies`). Addresses in the tailnet always go through Tailscale while it is on.",
             valueSchema: .string(maxLength: 128),
             risk: .sensitive, revertable: true,
             readable: ConfigReadable(.custom(NetworkConfigRoute.phrase)),
@@ -115,7 +115,7 @@ extension ConfigRegistry {
         r.register(ClosureField(
             path: "network.tailscale.enabled",
             displayName: "Use Tailscale",
-            description: "Run the built-in Tailscale node (inside Minis, no VPN profile). Needs network.routingEnabled. After turning it on, log in with network.tailscale.authKey or open the login link in network.tailscale.status.",
+            description: "Run the built-in Tailscale node (inside Mulan2, no VPN profile). Needs network.routingEnabled. After turning it on, log in with network.tailscale.authKey or open the login link in network.tailscale.status.",
             valueSchema: .bool,
             risk: .sensitive, revertable: true,
             readable: ConfigReadable(.bool()),
@@ -142,7 +142,7 @@ extension ConfigRegistry {
                 return .string(s.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         ))
-        // [FEAT-261108-01] OpenMinis/OpenMinis#508: self-hosted control server.
+        // [FEAT-261108-01] cedrickfavour2000-source/Mulan2#508: self-hosted control server.
         r.register(ClosureField(
             path: "network.tailscale.controlURL",
             displayName: "Control Server",
@@ -281,7 +281,7 @@ extension ConfigRegistry {
 
 // MARK: - Routes
 
-/// Route strings as minis-config reads and writes them: the raw NetworkRoute
+/// Route strings as mulan2-config reads and writes them: the raw NetworkRoute
 /// values the settings store ("default", "direct", "tailscale", "proxy:<id>").
 enum NetworkConfigRoute {
     /// Keywords are case-insensitive; a proxy is accepted as `proxy:<id>`,
@@ -498,7 +498,7 @@ struct ProxiesCollection: ConfigCollection {
                 path: "proxies.\(id).password",
                 displayName: "Password",
                 description: "Write the proxy password (or a `$$ENV_VAR` reference); empty clears it. Kept in the Keychain; cannot be read back.",
-                readDenyReason: "Proxy passwords are kept in the Keychain and never exposed to minis-config",
+                readDenyReason: "Proxy passwords are kept in the Keychain and never exposed to mulan2-config",
                 writer: { [self] v in
                     guard case .string(let raw) = v else { throw ConfigError.typeMismatch(expected: "string") }
                     guard let p = proxy(id) else { throw ConfigError.unknownPath("proxies.\(id)") }

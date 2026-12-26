@@ -1,6 +1,6 @@
 //
 //  AIChatView+QuickActions.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, home-screen Quick Actions: matches a launch action to this page
 //  (draft or session id), opens the camera, and marks a workflow chat ready.
@@ -19,7 +19,7 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 extension AIChatView {
     // MARK: - Home Screen Quick Actions
@@ -47,7 +47,7 @@ extension AIChatView {
     func tryMarkWorkflowChatReady(reason: String) {
         guard let sid = quickActionMatchId, isChatViewVisible else { return }
         if case .waitingForChatMount(_, let target) = QuickActionWorkflow.shared.state, target == sid {
-            minisLogger.info("[QuickAction] tryMarkWorkflowChatReady reason=\(reason) sid=\(sid)")
+            mulan2Logger.info("[QuickAction] tryMarkWorkflowChatReady reason=\(reason) sid=\(sid)")
             QuickActionWorkflow.shared.markChatReady(sessionId: sid)
         }
     }
@@ -56,14 +56,14 @@ extension AIChatView {
     /// `chatReady` state. Flips the relevant @State so SwiftUI mounts
     /// the camera sheet / starts speech recognition.
     private func applyQuickAction(_ action: ChatLaunchAction) {
-        minisLogger.info("[QuickAction] applyQuickAction action=\(String(describing: action)) showCamera=\(showCamera) hasOverlay=\(hasOverlayPresented) chatVisible=\(isChatViewVisible)")
+        mulan2Logger.info("[QuickAction] applyQuickAction action=\(String(describing: action)) showCamera=\(showCamera) hasOverlay=\(hasOverlayPresented) chatVisible=\(isChatViewVisible)")
         // Guard against late deliveries to a view that already
         // disappeared — workflow re-publishes chatReady on retry and
         // the modifier's onReceive can fire after our onDisappear set
         // isChatViewVisible=false. In that case let the workflow's
         // retry timer re-publish so the next live view picks it up.
         guard isChatViewVisible else {
-            minisLogger.info("[QuickAction] applyQuickAction skipped — view not visible")
+            mulan2Logger.info("[QuickAction] applyQuickAction skipped — view not visible")
             return
         }
         switch action {
@@ -96,7 +96,7 @@ extension AIChatView {
             // hop is needed.
             inputFocused = false
             showCamera = true
-            minisLogger.info("[QuickAction] openCamera — showCamera=true")
+            mulan2Logger.info("[QuickAction] openCamera — showCamera=true")
         }
     }
 }

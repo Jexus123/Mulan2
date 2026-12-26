@@ -1,6 +1,6 @@
 //
 //  SidebarEdgeSwipe.swift
-//  Minis
+//  Mulan2
 //
 //  [FIX-261025-20] A swipe in from the leading edge brings back the hidden
 //  list column in two columns, where the system's own swipe is missing.

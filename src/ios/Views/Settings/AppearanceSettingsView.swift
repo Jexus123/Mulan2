@@ -1,6 +1,6 @@
 //
 //  AppearanceSettingsView.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Settings > Appearance: theme, app icon, language (supportedLanguages - also
 //  edited by scripts/register_locale.py), font scale and related toggles.
@@ -202,7 +202,7 @@ struct AppearanceSettingsView: View {
     @AppStorage("launchScreen") private var launchScreen: Int = 0  // 0=Auto, 1=Last Session, 2=New Chat, 3=Home
     /// [FIX-261108-01] The global auto-grouping switch. @AppStorage writes the
     /// same UserDefaults key title generation reads, and it observes the key,
-    /// so a change made in the Move-to-Group sheet or by minis-config shows
+    /// so a change made in the Move-to-Group sheet or by mulan2-config shows
     /// here at once.
     @AppStorage(AutoGroupingSetting.key) private var autoGroupingOn = AutoGroupingSetting.defaultValue
     @AppStorage("toolPreviewEnabled") private var toolPreviewEnabled: Bool = true
@@ -258,7 +258,7 @@ struct AppearanceSettingsView: View {
         supportedLanguages.first { $0.id == appLanguage } ?? supportedLanguages[0]
     }
 
-    /// Settings' choices, plus a value set from `minis-config` that is not one
+    /// Settings' choices, plus a value set from `mulan2-config` that is not one
     /// of them, so the picker never shows an empty selection.
     #if os(iOS)
     private var screenSaverChoices: [Int] {
@@ -324,7 +324,7 @@ struct AppearanceSettingsView: View {
 
             // [FIX-261108-01] The global auto-grouping switch, default OFF:
             // it moves user data, so the user opts in. Same key as the first
-            // row of the Move-to-Group sheet and minis-config
+            // row of the Move-to-Group sheet and mulan2-config
             // `chat.autoGrouping` (AutoGroupingSetting). No
             // pendingSettingsReopen dance here: that exists only because
             // appLanguage rebuilds the root via .id(); a plain toggle has no
@@ -438,7 +438,7 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("Context")
             } footer: {
-                Text("When a chat nears its model's context limit, compact older messages into a summary and send without asking. Off by default: Minis asks first. The \"Compact & Enable Auto-Compact\" button turns this on.")
+                Text("When a chat nears its model's context limit, compact older messages into a summary and send without asking. Off by default: Mulan2 asks first. The \"Compact & Enable Auto-Compact\" button turns this on.")
             }
 
             Section {
@@ -624,7 +624,7 @@ struct LanguagePickerView: View {
                     Button {
                         // Persist a reopen-hint BEFORE flipping appLanguage —
                         // the @AppStorage write triggers the root
-                        // `.id(appLanguage)` rebuild in MinisApp.swift, which
+                        // `.id(appLanguage)` rebuild in Mulan2App.swift, which
                         // drops the entire view tree including the Settings
                         // sheet. ContentView/SettingsSheet read this flag on
                         // re-mount and reopen the sheet + push back to the
@@ -678,7 +678,7 @@ struct LanguagePickerView: View {
             } footer: {
                 Text("Override the display language for this app. \"System\" follows your device language.")
                 #if os(macOS)
-                Text("Minis uses the new language the next time it starts.")
+                Text("Mulan2 uses the new language the next time it starts.")
                 #endif
             }
         }

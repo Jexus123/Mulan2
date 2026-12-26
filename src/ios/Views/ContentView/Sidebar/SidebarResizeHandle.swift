@@ -1,6 +1,6 @@
 //
 //  SidebarResizeHandle.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261025-04] The boundary between the two columns: a separator line
 //  and a grip that drags the list column wider or narrower.

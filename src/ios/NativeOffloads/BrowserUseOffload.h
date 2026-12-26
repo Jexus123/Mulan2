@@ -1,12 +1,12 @@
 //
 //  BrowserUseOffload.h
-//  MinisApp
+//  Mulan2App
 //
 
 #ifndef BrowserUseOffload_h
 #define BrowserUseOffload_h
 
-/// Register the minis-browser-use native handler.
+/// Register the mulan2-browser-use native handler.
 void browser_use_offload_register(void);
 
 #endif /* BrowserUseOffload_h */

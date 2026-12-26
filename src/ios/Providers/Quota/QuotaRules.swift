@@ -1,6 +1,6 @@
 //
 //  QuotaRules.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-provider-quota] Pure rules over the quota model: percent derivation,
 //  freshness, pool / model status, snapshot merging, and the refresh / probe

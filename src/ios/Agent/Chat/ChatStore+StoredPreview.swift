@@ -1,6 +1,6 @@
 //
 //  ChatStore+StoredPreview.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, the persisted session preview: updating / recomputing the
 //  stored list preview when messages change, so listSessions need not decode

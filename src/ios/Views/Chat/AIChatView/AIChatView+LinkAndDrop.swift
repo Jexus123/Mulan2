@@ -1,9 +1,9 @@
 //
 //  AIChatView+LinkAndDrop.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, taps and drops routed to this page: markdown image taps open
-//  the session-wide gallery, minis:// / http(s) links open the right preview
+//  the session-wide gallery, mulan2:// / http(s) links open the right preview
 //  or the folder browser, full-screen covers are cleared before another
 //  presentation takes over, and items dropped from other apps become
 //  attachments.
@@ -22,7 +22,7 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 extension AIChatView {
     // MARK: - Input Bar
@@ -30,7 +30,7 @@ extension AIChatView {
     // MARK: - Drag & Drop Import
 
     /// Handle items dropped onto the chat from outside the app (Files, Photos, Safari, etc.).
-    /// Handle a minis:// or http(s):// URL tap forwarded from a cell-level
+    /// Handle a mulan2:// or http(s):// URL tap forwarded from a cell-level
     /// view. Routes deep links and opens the appropriate file preview sheet
     /// (state lives on AIChatView so sheet animations play correctly).
     /// Route a tap on a markdown-embedded image into a paged gallery covering
@@ -82,7 +82,7 @@ extension AIChatView {
                     let src = content.substring(with: match.range(at: 2))
                     let alt = content.substring(with: match.range(at: 1))
                     let ext = (URL(string: src)?.pathExtension ?? (src as NSString).pathExtension).lowercased()
-                    if minisVideoExtensions.contains(ext) || minisAudioExtensions.contains(ext) { return }
+                    if mulan2VideoExtensions.contains(ext) || mulan2AudioExtensions.contains(ext) { return }
                     let title = alt.isEmpty ? ((src as NSString).lastPathComponent) : alt
                     refs.append(MarkdownImageRef(messageId: message.id, source: src, title: title))
                 }
@@ -114,7 +114,7 @@ extension AIChatView {
             // regex scan are resolved the same way the inline markdown
             // renderer resolves them.
             let canonical = ImageAttachment.canonicalizeMarkdownImageSource(ref.source)
-            let fpKey = minisMediaCacheKey(for: canonical)
+            let fpKey = mulan2MediaCacheKey(for: canonical)
             return GalleryItem(
                 id: "\(index)|\(ref.messageId)|\(fpKey)",
                 title: ref.title,
@@ -126,7 +126,7 @@ extension AIChatView {
         imageGallery = GalleryPresentation(items: items, startIndex: startIndex)
     }
 
-    /// Load a markdown image source (already canonicalized to minis:// or
+    /// Load a markdown image source (already canonicalized to mulan2:// or
     /// http(s)://) off the main thread. Caches in the shared
     /// `NativeMediaImageCache` using a fingerprint-derived key so
     /// in-place rewrites of local files are picked up on the next render.
@@ -137,8 +137,8 @@ extension AIChatView {
         }
         guard let url = URL(string: source) else { return nil }
         let img: UIImage?
-        if url.scheme == "minis" {
-            guard let fileURL = resolveMinisFileURLCached(url: url),
+        if url.scheme == "mulan2" {
+            guard let fileURL = resolveMulan2FileURLCached(url: url),
                   let data = try? Data(contentsOf: fileURL) else { return nil }
             img = downsampleImageData(data, maxPixelSize: 2048)
         } else {
@@ -149,14 +149,14 @@ extension AIChatView {
         return img
     }
 
-    func handleMinisURLTap(_ url: URL) -> OpenURLAction.Result {
+    func handleMulan2URLTap(_ url: URL) -> OpenURLAction.Result {
         if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
             withAnimation { safariURL = url }
             return .handled
         }
-        guard url.scheme == "minis" else { return .systemAction }
+        guard url.scheme == "mulan2" else { return .systemAction }
 
-        // Terminal deep link: minis://open_terminal?init_command=...
+        // Terminal deep link: mulan2://open_terminal?init_command=...
         if url.host == "open_terminal" {
             let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
             let initCmd = comps?.queryItems?.first(where: { $0.name == "init_command" })?.value
@@ -165,55 +165,55 @@ extension AIChatView {
             dl.showTerminal = true
             return .handled
         }
-        // View deep links: minis://views/alarm
+        // View deep links: mulan2://views/alarm
         if url.host == "views" && url.path == "/alarm" {
             DeepLinkCoordinator.shared.showAlarmList = true
             return .handled
         }
-        // Any minis://settings/<path> goes through DeepLinkRouter so all
+        // Any mulan2://settings/<path> goes through DeepLinkRouter so all
         // supported settings sub-paths (logs, providers, model-groups,
         // usage, skills, memory, storage, mounts, shared-folders,
         // appearance, background, about, permissions, environments,
         // rootfs, …) reach Settings instead of falling through to the
         // file-resource resolver below — which would treat e.g. `logs`
         // as a missing chat file and surface the "file not found" alert.
-        // [T-deeplink-quick-action] minis://action/<name> likewise: it is a
+        // [T-deeplink-quick-action] mulan2://action/<name> likewise: it is a
         // command, not a file, and would otherwise hit "file not found".
         if url.host == "settings" || url.host == "action" {
             DeepLinkRouter.handle(url: url, shareCoordinator: shareCoordinator)
             return .handled
         }
-        // [T-minisurl-wrong-active-session] Scope to THIS chat's session: the
+        // [T-mulan2url-wrong-active-session] Scope to THIS chat's session: the
         // tapped link lives in this view's message list, so its owner is
         // vm.sessionId regardless of what any concurrent background session
         // did to the frontmost pointer.
-        if let fileURL = resolveMinisFileURL(url: url, sessionId: vm.sessionId) {
+        if let fileURL = resolveMulan2FileURL(url: url, sessionId: vm.sessionId) {
             let ext = url.pathExtension.lowercased()
-            // [T-minis-folder-link] A trailing slash marks a folder whatever
+            // [T-mulan2-folder-link] A trailing slash marks a folder whatever
             // its name looks like (a folder called `site.html/` is still one).
             if url.hasDirectoryPath {
-                openMinisFolderOrShare(url: url, fileURL: fileURL)
+                Mulan2FolderOrShare(url: url, fileURL: fileURL)
                 return .handled
             }
             withAnimation {
-                if minisImageExtensions.contains(ext) {
+                if mulan2ImageExtensions.contains(ext) {
                     previewImageFile = fileURL
-                } else if minisVideoExtensions.contains(ext) {
+                } else if mulan2VideoExtensions.contains(ext) {
                     previewVideoFile = fileURL
-                } else if minisAudioExtensions.contains(ext) {
+                } else if mulan2AudioExtensions.contains(ext) {
                     previewAudioFile = fileURL
-                } else if minisMarkdownExtensions.contains(ext) {
+                } else if mulan2MarkdownExtensions.contains(ext) {
                     previewMarkdownFile = fileURL
-                } else if minisTextExtensions.contains(ext) {
+                } else if mulan2TextExtensions.contains(ext) {
                     previewTextFile = fileURL
-                } else if minisHTMLExtensions.contains(ext) {
+                } else if mulan2HTMLExtensions.contains(ext) {
                     previewHTMLFile = fileURL
-                } else if minisDocumentExtensions.contains(ext) {
+                } else if mulan2DocumentExtensions.contains(ext) {
                     presentDocumentPreview(fileURL)
                 } else {
                     // No known extension: usually a folder (the agent wrote
-                    // minis://workspace/dir), otherwise an unknown file type.
-                    openMinisFolderOrShare(url: url, fileURL: fileURL)
+                    // mulan2://workspace/dir), otherwise an unknown file type.
+                    Mulan2FolderOrShare(url: url, fileURL: fileURL)
                 }
             }
         } else {
@@ -221,7 +221,7 @@ extension AIChatView {
             // session, or iCloud sync hasn't brought it down yet. Surface
             // a dismissable alert so the tap isn't silently ignored.
             let name = url.lastPathComponent.removingPercentEncoding ?? url.lastPathComponent
-            missingMinisFileName = name.isEmpty ? url.absoluteString : name
+            missingMulan2FileName = name.isEmpty ? url.absoluteString : name
         }
         return .handled
     }
@@ -237,26 +237,26 @@ extension AIChatView {
                 // (the `.quickLookPreview` modifier cannot take one).
                 FloatingQuickLookController.present(safe)
             } else {
-                missingMinisFileName = fileURL.lastPathComponent
+                missingMulan2FileName = fileURL.lastPathComponent
             }
         }
     }
 
-    /// [T-minis-folder-link] Open a folder link in the in-app file browser,
+    /// [T-mulan2-folder-link] Open a folder link in the in-app file browser,
     /// or share it when it turns out to be a file. The directory test runs off
     /// the main thread: on a user-mounted folder, stat can be a synchronous
     /// FileProvider round-trip, and the resolver hands back such paths
     /// unverified on main for exactly that reason.
-    private func openMinisFolderOrShare(url: URL, fileURL: URL) {
+    private func Mulan2FolderOrShare(url: URL, fileURL: URL) {
         Task { @MainActor in
             let isDirectory = await Task.detached(priority: .userInitiated) { () -> Bool in
                 var isDir: ObjCBool = false
                 return FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir) && isDir.boolValue
             }.value
             if isDirectory {
-                let (root, label) = minisFolderBrowseRoot(url: url, resolved: fileURL, sessionId: vm.sessionId)
-                minisLogger.info("[MinisLink] folder \(url.absoluteString) → browser root=\(root.path) label=\(label)")
-                browseMinisFolder = MinisFolderBrowseTarget(root: root, folder: fileURL, label: label)
+                let (root, label) = mulan2FolderBrowseRoot(url: url, resolved: fileURL, sessionId: vm.sessionId)
+                mulan2Logger.info("[Mulan2Link] folder \(url.absoluteString) → browser root=\(root.path) label=\(label)")
+                browseMulan2Folder = Mulan2FolderBrowseTarget(root: root, folder: fileURL, label: label)
             } else {
                 withAnimation { shareFile = fileURL }
             }
@@ -264,40 +264,40 @@ extension AIChatView {
     }
 
     func handleDropProviders(_ providers: [NSItemProvider]) {
-        minisLogger.info("[Drop] handleDropProviders called with \(providers.count) provider(s)")
+        mulan2Logger.info("[Drop] handleDropProviders called with \(providers.count) provider(s)")
         for (index, provider) in providers.enumerated() {
             let types = provider.registeredTypeIdentifiers
-            minisLogger.info("[Drop] provider[\(index)] types=\(types) suggestedName=\(provider.suggestedName ?? "nil")")
+            mulan2Logger.info("[Drop] provider[\(index)] types=\(types) suggestedName=\(provider.suggestedName ?? "nil")")
 
             // Determine if this provider represents a file (vs. inline text).
             // [FEAT-261030-04] Shared with the sidebar folder cards' drop target.
             let hasFileType = DroppedFileClassifier.hasFileType(types)
             let hasFileName = DroppedFileClassifier.hasFileName(provider.suggestedName)
 
-            minisLogger.info("[Drop] provider[\(index)] hasFileType=\(hasFileType) hasFileName=\(hasFileName)")
+            mulan2Logger.info("[Drop] provider[\(index)] hasFileType=\(hasFileType) hasFileName=\(hasFileName)")
 
             guard hasFileType || hasFileName else {
-                minisLogger.info("[Drop] provider[\(index)] SKIPPED — no file type or filename")
+                mulan2Logger.info("[Drop] provider[\(index)] SKIPPED — no file type or filename")
                 continue
             }
 
             // 1. File URL (most common on iPad — files, images, videos, documents)
             let hasFileURL = provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
             let canLoadImage = provider.canLoadObject(ofClass: UIImage.self)
-            minisLogger.info("[Drop] provider[\(index)] hasFileURL=\(hasFileURL) canLoadImage=\(canLoadImage)")
+            mulan2Logger.info("[Drop] provider[\(index)] hasFileURL=\(hasFileURL) canLoadImage=\(canLoadImage)")
 
             if hasFileURL {
                 provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier) { item, error in
                     if let error {
-                        minisLogger.error("[Drop] provider[\(index)] loadItem fileURL error: \(error.localizedDescription)")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadItem fileURL error: \(error.localizedDescription)")
                         return
                     }
                     guard let data = item as? Data,
                           let url = URL(dataRepresentation: data, relativeTo: nil) else {
-                        minisLogger.error("[Drop] provider[\(index)] loadItem fileURL failed to parse — item type: \(type(of: item))")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadItem fileURL failed to parse — item type: \(type(of: item))")
                         return
                     }
-                    minisLogger.info("[Drop] provider[\(index)] fileURL loaded: \(url.path)")
+                    mulan2Logger.info("[Drop] provider[\(index)] fileURL loaded: \(url.path)")
                     DispatchQueue.main.async { vm.addFileAttachment(from: url) }
                 }
                 continue
@@ -306,14 +306,14 @@ extension AIChatView {
             if canLoadImage {
                 provider.loadObject(ofClass: UIImage.self) { item, error in
                     if let error {
-                        minisLogger.error("[Drop] provider[\(index)] loadObject UIImage error: \(error.localizedDescription)")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadObject UIImage error: \(error.localizedDescription)")
                         return
                     }
                     guard let image = item as? UIImage else {
-                        minisLogger.error("[Drop] provider[\(index)] loadObject UIImage returned nil")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadObject UIImage returned nil")
                         return
                     }
-                    minisLogger.info("[Drop] provider[\(index)] UIImage loaded: \(image.size)")
+                    mulan2Logger.info("[Drop] provider[\(index)] UIImage loaded: \(image.size)")
                     DispatchQueue.main.async { vm.addImageAttachment(image) }
                 }
                 continue
@@ -323,29 +323,29 @@ extension AIChatView {
                 guard let ut = UTType(id) else { return false }
                 return ut.conforms(to: .data)
             }) {
-                minisLogger.info("[Drop] provider[\(index)] fallback loadFileRepresentation contentType=\(contentType)")
+                mulan2Logger.info("[Drop] provider[\(index)] fallback loadFileRepresentation contentType=\(contentType)")
                 provider.loadFileRepresentation(forTypeIdentifier: contentType) { url, error in
                     if let error {
-                        minisLogger.error("[Drop] provider[\(index)] loadFileRepresentation error: \(error.localizedDescription)")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadFileRepresentation error: \(error.localizedDescription)")
                         return
                     }
                     guard let url else {
-                        minisLogger.error("[Drop] provider[\(index)] loadFileRepresentation returned nil URL")
+                        mulan2Logger.error("[Drop] provider[\(index)] loadFileRepresentation returned nil URL")
                         return
                     }
                     let tmp = FileManager.default.temporaryDirectory
                         .appendingPathComponent(UUID().uuidString.prefix(8) + "_" + url.lastPathComponent)
                     do {
                         try FileManager.default.copyItem(at: url, to: tmp)
-                        minisLogger.info("[Drop] provider[\(index)] file copied to: \(tmp.path)")
+                        mulan2Logger.info("[Drop] provider[\(index)] file copied to: \(tmp.path)")
                         DispatchQueue.main.async { vm.addFileAttachment(from: tmp) }
                     } catch {
-                        minisLogger.error("[Drop] provider[\(index)] copyItem failed: \(error.localizedDescription)")
+                        mulan2Logger.error("[Drop] provider[\(index)] copyItem failed: \(error.localizedDescription)")
                     }
                 }
                 continue
             }
-            minisLogger.info("[Drop] provider[\(index)] NO handler matched — dropped")
+            mulan2Logger.info("[Drop] provider[\(index)] NO handler matched — dropped")
         }
     }
 }

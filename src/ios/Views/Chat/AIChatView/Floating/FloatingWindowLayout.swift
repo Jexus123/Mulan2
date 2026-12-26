@@ -1,6 +1,6 @@
 //
 //  FloatingWindowLayout.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] Geometry of the in-app floating windows. [G10] A window
 //  is a round icon on a screen edge, or its content's own preview opened
@@ -11,7 +11,7 @@
 //  Pure value code (CoreGraphics only). An icon is stored as an edge plus a
 //  fraction of the usable height, never as an absolute frame, so a keyboard
 //  rising or a rotation re-places it by the same rule that placed it.
-//  MinisTests/Standalone/FloatingWindowLayoutTests.swift compiles this file
+//  Mulan2Tests/Standalone/FloatingWindowLayoutTests.swift compiles this file
 //  on its own.
 //
 

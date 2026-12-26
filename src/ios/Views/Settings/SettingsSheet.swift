@@ -1,6 +1,6 @@
 //
 //  SettingsSheet.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  The settings screen presented from the home toolbar: its navigation
 //  destinations and the top-level list linking to every settings page.
@@ -305,7 +305,7 @@ struct SettingsSheet: View {
                     NavigationLink(value: SettingsDestination.containerDns) {
                         settingsRow("Shell Container DNS", symbol: "server.rack", color: .teal)
                     }
-                    // [FEAT-261019-10] minis-bonjour on/off (default on).
+                    // [FEAT-261019-10] mulan2-bonjour on/off (default on).
                     LocalDiscoveryToggle()
                 }
 
@@ -363,7 +363,7 @@ struct SettingsSheet: View {
                         AboutView()
                     } label: {
                         Label {
-                            Text("About Minis")
+                            Text("About Mulan2")
                         } icon: {
                             Image(systemName: "info")
                                 .font(.system(size: 9))
@@ -372,7 +372,7 @@ struct SettingsSheet: View {
                                 .background(.indigo, in: Circle())
                         }
                     }
-                    Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
+                    Link(destination: URL(string: "https://github.com/cedrickfavour2000-source/Mulan2/privacy-policy.html")!) {
                         Label {
                             Text("Privacy Policy")
                         } icon: {
@@ -632,9 +632,9 @@ struct SettingsSheet: View {
 
         var components = URLComponents()
         components.scheme = "mailto"
-        components.path = "dev@openminis.app"
+        components.path = "dev@mulan2.app"
         components.queryItems = [
-            URLQueryItem(name: "subject", value: "Minis Feedback"),
+            URLQueryItem(name: "subject", value: "Mulan2 Feedback"),
             URLQueryItem(name: "body", value: body),
         ]
         return components.url
@@ -662,7 +662,7 @@ struct SettingsSheet: View {
         |-------|-------|
         | Platform | iOS |
         | OS Version | iOS \(iosVersion) |
-        | Minis Version | \(appVersion) (build \(build)) |
+        | Mulan2 Version | \(appVersion) (build \(build)) |
         | Device Model | \(device) |
 
         ## 🔁 Steps to Reproduce
@@ -685,7 +685,7 @@ struct SettingsSheet: View {
 
         """
 
-        var components = URLComponents(string: "https://github.com/OpenMinis/OpenMinis/issues/new")
+        var components = URLComponents(string: "https://github.com/cedrickfavour2000-source/Mulan2/issues/new")
         components?.queryItems = [
             URLQueryItem(name: "template", value: "bug_report.md"),
             URLQueryItem(name: "title", value: "[Bug] "),

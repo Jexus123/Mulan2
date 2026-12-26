@@ -1,6 +1,6 @@
 //
 //  AIChatView+MessagesArea.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, message area: the message list container with its top inset,
 //  scroll-to-top / bottom buttons, the floating tool preview, and the content
@@ -46,9 +46,9 @@ extension AIChatView {
                 onRetryMessage: { [vm] in vm.retryFromMessage($0); vm.forceScrollToBottom.send() },
                 onRetryLast: { [vm] in vm.retry(); vm.forceScrollToBottom.send() },
                 // [T-ios-assistant-header-open-soul] Routed through the same
-                // handler every `minis://` link in the transcript uses, so the
+                // handler every `mulan2://` link in the transcript uses, so the
                 // identity row and an agent-authored
-                // `[Soul](minis://settings/soul)` link land identically —
+                // `[Soul](mulan2://settings/soul)` link land identically —
                 // no second navigation path to keep in sync.
                 onOpenSoulSettings: { [composerActions] in _ = composerActions.send(.openSoulSettings) },
                 onEdit: { [composerActions] msgId in _ = composerActions.send(.editMessage(msgId)) },
@@ -109,7 +109,7 @@ extension AIChatView {
                     .onTapGesture { inputFocused = false }
             }
             // Empty-chat onboarding tip: a single card explaining the
-            // per-session vs cross-session /var/minis/ layout. Only shown
+            // per-session vs cross-session /var/mulan2/ layout. Only shown
             // on a true draft (vm.sessionId == nil) — opening an existing
             // session would otherwise flash the card during the brief
             // window before its messages load. Returning users with any
@@ -259,7 +259,7 @@ extension AIChatView {
     /// only when read-replies is enabled.
     @ViewBuilder
     // The read-replies speech capsule is now a SINGLE app-root instance (mounted
-    // in MinisApp beside AudioPiPCapsule) so it persists across chat → home. No
+    // in Mulan2App beside AudioPiPCapsule) so it persists across chat → home. No
     // per-session copy is rendered here anymore.
     var floatingSpeechButton: some View { EmptyView() }
 

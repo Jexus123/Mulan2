@@ -559,7 +559,7 @@ private struct ChatSharePreviewSheet: View {
     }
 
     private func switched(to label: String) {
-        MinisToast.show(String(format: AppLocalized("Switched to %@"), label))
+        Mulan2Toast.show(String(format: AppLocalized("Switched to %@"), label))
     }
 
     var body: some View {
@@ -594,7 +594,7 @@ private struct ChatSharePreviewSheet: View {
                         imageUnavailable: imageUnavailable,
                         onSelect: { formatRaw = $0.rawValue },
                         onBlockedImage: {
-                            MinisToast.show(AppLocalized("Too long to stitch into one image."),
+                            Mulan2Toast.show(AppLocalized("Too long to stitch into one image."),
                                             systemImage: "info.circle.fill")
                         })
                     .padding(.top, 10)

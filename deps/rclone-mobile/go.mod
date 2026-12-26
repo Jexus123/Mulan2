@@ -1,4 +1,4 @@
-module github.com/OpenMinis/minis-rclone
+module github.com/cedrickfavour2000-source/mulan2-rclone
 
 go 1.25.5
 

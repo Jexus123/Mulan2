@@ -1,11 +1,11 @@
 import Foundation
 
 // BEGIN EnvVarImport
-/// [OpenMinis/OpenMinis#548] Parser for importing environment variables from a
+/// [cedrickfavour2000-source/Mulan2#548] Parser for importing environment variables from a
 /// `.env` file or a JSON object. The rules are the shared contract in
 /// src/shared/envvars/import-spec.md (§2 base64, §3 .env, §4 JSON, §5 limits,
 /// §6 statuses); src/shared/envvars/dotenv-cases.json holds the vectors every
-/// platform tests against (MinisTests/Standalone/EnvVarImportTests.swift).
+/// platform tests against (Mulan2Tests/Standalone/EnvVarImportTests.swift).
 ///
 /// Pure Foundation and self-contained (no store, no UI), so the standalone
 /// test can compile this file on its own. The store-dependent statuses
@@ -59,7 +59,7 @@ enum EnvVarImport {
     /// What the store keeps of a value (mirrors `EnvVarStore.sanitizeValue`; change both together): printable
     /// ASCII and tab. Shortcut-stored variables keep everything.
     static func storedForm(_ value: String, key: String) -> String {
-        if key.hasPrefix("MINIS_SHORTCUT_OPT_") { return value }
+        if key.hasPrefix("MULAN2_SHORTCUT_OPT_") { return value }
         return String(String.UnicodeScalarView(value.unicodeScalars.filter {
             ($0.value >= 0x20 && $0.value <= 0x7E) || $0.value == 0x09
         }))

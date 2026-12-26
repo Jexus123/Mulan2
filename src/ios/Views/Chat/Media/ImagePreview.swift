@@ -1,6 +1,6 @@
 //
 //  ImagePreview.swift
-//  MinisApp
+//  Mulan2App
 //
 //  In-bubble zoomable image + fullscreen image preview with pinch/zoom/
 //  drag/save/share. Extracted from AIChatView.swift.
@@ -452,7 +452,7 @@ struct ImagePreviewView: View {
             )
             .ignoresSafeArea()
 
-            // Top bar overlay — inside ZStack to match MinisVideoFullscreenPlayer
+            // Top bar overlay — inside ZStack to match Mulan2VideoFullscreenPlayer
             // zIndex ensures buttons sit above gesture layers on iPad
             VStack {
                 HStack {
@@ -569,7 +569,7 @@ struct ImagePreviewView: View {
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareURL {
-                MinisShareSheet(url: shareURL)
+                Mulan2ShareSheet(url: shareURL)
             }
         }
         .statusBar(hidden: true)

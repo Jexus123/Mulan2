@@ -1,6 +1,6 @@
 //
 //  FoldAvoidance.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261024-01] Keeps a floating control group off the hinge of a
 //  half-folded iPhone Duo.

@@ -218,9 +218,9 @@ final class LLMRequestTrace: NSObject, URLSessionTaskDelegate, NetTrailTagged, @
         lock.unlock()
         let outcome = LLMPoolLogFormat.outcome(error: error)
         switch outcome {
-        case .ok: minis_netpool_add(.requestsOK, 1)
-        case .fail: minis_netpool_add(.requestsFailed, 1)
-        case .cancel: minis_netpool_add(.requestsCancelled, 1)
+        case .ok: mulan2_netpool_add(.requestsOK, 1)
+        case .fail: mulan2_netpool_add(.requestsFailed, 1)
+        case .cancel: mulan2_netpool_add(.requestsCancelled, 1)
         }
         let line = LLMPoolLogFormat.requestLine(
             id: id, attempt: attempt, tag: tag, host: hostLabel, outcome: outcome, error: error,
@@ -232,7 +232,7 @@ final class LLMRequestTrace: NSObject, URLSessionTaskDelegate, NetTrailTagged, @
             LLMPoolLogFormat.errorCode(error).withCString { err in
                 // The ring's pool fields are fixed: a new session, used once,
                 // never pooled.
-                minis_netpool_note_fail(UInt32(id, radix: 16) ?? 0, Int32(attempt), err, false, 1,
+                mulan2_netpool_note_fail(UInt32(id, radix: 16) ?? 0, Int32(attempt), err, false, 1,
                                         0, Self.millis(elapsed), false, NetTrail.sessionTag(session))
             }
         } else {

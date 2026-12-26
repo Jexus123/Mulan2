@@ -306,7 +306,7 @@ struct AgentCallbackCellView: View {
         }
         .contextMenu {
             // [T-scheduled-cancel-from-card] Cancelling a timer required asking
-            // the model to run `minis-scheduled delete --id …`; the card the
+            // the model to run `mulan2-scheduled delete --id …`; the card the
             // task fired into had no way to stop it. Shown only while the job is
             // actually still live, so a card scrolled back to from history does
             // not offer to cancel something already finished.

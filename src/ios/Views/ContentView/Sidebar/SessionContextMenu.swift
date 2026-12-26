@@ -1,6 +1,6 @@
 //
 //  SessionContextMenu.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  The session row's context menu: a closure-free, Equatable view (MenuKey +
 //  SessionMenuActionChannel) so SwiftUI skips rebuilding it and no captured
@@ -151,7 +151,7 @@ struct SessionContextMenu: View, Equatable {
             let title = (key.title ?? "Untitled").prefix(60)
             let subject = "Content Report: \(title)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
             let msgBody = "Session: \(key.sid)\n\nPlease describe the issue:\n".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-            if let url = URL(string: "mailto:dev@openminis.app?subject=\(subject)&body=\(msgBody)") {
+            if let url = URL(string: "mailto:dev@mulan2.app?subject=\(subject)&body=\(msgBody)") {
                 UIApplication.shared.open(url)
             }
         } label: {

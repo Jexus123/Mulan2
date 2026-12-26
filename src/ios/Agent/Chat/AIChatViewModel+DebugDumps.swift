@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+DebugDumps.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, diagnostics: log dumps of agentHistory tool_use /
 //  tool_result pairing, the prompt queue and candidate state ([PairDiag] and

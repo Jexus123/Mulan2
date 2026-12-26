@@ -1,16 +1,16 @@
 //
 //  MountedFoldersManager.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Manages user-picked external folders (e.g. Obsidian vaults in iCloud Drive)
-//  mounted into /var/minis/mounts/<name> via security-scoped bookmarks.
+//  mounted into /var/mulan2/mounts/<name> via security-scoped bookmarks.
 //
 //  Lifecycle:
 //  - User picks a folder via UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
 //  - We create a persistent bookmark and remember (id, name, bookmark, sourceDisplay)
 //  - On app launch, activateAll() resolves bookmarks and holds security scopes
 //    for the entire app lifetime
-//  - ensureMinisSymlinks() creates /var/minis/mounts/<name> symlinks in fakefs
+//  - ensureMulan2Symlinks() creates /var/mulan2/mounts/<name> symlinks in fakefs
 //
 //  Note: iSH shell cannot follow these symlinks (no scope in kernel thread).
 //  Only FileBrowserView and the Swift app process can read/write through them.
@@ -26,7 +26,7 @@ private let mountLog = AppLogger(category: "MountedFolders")
 struct MountedFolderEntry: Codable, Identifiable, Equatable {
     /// Stable identifier (used as the key in persistence).
     let id: UUID
-    /// User-chosen name; becomes the folder name under /var/minis/mounts/<name>.
+    /// User-chosen name; becomes the folder name under /var/mulan2/mounts/<name>.
     /// Must match `isValidMountName`.
     var name: String
     /// Original folder name at pick time (for display only).
@@ -43,7 +43,7 @@ struct MountedFolderEntry: Codable, Identifiable, Equatable {
     /// decoding defaults to `true` so existing entries keep working.
     var isWritable: Bool = true
 
-    /// User intent: does the user *want* Minis (shell + AI + Browse Files) to
+    /// User intent: does the user *want* Mulan2 (shell + AI + Browse Files) to
     /// be allowed to modify this folder? This is a soft lock layered on top
     /// of `isWritable` — it lets users mount a writable folder and still keep
     /// AI from deleting or editing its contents.
@@ -210,21 +210,21 @@ final class MountedFoldersManager {
 
     // MARK: - Persistence
 
-    /// Mounts metadata lives in the App Group's private MinisConfig subdir
-    /// so it does NOT leak into iOS Files' "On My iPhone → Minis" view.
-    /// Historically stored in `minisAppGroupRoot/mounted-folders.json`, but
+    /// Mounts metadata lives in the App Group's private Mulan2Config subdir
+    /// so it does NOT leak into iOS Files' "On My iPhone → Mulan2" view.
+    /// Historically stored in `mulan2AppGroupRoot/mounted-folders.json`, but
     /// that path sits inside the FileProvider's exposed root.
     private static var storeURL: URL {
-        return AIChatViewModel.minisConfigRoot.appendingPathComponent("mounted-folders.json")
+        return AIChatViewModel.mulan2ConfigRoot.appendingPathComponent("mounted-folders.json")
     }
 
     /// Old pre-migration path — kept as a fallback source so existing mounts
     /// aren't lost after upgrading.
     private static var legacyStoreURL: URL {
-        AIChatViewModel.minisAppGroupRoot.appendingPathComponent("mounted-folders.json")
+        AIChatViewModel.mulan2AppGroupRoot.appendingPathComponent("mounted-folders.json")
     }
 
-    /// Move `mounted-folders.json` out of providerRoot into MinisConfig the
+    /// Move `mounted-folders.json` out of providerRoot into Mulan2Config the
     /// first time this runs after the fix. Safe to call on every launch.
     private func migrateStoreFileIfNeeded() {
         let fm = FileManager.default
@@ -239,13 +239,13 @@ final class MountedFoldersManager {
         }
         do {
             try fm.moveItem(at: legacy, to: current)
-            mountLog.info("migrateStoreFile: moved \(legacy.lastPathComponent) to MinisConfig/")
+            mountLog.info("migrateStoreFile: moved \(legacy.lastPathComponent) to Mulan2Config/")
         } catch {
             // Fallback: copy + delete, in case move-across-bind fails.
             do {
                 try fm.copyItem(at: legacy, to: current)
                 try fm.removeItem(at: legacy)
-                mountLog.info("migrateStoreFile: copied \(legacy.lastPathComponent) to MinisConfig/ (move failed, copy+delete succeeded)")
+                mountLog.info("migrateStoreFile: copied \(legacy.lastPathComponent) to Mulan2Config/ (move failed, copy+delete succeeded)")
             } catch {
                 mountLog.warning("migrateStoreFile failed: \(error.localizedDescription)")
             }
@@ -260,19 +260,19 @@ final class MountedFoldersManager {
     /// against, and it is read again when protected data opens.
     ///
     /// Before this, a failed read left `entries` empty for the life of the
-    /// process: Settings, the shell's /var/minis/mounts and backups showed no
+    /// process: Settings, the shell's /var/mulan2/mounts and backups showed no
     /// mounts until the app was killed, and adding one in that state wrote a
     /// list holding only the new mount over the real one.
     private(set) var waitingForProtectedData = false
 
     /// Posted on the main thread when the mount list changes without the
     /// user editing it (read again after the device was unlocked).
-    static let entriesReloaded = Notification.Name("MinisMountedFoldersReloaded")
+    static let entriesReloaded = Notification.Name("Mulan2MountedFoldersReloaded")
 
     /// [FIX-261024-07] Posted on the main thread when the set of mounts that
     /// need re-authorization changes (a resolve found a dead bookmark, or the
     /// user re-selected the folder).
-    static let reauthorizationChanged = Notification.Name("MinisMountedFoldersReauthorizationChanged")
+    static let reauthorizationChanged = Notification.Name("Mulan2MountedFoldersReauthorizationChanged")
 
     /// [FIX-261024-07] Mounts whose bookmark is dead and that wait for the
     /// user to re-select their folder.
@@ -321,7 +321,7 @@ final class MountedFoldersManager {
     }
 
     /// Protected data opened: read the list again and bring every mount up
-    /// - security scopes, the guest's bind mounts, /var/minis/mounts links.
+    /// - security scopes, the guest's bind mounts, /var/mulan2/mounts links.
     private func reloadAfterUnlock(attempt: Int = 1) {
         guard waitingForProtectedData else { return }
         load()
@@ -380,7 +380,7 @@ final class MountedFoldersManager {
 
     /// Returns true if `name` is unique among current entries (excluding `excludingId`).
     func isNameAvailable(_ name: String, excludingId: UUID? = nil) -> Bool {
-        // [T-netmount-p2] Network mounts share /var/minis/mounts/<name>.
+        // [T-netmount-p2] Network mounts share /var/mulan2/mounts/<name>.
         !entries.contains { $0.name == name && $0.id != excludingId }
             && !NetworkMountStore.shared.snapshot.contains { $0.name == name }
     }
@@ -478,7 +478,7 @@ final class MountedFoldersManager {
     }
 
     /// Toggle the user's allow-write intent for a mount. This is the
-    /// Minis-internal soft lock on top of the OS-level `isWritable`. Calling
+    /// Mulan2-internal soft lock on top of the OS-level `isWritable`. Calling
     /// with `true` when the source is read-only at the OS level has no effect.
     func setUserAllowWrite(id: UUID, to allow: Bool) {
         guard let idx = entries.firstIndex(where: { $0.id == id }) else { return }
@@ -604,7 +604,7 @@ final class MountedFoldersManager {
     /// For a mount whose bookmark no longer resolves (new phone, restored
     /// backup). Keeps the entry - id, name, allow-write choice - and replaces
     /// only its bookmark, then activates it the way `add` does, so
-    /// /var/minis/mounts/<name> comes back under the same name. Writability
+    /// /var/mulan2/mounts/<name> comes back under the same name. Writability
     /// is re-probed off the main thread afterwards (`refreshWritability`).
     func reauthorize(id: UUID, pickedURL: URL) throws {
         guard !waitingForProtectedData else { throw AddError.waitingForUnlock }
@@ -695,7 +695,7 @@ final class MountedFoldersManager {
     /// no security scope was acquired, `activeURLs` stayed empty, and
     /// `pushExternalMountSnapshot` therefore dropped every entry through its
     /// `compactMap`. The agent then started against an empty external-mount
-    /// snapshot and `/var/minis/mounts/<name>` was missing — while the
+    /// snapshot and `/var/mulan2/mounts/<name>` was missing — while the
     /// bookmarks themselves were on disk the whole time, which is why opening
     /// the app once "fixed" it.
     ///
@@ -1185,7 +1185,7 @@ final class MountedFoldersManager {
                 droppedNames.append("\(entry.name)[\(String(entry.id.uuidString.prefix(8)))]:state=\(state)")
                 return nil
             }
-            let linuxDir = "\(AIChatViewModel.minisMountsLinuxDir)/\(entry.name)"
+            let linuxDir = "\(AIChatViewModel.mulan2MountsLinuxDir)/\(entry.name)"
             // Effective writable = source is actually writable AND user allows it.
             return ISHExecutionCoordinator.ExternalMountSpec(
                 linuxDir: linuxDir,
@@ -1330,7 +1330,7 @@ final class MountedFoldersManager {
     /// Returns the resolved host URL for a mount, if currently active.
     /// [FIX-261019-19] True while this mount has not been resolved yet in this
     /// process (no activation state) or its resolve is still running - i.e.
-    /// "unknown yet", not "failed". The /var/minis/mounts link reconcile must
+    /// "unknown yet", not "failed". The /var/mulan2/mounts link reconcile must
     /// leave such a mount's link alone.
     func isActivationPending(_ id: UUID) -> Bool {
         activationStates[id] == nil || resolveLedger.isInFlight(id)
@@ -1353,10 +1353,10 @@ final class MountedFoldersManager {
         return activeURLs[entry.id]
     }
 
-    /// Returns the entry matching a fakefs symlink path (`/var/minis/mounts/<name>/...`).
+    /// Returns the entry matching a fakefs symlink path (`/var/mulan2/mounts/<name>/...`).
     /// Useful for FileBrowserView to decide whether to use NSFileCoordinator.
     func entryForLinuxPath(_ linuxPath: String) -> MountedFolderEntry? {
-        let prefix = AIChatViewModel.minisMountsLinuxDir + "/"
+        let prefix = AIChatViewModel.mulan2MountsLinuxDir + "/"
         guard linuxPath.hasPrefix(prefix) else { return nil }
         let rest = String(linuxPath.dropFirst(prefix.count))
         let name = rest.split(separator: "/", maxSplits: 1).first.map(String.init) ?? rest
@@ -1400,7 +1400,7 @@ final class MountedFoldersManager {
     /// delete it and report writable. Uses NSFileCoordinator so providers
     /// (iCloud Drive, Dropbox, Working Copy, etc.) see a coordinated write.
     nonisolated static func probeWritable(at url: URL) -> Bool {
-        let probe = url.appendingPathComponent(".minis-probe-\(UUID().uuidString)")
+        let probe = url.appendingPathComponent(".mulan2-probe-\(UUID().uuidString)")
         var coordError: NSError?
         var succeeded = false
         NSFileCoordinator().coordinate(
@@ -1424,7 +1424,7 @@ final class MountedFoldersManager {
     private func removeMountSymlink(name: String) {
         let dataPath = RootfsManager.shared.dataPath
         let linkPath = dataPath
-            .appendingPathComponent("var/minis/mounts", isDirectory: true)
+            .appendingPathComponent("var/mulan2/mounts", isDirectory: true)
             .appendingPathComponent(name)
         var lstatBuf = stat()
         if lstat(linkPath.path, &lstatBuf) == 0 {

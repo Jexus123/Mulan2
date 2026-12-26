@@ -126,9 +126,9 @@ enum AudioSessionPlatform {
     static let routeChangeNotification = AVAudioSession.routeChangeNotification
     #else
     /// Never posted on macOS.
-    static let interruptionNotification = Notification.Name("MinisAudioSessionInterruption")
+    static let interruptionNotification = Notification.Name("Mulan2AudioSessionInterruption")
     /// Never posted on macOS.
-    static let routeChangeNotification = Notification.Name("MinisAudioSessionRouteChange")
+    static let routeChangeNotification = Notification.Name("Mulan2AudioSessionRouteChange")
     #endif
 
     /// Reads an `interruptionNotification`'s type and resume option.

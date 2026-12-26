@@ -24,7 +24,7 @@ enum NetworkDiagnostics {
         let at: Date
 
         var text: String {
-            var lines = ["Minis network diagnose \(ISO8601DateFormatter().string(from: at))"]
+            var lines = ["Mulan2 network diagnose \(ISO8601DateFormatter().string(from: at))"]
             for i in items {
                 let mark = ["pass": "OK  ", "fail": "FAIL", "warn": "WARN", "skip": "SKIP"][i.status] ?? i.status
                 lines.append("\(mark) \(i.name)\(i.ms > 0 ? " (\(i.ms) ms)" : ""): \(i.detail)")
@@ -155,7 +155,7 @@ enum NetworkDiagnostics {
     private static func currentPath() async -> NWPath {
         await withCheckedContinuation { cont in
             let m = NWPathMonitor()
-            let q = DispatchQueue(label: "com.openminis.network.diagnose")
+            let q = DispatchQueue(label: "com.mulan2.network.diagnose")
             let once = ResumeOnce()
             m.pathUpdateHandler = { p in
                 guard once.first() else { return }

@@ -296,7 +296,7 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
 
     /// [T-bg-keepalive-debounce] Pending debounced stop of silent audio. When
     /// the app receives a transient `foreground` signal (e.g. a call ending →
-    /// Minis briefly foregrounds → immediately backgrounds again), stopping the
+    /// Mulan2 briefly foregrounds → immediately backgrounds again), stopping the
     /// keep-alive audio synchronously releases the audio session right before
     /// we go back to background, and iOS then kills the process. While sessions
     /// are active we instead DELAY the stop; if a `background` signal arrives
@@ -1184,13 +1184,13 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
 
     // MARK: - User Attention (Mac frontmost)
 
-    /// [T-mac-dock-badge] Mac only: whether Minis is the frontmost app. See
+    /// [T-mac-dock-badge] Mac only: whether Mulan2 is the frontmost app. See
     /// `UserAttention` for why UIKit's own state cannot answer this on a Mac.
     /// Starts true: a launch normally brings the app to the front, and the
     /// first activate/resign notification corrects it.
     private(set) var macAppIsFrontmost = true
 
-    /// Whether the user is not looking at Minis — the gate for "tell them when
+    /// Whether the user is not looking at Mulan2 — the gate for "tell them when
     /// it is done" notifications and the badge.
     var userIsAway: Bool {
         UserAttention.isAway(appState: UIApplication.shared.applicationState,
@@ -2327,7 +2327,7 @@ extension BackgroundKeepAliveManager {
     enum ContinuedMode: String { case off, preferred, fallback }
 
     static let continuedModeKey = "bka.continuedProcessingMode"
-    static let continuedIdPrefix = "com.openminis.app.continued."
+    static let continuedIdPrefix = "com.mulan2.app.continued."
 
     /// [T-bka-continued-killed-card] The id of the continued task this process
     /// is running, cleared when it completes. Still set at the next launch =
@@ -2690,10 +2690,10 @@ extension BackgroundKeepAliveManager {
 }
 
 // [T-mac-dock-badge] BEGIN user-attention-badge
-/// Whether the user is looking at Minis.
+/// Whether the user is looking at Mulan2.
 ///
 /// On iPhone and iPad that is the app state. An iPad app running on a Mac is
-/// different: measured on macOS (a UIKit probe app, and two weeks of Minis logs
+/// different: measured on macOS (a UIKit probe app, and two weeks of Mulan2 logs
 /// on a Mac with 32 task completions, every one `wasBackground=false` and no
 /// scenePhase change at all), `applicationState` stays `.active` and the scene
 /// stays `foregroundActive` while another app is frontmost. Switching apps only
@@ -2906,7 +2906,7 @@ enum ContinuedCardStatus {
     }
 
     /// [T-bka-continued-card-title] The card's title for one session: the
-    /// assistant's name ("Minis is Processing…") until the run's first tool
+    /// assistant's name ("Mulan2 is Processing…") until the run's first tool
     /// call or reply, then the conversation's title. An untitled conversation
     /// (or one still called "New Chat") keeps the assistant line.
     static func title(sessionTitle: String, started: Bool, assistantName: String,

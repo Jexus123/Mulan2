@@ -1,6 +1,6 @@
 //
 //  ToolbarVisibilityPriority.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261024-01] Toolbar item priorities, applied where the OS has them.
 //
@@ -12,7 +12,7 @@ import SwiftUI
 /// vertical strip, a compact window, a long title. Items that do not fit go
 /// to the system's own overflow menu (by their Label titles), lowest priority
 /// first. iOS 27 and later; earlier systems keep their usual behaviour.
-enum MinisToolbarPriority {
+enum Mulan2ToolbarPriority {
     case low, standard, high
     /// Above every other item: the last to leave the bar.
     case highest
@@ -29,9 +29,9 @@ enum MinisToolbarPriority {
 }
 
 extension ToolbarContent {
-    /// See `MinisToolbarPriority`.
+    /// See `Mulan2ToolbarPriority`.
     @ToolbarContentBuilder
-    func minisVisibilityPriority(_ priority: MinisToolbarPriority) -> some ToolbarContent {
+    func mulan2VisibilityPriority(_ priority: Mulan2ToolbarPriority) -> some ToolbarContent {
         if #available(iOS 27.0, *) {
             self.visibilityPriority(priority.system)
         } else {

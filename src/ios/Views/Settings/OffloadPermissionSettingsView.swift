@@ -2,7 +2,7 @@ import SwiftUI
 
 struct OffloadPermissionSettingsView: View {
     @ObservedObject private var manager = OffloadPermissionManager.shared
-    @ObservedObject private var configGate = MinisConfigPermissionStore.shared
+    @ObservedObject private var configGate = Mulan2ConfigPermissionStore.shared
     @ObservedObject private var correctionConsent = VoiceCorrectionCollectionConsent.shared
     @State private var showClearCorrectionConfirm = false
     @State private var correctionDataCleared = false
@@ -21,11 +21,11 @@ struct OffloadPermissionSettingsView: View {
             #endif
 
             Section {
-                Toggle("Allow minis-config", isOn: $configGate.enabled)
+                Toggle("Allow mulan2-config", isOn: $configGate.enabled)
             } header: {
                 Text("Configuration Tool")
             } footer: {
-                Text("When disabled, the agent cannot read or modify any settings via minis-config. The change history at Logs → Config Changes remains accessible. The agent will receive a permission_denied error and can guide you via deep links instead.")
+                Text("When disabled, the agent cannot read or modify any settings via mulan2-config. The change history at Logs → Config Changes remains accessible. The agent will receive a permission_denied error and can guide you via deep links instead.")
             }
 
             Section("Privacy") {
@@ -81,7 +81,7 @@ struct OffloadPermissionSettingsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Set All Bypass") {
                     manager.setAllBypass()
-                    // The minis-config master switch is a separate
+                    // The mulan2-config master switch is a separate
                     // store from OffloadPermissionManager (different
                     // subsystem) so its own setAllBypass doesn't touch
                     // it. Flip it on here so "Set All Bypass" really

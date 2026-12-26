@@ -85,7 +85,7 @@ final class LLMCancelGate: @unchecked Sendable {
          pollInterval: TimeInterval = 0.1,
          pathQuiet: TimeInterval = 1.5,
          pathDeferCap: TimeInterval = 5.0,
-         label: String = "minis.llm-cancel-gate",
+         label: String = "mulan2.llm-cancel-gate",
          now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          lastPathChange: @escaping () -> TimeInterval? = { nil },
          breadcrumb: @escaping (String) -> Void = LLMCancelGate.defaultBreadcrumb) {
@@ -267,7 +267,7 @@ extension LLMCancelGate {
         // [FEAT-261107-03] Every line carries the queue's depth: the crash
         // context's gate_depth gauge.
         if let depth = CrashDiagState.gateDepth(fromBreadcrumb: line) {
-            minis_diag_gauge_set(.cancelGateDepth, depth)
+            mulan2_diag_gauge_set(.cancelGateDepth, depth)
         }
     }
 

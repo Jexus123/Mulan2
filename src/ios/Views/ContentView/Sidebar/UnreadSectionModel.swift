@@ -1,6 +1,6 @@
 //
 //  UnreadSectionModel.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261024-04] State of the home list's Unread section: its settings,
 //  the unread snapshot the list is laid out from, and the coalescer that
@@ -499,7 +499,7 @@ struct UnreadListProbe: UIViewRepresentable {
 }
 
 /// [FEAT-261024-04] "Marked N chats as read · Undo", for five seconds.
-/// Window-level like MinisToast, with a button.
+/// Window-level like Mulan2Toast, with a button.
 @MainActor
 enum UnreadUndoToast {
     private static weak var current: UIView?

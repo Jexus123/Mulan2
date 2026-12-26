@@ -1,8 +1,8 @@
 //
 //  VisionDocumentBridge.swift
-//  MinisApp
+//  Mulan2App
 //
-//  [FEAT-261110-01] Swift side of `apple-vision document` (OpenMinis#553,
+//  [FEAT-261110-01] Swift side of `apple-vision document` (Mulan2#553,
 //  narrowed scope P0-b of INV-261110-01): structured extraction from an image
 //  or a PDF with Vision's RecognizeDocumentsRequest (iOS / macOS 26+).
 //  RecognizeDocumentsRequest is a Swift-only async API, so VisionOffload.m
@@ -36,7 +36,7 @@ private let logger = AppLogger(category: "VisionDocument")
 
 // BEGIN VisionDocumentFormat
 /// Pure helpers (no Vision, no PDFKit): page selection and text rendering.
-/// Compiled on their own by MinisTests/Standalone/VisionDocumentFormatTests.swift.
+/// Compiled on their own by Mulan2Tests/Standalone/VisionDocumentFormatTests.swift.
 enum VisionDocumentFormat {
     enum PageSpecError: Error, Equatable {
         case invalid(String)

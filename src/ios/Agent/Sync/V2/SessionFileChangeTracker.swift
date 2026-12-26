@@ -57,7 +57,7 @@ actor SessionFileChangeTracker {
     /// for where the sid is captured.
     func recordBatch(
         _ events: [(sid: String, rawPath: String, op: Int, tsNs: Int64)],
-        minisBaseURL: URL
+        mulan2BaseURL: URL
     ) {
         var accepted = 0, ignored = 0, upserts = 0, deletes = 0
         var firstSid: String? = nil
@@ -66,7 +66,7 @@ actor SessionFileChangeTracker {
         for (sid, rawPath, opCode, _) in events {
             totalRecorded &+= 1
             guard let rel = Self.resolveSessionRelative(
-                rawPath: rawPath, sessionId: sid, minisBaseURL: minisBaseURL
+                rawPath: rawPath, sessionId: sid, mulan2BaseURL: mulan2BaseURL
             ) else {
                 totalIgnored &+= 1
                 ignored += 1
@@ -128,7 +128,7 @@ actor SessionFileChangeTracker {
     /// host-FS mtime resolution. Also covers cases where the kernel
     /// flushes mtime slightly *before* we record the open (very tight
     /// schedule races).
-    func drainAllWithMtimeFilter(minisBaseURL: URL) -> [String: [String: Change]] {
+    func drainAllWithMtimeFilter(mulan2BaseURL: URL) -> [String: [String: Change]] {
         guard !pending.isEmpty else { return [:] }
         var drained: [String: [String: Change]] = [:]
         var keptCount = 0
@@ -145,7 +145,7 @@ actor SessionFileChangeTracker {
                     totalDelete += 1
                     continue
                 }
-                let hostURL = minisBaseURL
+                let hostURL = mulan2BaseURL
                     .appendingPathComponent(sid, isDirectory: true)
                     .appendingPathComponent(rel)
                 let attrs = try? FileManager.default.attributesOfItem(atPath: hostURL.path)
@@ -211,9 +211,9 @@ actor SessionFileChangeTracker {
     /// realfs may surface either of two path shapes for the same logical
     /// file:
     ///
-    ///   • Guest path:  `/var/minis/<subdir>/<rel>` (fakefs path-normalize
+    ///   • Guest path:  `/var/mulan2/<subdir>/<rel>` (fakefs path-normalize
     ///     left the bind-mount symlink alone, e.g. unlink/rename)
-    ///   • Host path:   `<minisBaseURL>/<sid>/<subdir>/<rel>` (path-normalize
+    ///   • Host path:   `<mulan2BaseURL>/<sid>/<subdir>/<rel>` (path-normalize
     ///     dereferenced the symlink — common for open() of a regular file
     ///     under a bind mount)
     ///
@@ -222,16 +222,16 @@ actor SessionFileChangeTracker {
     /// is passed in from the producer (captured at event-receive time
     /// from ISHExecutionCoordinator's mount snapshot).
     nonisolated static func resolveSessionRelative(
-        rawPath: String, sessionId: String, minisBaseURL: URL
+        rawPath: String, sessionId: String, mulan2BaseURL: URL
     ) -> String? {
         // Guest-shape: trivial prefix strip.
-        let guestPrefix = "/var/minis/"
+        let guestPrefix = "/var/mulan2/"
         if rawPath.hasPrefix(guestPrefix) {
             let after = String(rawPath.dropFirst(guestPrefix.count))
             return validateAndReturnSubpath(after)
         }
 
-        // Host-shape: must live under this session's per-session minis dir.
+        // Host-shape: must live under this session's per-session mulan2 dir.
         // We use the *current* sessionId (capture happens at producer
         // time), so a path like ".../<sid>/workspace/foo.txt" matches.
         // /var/folders symlink resolution and similar host quirks: we
@@ -239,7 +239,7 @@ actor SessionFileChangeTracker {
         // resolvingSymlinksInPath because that would block the consumer
         // queue on disk syscalls. iOS sandbox paths are stable enough
         // that string matching is sufficient.
-        let hostBase = minisBaseURL.path
+        let hostBase = mulan2BaseURL.path
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         // Match "<hostBase>/<sid>/" — accept both leading-slash and
         // /private-prefixed variants (iOS resolves /var → /private/var).
@@ -273,22 +273,22 @@ actor SessionFileChangeTracker {
 /// Install the iSH fakefs change handler that pumps events into the
 /// tracker actor. Call once at app launch after ISHKernel has booted.
 ///
-/// iSH stays agnostic about Minis sessions — this Swift bridge knows the
-/// per-session host directory layout (`<minisBaseURL>/<sid>/<subdir>/...`)
-/// and the bind-mount guest layout (`/var/minis/<subdir>/...`), and resolves
+/// iSH stays agnostic about Mulan2 sessions — this Swift bridge knows the
+/// per-session host directory layout (`<mulan2BaseURL>/<sid>/<subdir>/...`)
+/// and the bind-mount guest layout (`/var/mulan2/<subdir>/...`), and resolves
 /// either shape to a SessionFile recordId on the consumer (actor) side.
 func installSessionFileChangeTracker(kernel: ISHKernel) {
     let installLogger = AppLogger(category: "SessionFileTracker")
-    installLogger.info("[SessionFileTracker] installing fakefs change handler — iSH realfs writes/unlinks/renames under /var/minis/{workspace,attachments,browser,offloads} (or the equivalent host APFS path) will be queued for iCloud SessionFile sync")
-    // Captured at install time; minisBaseURL doesn't change for the
+    installLogger.info("[SessionFileTracker] installing fakefs change handler — iSH realfs writes/unlinks/renames under /var/mulan2/{workspace,attachments,browser,offloads} (or the equivalent host APFS path) will be queued for iCloud SessionFile sync")
+    // Captured at install time; mulan2BaseURL doesn't change for the
     // lifetime of the app process.
-    let minisBaseURL = ChatStore.shared.minisBaseURL
-    // [FIX-261107-02] Host folder behind /var/minis/memory (App Group).
-    let memoryDirURL = AIChatViewModel.minisMemoryPersistentDir
+    let mulan2BaseURL = ChatStore.shared.mulan2BaseURL
+    // [FIX-261107-02] Host folder behind /var/mulan2/memory (App Group).
+    let memoryDirURL = AIChatViewModel.mulan2MemoryPersistentDir
     kernel.installFakefsChangeHandler { events in
         // Block runs on ISHKernel's private serial queue. Each event carries
         // the fs_context u64 that was stamped on the task group that issued
-        // the write/delete; MinisFsRouter maps that back to the sid that
+        // the write/delete; Mulan2FsRouter maps that back to the sid that
         // owns the per-session bucket. Events from skills/shared/memory
         // (no per-session routing → fs_context = 0) fall back to the most
         // recently active session — those buckets are global so the SessionFile
@@ -300,7 +300,7 @@ func installSessionFileChangeTracker(kernel: ISHKernel) {
         for event in events {
             let resolvedSid: String?
             if event.fsContext != 0 {
-                resolvedSid = MinisFsRouter.shared.sid(for: event.fsContext) ?? fallbackSid
+                resolvedSid = Mulan2FsRouter.shared.sid(for: event.fsContext) ?? fallbackSid
             } else {
                 resolvedSid = fallbackSid
             }
@@ -309,23 +309,23 @@ func installSessionFileChangeTracker(kernel: ISHKernel) {
         }
         if !tuples.isEmpty {
             Task.detached(priority: .utility) {
-                await SessionFileChangeTracker.shared.recordBatch(tuples, minisBaseURL: minisBaseURL)
+                await SessionFileChangeTracker.shared.recordBatch(tuples, mulan2BaseURL: mulan2BaseURL)
             }
         }
 
         // Skills side-channel: if any event in this batch touched a
-        // path under `/var/minis/skills/` (or the equivalent host APFS
+        // path under `/var/mulan2/skills/` (or the equivalent host APFS
         // path), kick the debounced skill reload. SkillStore owns the
         // truth — we just nudge it to re-scan disk + markDirty any
         // newly-discovered / modified / deleted skills it spots.
         // Done synchronously here (cheap path check) so we don't lose
         // the signal if the consumer queue is backed up.
-        if FakefsSkillPathCheck.batchTouchesSkills(events: events, minisBaseURL: minisBaseURL) {
+        if FakefsSkillPathCheck.batchTouchesSkills(events: events, mulan2BaseURL: mulan2BaseURL) {
             SkillFilesystemNotifier.shared.notifyChanged()
         }
 
         // [FIX-261107-02] (INV-261107-01 RC3) Memory side-channel: a shell or
-        // file-tool write to /var/minis/memory/{GLOBAL,SOUL,YYYY-MM-DD}.md is
+        // file-tool write to /var/mulan2/memory/{GLOBAL,SOUL,YYYY-MM-DD}.md is
         // marked dirty right away. Before, memory events were dropped here and
         // only the 180 s dirty scanner (whose baseline did not survive a
         // relaunch) could notice them. Deletes are not synced (no memory
@@ -346,7 +346,7 @@ func installSessionFileChangeTracker(kernel: ISHKernel) {
 }
 
 /// [FIX-261107-02] Names of memory files written in a fakefs batch: guest
-/// paths `/var/minis/memory/<name>` and the host App Group path (with or
+/// paths `/var/mulan2/memory/<name>` and the host App Group path (with or
 /// without iOS's /private prefix). Only top-level files; op 1 (delete) skipped.
 enum FakefsMemoryPathCheck {
     static func writtenFileNames(events: [ISHFakefsChangeEvent], memoryDir: URL) -> Set<String> {
@@ -357,7 +357,7 @@ enum FakefsMemoryPathCheck {
     // BEGIN FakefsMemoryPathCheck.paths
     static func writtenFileNames(paths: [String], hostDir: String) -> Set<String> {
         let host = hostDir.hasSuffix("/") ? String(hostDir.dropLast()) : hostDir
-        var prefixes = ["/var/minis/memory/", host + "/"]
+        var prefixes = ["/var/mulan2/memory/", host + "/"]
         if host.hasPrefix("/var/") { prefixes.append("/private" + host + "/") }
         var out = Set<String>()
         for p in paths {
@@ -375,12 +375,12 @@ enum FakefsMemoryPathCheck {
 /// Helper sitting outside the actor so it can be called from the
 /// non-isolated installFakefsChangeHandler block.
 fileprivate enum FakefsSkillPathCheck {
-    static func batchTouchesSkills(events: [ISHFakefsChangeEvent], minisBaseURL: URL) -> Bool {
-        let guestPrefix = "/var/minis/skills"
-        // host APFS path looks like ".../MinisChat/minis/skills/..."
-        // — minisBaseURL = "<lib>/MinisChat/minis", so the host prefix
-        //   to check is "<minisBaseURL>/skills".
-        let hostPrefix = minisBaseURL.standardizedFileURL.path + "/skills"
+    static func batchTouchesSkills(events: [ISHFakefsChangeEvent], mulan2BaseURL: URL) -> Bool {
+        let guestPrefix = "/var/mulan2/skills"
+        // host APFS path looks like ".../Mulan2Chat/mulan2/skills/..."
+        // — mulan2BaseURL = "<lib>/Mulan2Chat/mulan2", so the host prefix
+        //   to check is "<mulan2BaseURL>/skills".
+        let hostPrefix = mulan2BaseURL.standardizedFileURL.path + "/skills"
         for evt in events {
             let p = evt.linuxPath
             if p.hasPrefix(guestPrefix) { return true }
@@ -413,7 +413,7 @@ final class SkillFilesystemNotifier {
     static let shared = SkillFilesystemNotifier()
     private init() {}
 
-    /// True when at least one fakefs event touching /var/minis/skills/
+    /// True when at least one fakefs event touching /var/mulan2/skills/
     /// has landed since the last successful drain. Caller-side drain
     /// triggers check this; rescan only runs when this is true.
     private var pendingRescan: Bool = false

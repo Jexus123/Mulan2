@@ -1,10 +1,10 @@
 //
 //  ProviderQuotaSection.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-provider-quota] "Quota" section of the provider detail page (design
 //  §9.2): the upstream balance / quota of this instance's account, from the
-//  vendor itself — never Minis's own token counts.
+//  vendor itself — never Mulan2's own token counts.
 //
 //  - Shared pools appear once, labelled as shared by every model on the account.
 //  - Amounts are shown in their own unit; a prepaid balance has no bar and no
@@ -209,7 +209,7 @@ struct ProviderQuotaSection: View {
         case .passiveNotImplemented:
             return String(localized: "This provider only reports quota alongside replies; showing it isn't supported yet.")
         case .capabilityProbeFailed:
-            return String(localized: "This endpoint didn't answer the balance lookup. Minis will check again tomorrow, or tap refresh to check now.")
+            return String(localized: "This endpoint didn't answer the balance lookup. Mulan2 will check again tomorrow, or tap refresh to check now.")
         }
     }
 
@@ -222,9 +222,9 @@ struct ProviderQuotaSection: View {
         case .notFound:
             return String(localized: "This endpoint doesn't offer a balance lookup.")
         case .rateLimited:
-            return String(localized: "The provider is rate limiting balance lookups. Minis will try again later.")
+            return String(localized: "The provider is rate limiting balance lookups. Mulan2 will try again later.")
         case .server:
-            return String(localized: "The provider's server returned an error. Minis will try again later.")
+            return String(localized: "The provider's server returned an error. Mulan2 will try again later.")
         case .network:
             return String(localized: "Couldn't reach the provider.")
         case .badResponse, .unsupportedResponse:
@@ -450,7 +450,7 @@ struct QuotaPoolRow: View {
 
 /// [T-quota-console-links] "Usage on the provider's website" + its host, in
 /// the Settings row-icon style; tapping opens the in-app browser (the host
-/// view presents MinisLinkPreviewView).
+/// view presents Mulan2LinkPreviewView).
 struct QuotaConsoleLinkRow: View {
     let url: URL
     let onOpen: () -> Void

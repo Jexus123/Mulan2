@@ -1,6 +1,6 @@
 //
 //  NavBarModifiers.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Navigation bar modifiers: NavTitleFrameModifier (also used by
 //  HelperTranscriptPage) and NavBarStyleModifier (bar appearance and the top

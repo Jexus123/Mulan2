@@ -1,6 +1,6 @@
 //
 //  QuotaPickerHints.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-provider-quota P2] Lightweight quota hints for UnifiedModelPicker
 //  (design §9.5). The rules, from QuotaPickerHintRules:

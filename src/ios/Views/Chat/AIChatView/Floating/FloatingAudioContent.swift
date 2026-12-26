@@ -1,6 +1,6 @@
 //
 //  FloatingAudioContent.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] M4: an audio file as a bar-shaped mini player in a
 //  floating window. Playback stays in GlobalAudioPlayer (one track at a
@@ -32,7 +32,7 @@ final class FloatingAudioContent: FloatingContent {
 
     /// [G10] The chat's own audio sheet (playback stays in GlobalAudioPlayer).
     func makeOriginalPreview() -> FloatingOriginalPreview? {
-        FloatingOriginalPreview(view: AnyView(MinisAudioPreviewView(fileURL: fileURL)), style: .sheet)
+        FloatingOriginalPreview(view: AnyView(Mulan2AudioPreviewView(fileURL: fileURL)), style: .sheet)
     }
 
     /// The same file.

@@ -1,6 +1,6 @@
 //
 //  SelectableMarkdownView+Coordinator.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Bridge - SelectableMarkdownView.Coordinator.
 //
@@ -167,7 +167,7 @@ extension SelectableMarkdownView {
         /// attributedText that hasn't been committed to the on-screen
         /// textView yet. Writing pending text into the live `uiView` from
         /// inside `sizeThatFits` is what caused the watchdog hang seen in
-        /// `Minis-2026-05-13-084827.ips`: it rebuilds attachment subviews
+        /// `Mulan2-2026-05-13-084827.ips`: it rebuilds attachment subviews
         /// and calls `addSubview` → `setNeedsLayout` on the textView
         /// during SwiftUI's measurement pass, which then triggers SwiftUI
         /// to re-invoke `sizeThatFits` indefinitely.
@@ -233,7 +233,7 @@ extension SelectableMarkdownView {
                 let openAction = UIAction(title: AppLocalized("Open in Safari"), image: UIImage(systemName: "safari")) { _ in
                     UIApplication.shared.open(url)
                 }
-                // [FEAT-261108-03] A web page, or a minis:// image / video /
+                // [FEAT-261108-03] A web page, or a mulan2:// image / video /
                 // audio / HTML file, can open straight into a floating window.
                 let menu = UIMenu(children: [copyAction, openAction] + MessageFloatingMenu.linkActions(for: url))
                 return UITextItem.MenuConfiguration(preview: nil, menu: menu)

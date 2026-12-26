@@ -1,8 +1,8 @@
 //
 //  FloatingContentFactory.swift
-//  MinisApp
+//  Mulan2App
 //
-//  [FEAT-261108-03] M5: what `minis-open --float <url>` opens. A web page,
+//  [FEAT-261108-03] M5: what `mulan2-open --float <url>` opens. A web page,
 //  a local HTML page, an image, a video or an audio file get a floating
 //  window; [G12] so do text, code, Markdown and PDF / Office files
 //  (FloatingDocumentContent). Folders and missing files return nil and the
@@ -19,34 +19,34 @@ enum FloatingContentFactory {
     static func canFloat(_ url: URL, sessionId: String?) -> Bool {
         let scheme = url.scheme?.lowercased()
         if scheme == "http" || scheme == "https" { return true }
-        guard scheme == "minis", !url.hasDirectoryPath else { return false }
+        guard scheme == "mulan2", !url.hasDirectoryPath else { return false }
         let ext = url.pathExtension.lowercased()
-        guard minisImageExtensions.contains(ext) || minisHTMLExtensions.contains(ext)
-                || minisAudioExtensions.contains(ext) || minisVideoExtensions.contains(ext)
+        guard mulan2ImageExtensions.contains(ext) || mulan2HTMLExtensions.contains(ext)
+                || mulan2AudioExtensions.contains(ext) || mulan2VideoExtensions.contains(ext)
                 || FloatingDocumentContent.form(forExtension: ext) != nil else { return false }
-        return resolveMinisFileURL(url: url, sessionId: sessionId) != nil
+        return resolveMulan2FileURL(url: url, sessionId: sessionId) != nil
     }
 
-    /// `sessionId`: the chat the URL belongs to (resolves `minis://` paths
+    /// `sessionId`: the chat the URL belongs to (resolves `mulan2://` paths
     /// in that chat's attachments, and owns a video player).
     static func content(for url: URL, sessionId: String?) -> FloatingContent? {
         let scheme = url.scheme?.lowercased()
         if scheme == "http" || scheme == "https" {
             return FloatingWebContent(url: url, isLocalFile: false)
         }
-        guard scheme == "minis", !url.hasDirectoryPath,
-              let file = resolveMinisFileURL(url: url, sessionId: sessionId) else { return nil }
+        guard scheme == "mulan2", !url.hasDirectoryPath,
+              let file = resolveMulan2FileURL(url: url, sessionId: sessionId) else { return nil }
         let ext = url.pathExtension.lowercased()
-        if minisImageExtensions.contains(ext) {
+        if mulan2ImageExtensions.contains(ext) {
             return FloatingImageContent(fileURL: file)
         }
-        if minisHTMLExtensions.contains(ext) {
+        if mulan2HTMLExtensions.contains(ext) {
             return FloatingWebContent(url: file, isLocalFile: true)
         }
-        if minisAudioExtensions.contains(ext) {
+        if mulan2AudioExtensions.contains(ext) {
             return FloatingAudioContent(fileURL: file)
         }
-        if minisVideoExtensions.contains(ext) {
+        if mulan2VideoExtensions.contains(ext) {
             let mediaId = "open-" + UUID().uuidString.prefix(8).lowercased()
             _ = FloatingMediaSessionStore.shared.makePlayer(id: mediaId, url: file, chatKey: sessionId)
             let content = FloatingVideoContent(mediaId: mediaId, title: file.lastPathComponent, aspect: nil)

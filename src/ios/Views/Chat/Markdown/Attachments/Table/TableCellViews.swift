@@ -1,6 +1,6 @@
 //
 //  TableCellViews.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Attachments / Table - cell views of TableAttachment's grid.
 //
@@ -37,13 +37,13 @@ final class TableCellTextView: UITextView, UITextViewDelegate {
     }
 
     /// [T-ios-table-inline-code-rounded] TextKit1 stack backed by a
-    /// MinisLayoutManager so inline-code spans (marked with
+    /// Mulan2LayoutManager so inline-code spans (marked with
     /// `.inlineCodeBackground`) draw the same rounded background as body
     /// inline code via fillBackgroundRectArray. The default UITextView layout
     /// manager only paints square `.backgroundColor`.
     convenience init() {
         let textStorage = NSTextStorage()
-        let layoutManager = MinisLayoutManager()
+        let layoutManager = Mulan2LayoutManager()
         let textContainer = NSTextContainer()
         textContainer.lineFragmentPadding = 0
         textContainer.widthTracksTextView = true
@@ -329,7 +329,7 @@ final class TableCellLabel: UILabel, UIGestureRecognizerDelegate, UIContextMenuI
     // `.backgroundColor` from the displayed text (keeping `.inlineCodeBackground`
     // as the range marker) and paint rounded rects ourselves in drawText.
     // `selectableAttributedText` is left untouched — the promoted UITextView
-    // keeps `.backgroundColor` so its MinisLayoutManager painter still fires.
+    // keeps `.backgroundColor` so its Mulan2LayoutManager painter still fires.
 
     override var attributedText: NSAttributedString? {
         get { super.attributedText }
@@ -385,7 +385,7 @@ final class TableCellLabel: UILabel, UIGestureRecognizerDelegate, UIContextMenuI
         let usedHeight = manager.usedRect(for: container).height
         let yOffset = max(0, (bounds.height - usedHeight) / 2)
 
-        let bgColor = minisInlineCodeBackgroundColor.resolvedColor(with: traitCollection)
+        let bgColor = mulan2InlineCodeBackgroundColor.resolvedColor(with: traitCollection)
         ctx.saveGState()
         ctx.setFillColor(bgColor.cgColor)
         for range in codeRanges {

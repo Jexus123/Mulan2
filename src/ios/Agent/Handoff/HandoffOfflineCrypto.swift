@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// [FEAT-261105-15] How a handoff package's bundle key is carried. The key set itself is unchanged
-/// `minisbak-enc/1` (`BackupCrypto.Keys`); only the KEK source is new:
+/// `mulan2bak-enc/1` (`BackupCrypto.Keys`); only the KEK source is new:
 ///
 /// - `handoff-ecies/1`: P-256 ECDH to the target device's agreement key (EK),
 ///   HKDF, AES-GCM - platform primitives only, because CryptoKit's HPKE needs

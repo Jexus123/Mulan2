@@ -1,17 +1,17 @@
 //
 //  ISHShellExecutor.m
-//  MinisApp
+//  Mulan2App
 //
 //  Shell execution implementation with line-by-line output and process completion
 //
 
 #import "ISHShellExecutor.h"
 #import "ISHKernel.h"
-#import "../Diagnostics/CrashSignalHandler.h"   // minis_ish_diag_borrow_*
-#import "Minis-Swift.h"   // MinisNetworkShellEnvironment (Settings > Network)
+#import "../Diagnostics/CrashSignalHandler.h"   // mulan2_ish_diag_borrow_*
+#import "Mulan2-Swift.h"   // Mulan2NetworkShellEnvironment (Settings > Network)
 
 // [FEAT-261107-03] Canaries in this file's __data and __bss (DiagCore).
-MINIS_DIAG_CANARIES(shellexec, 5, 6)
+MULAN2_DIAG_CANARIES(shellexec, 5, 6)
 
 #include <poll.h>
 #include <stdatomic.h>
@@ -401,13 +401,13 @@ static void spawn_pending_leave(int *unused) {
     struct task *saved_current = current;
     // [FEAT-261027-15] This GCD worker runs kernel code (and do_execve renames
     // it) until `current` is restored below.
-    minis_ish_diag_borrow_begin();
+    mulan2_ish_diag_borrow_begin();
 
     // Create new process
     int err = become_new_init_child();
     if (err < 0) {
         current = saved_current;
-        minis_ish_diag_borrow_end();
+        mulan2_ish_diag_borrow_end();
         [ctx cleanup];
         NSLog(@"ISHShellExecutor: become_new_init_child failed: %d", err);
         return ISHShellExecutorErrorProcessCreationFailed;
@@ -429,7 +429,7 @@ static void spawn_pending_leave(int *unused) {
         if (pipe(stdinPipe) < 0) {
             NSLog(@"ISHShellExecutor[stdin]: pipe() failed: %s", strerror(errno));
             current = saved_current;
-            minis_ish_diag_borrow_end();
+            mulan2_ish_diag_borrow_end();
             [ctx cleanup];
             return ISHShellExecutorErrorProcessCreationFailed;
         }
@@ -445,7 +445,7 @@ static void spawn_pending_leave(int *unused) {
             NSLog(@"ISHShellExecutor[stdin]: fd creation failed: %s", strerror(errno));
             if (stdinData) { close(stdinPipe[0]); close(stdinPipe[1]); }
             current = saved_current;
-            minis_ish_diag_borrow_end();
+            mulan2_ish_diag_borrow_end();
             [ctx cleanup];
             return ISHShellExecutorErrorProcessCreationFailed;
         }
@@ -465,7 +465,7 @@ static void spawn_pending_leave(int *unused) {
         if (real_fd < 0) {
             NSLog(@"ISHShellExecutor[stdout]: dup() failed: %s", strerror(errno));
             current = saved_current;
-            minis_ish_diag_borrow_end();
+            mulan2_ish_diag_borrow_end();
             [ctx cleanup];
             return ISHShellExecutorErrorProcessCreationFailed;
         }
@@ -480,7 +480,7 @@ static void spawn_pending_leave(int *unused) {
         if (real_fd < 0) {
             NSLog(@"ISHShellExecutor[stderr]: dup() failed: %s", strerror(errno));
             current = saved_current;
-            minis_ish_diag_borrow_end();
+            mulan2_ish_diag_borrow_end();
             [ctx cleanup];
             return ISHShellExecutorErrorProcessCreationFailed;
         }
@@ -534,7 +534,7 @@ static void spawn_pending_leave(int *unused) {
             size_t len = strlen(str) + 1;
             if (pos + len >= sizeof(argv_buf) - 1) {
                 current = saved_current;
-                minis_ish_diag_borrow_end();
+                mulan2_ish_diag_borrow_end();
                 [ctx cleanup];
                 NSLog(@"ISHShellExecutor: argv too long");
                 return ISHShellExecutorErrorExecFailed;
@@ -562,7 +562,7 @@ static void spawn_pending_leave(int *unused) {
 
     ENVP_APPEND("TERM=xterm-256color");
     ENVP_APPEND("HOME=/root");
-    ENVP_APPEND("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/bin:/usr/local/minis-custom/bin");
+    ENVP_APPEND("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/bin:/usr/local/mulan2-custom/bin");
     ENVP_APPEND("LANG=C.UTF-8");
     ENVP_APPEND("CHARSET=UTF-8");
     ENVP_APPEND("ENV=/etc/profile");
@@ -571,8 +571,8 @@ static void spawn_pending_leave(int *unused) {
     // Python's stdlib `webbrowser` module honours $BROWSER before probing
     // $DISPLAY, so setting it here lets `python -c "import webbrowser;
     // webbrowser.open(...)"` and similar non-login shell invocations reach
-    // /usr/local/bin/minis-open which emits an OSC marker parsed by the host.
-    ENVP_APPEND("BROWSER=/usr/local/bin/minis-open");
+    // /usr/local/bin/mulan2-open which emits an OSC marker parsed by the host.
+    ENVP_APPEND("BROWSER=/usr/local/bin/mulan2-open");
     // [T-ios-java-defaults] HotSpot default that suits the emulated guest: C1
     // only. Measured on vphone with OpenJDK 17 (2026-10-15): javac of 4 files
     // 17.3-19.3 s with the default tiered C2, 6.2-6.7 s with C1 only; an
@@ -632,7 +632,7 @@ static void spawn_pending_leave(int *unused) {
     // route is direct). Before the custom environment so a caller can
     // override or clear them.
     {
-        NSDictionary<NSString *, NSString *> *proxyEnv = [MinisNetworkShellEnvironment proxyVariables];
+        NSDictionary<NSString *, NSString *> *proxyEnv = [Mulan2NetworkShellEnvironment proxyVariables];
         for (NSString *key in proxyEnv) {
             NSString *entry = [NSString stringWithFormat:@"%@=%@", key, proxyEnv[key]];
             ENVP_APPEND(entry.UTF8String);
@@ -656,7 +656,7 @@ static void spawn_pending_leave(int *unused) {
     err = do_execve(exec_path, exec_argc, argv_buf, envp);
     if (err < 0) {
         current = saved_current;
-        minis_ish_diag_borrow_end();
+        mulan2_ish_diag_borrow_end();
         [ctx cleanup];
         NSLog(@"ISHShellExecutor: do_execve failed: %d", err);
         return ISHShellExecutorErrorExecFailed;
@@ -667,7 +667,7 @@ static void spawn_pending_leave(int *unused) {
     ctx.result.pid = ctx.guestPid;
     task_start(task);
     current = saved_current;
-    minis_ish_diag_borrow_end();
+    mulan2_ish_diag_borrow_end();
 
     // Register context
     @synchronized(_activeExecutions) {

@@ -1,6 +1,6 @@
 //
 //  VideoAttachment.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Attachments.
 //
@@ -94,9 +94,9 @@ final class VideoAttachment: NSTextAttachment {
         probeKickedLock.unlock()
         guard !alreadyKicked else { return }
 
-        guard let url = URL(string: source), url.scheme == "minis" else { return }
+        guard let url = URL(string: source), url.scheme == "mulan2" else { return }
         Task.detached(priority: .utility) {
-            guard let resolved = resolveMinisFileURLForNativeText(url: url) else { return }
+            guard let resolved = resolveMulan2FileURLForNativeText(url: url) else { return }
             await Self.probeAndPublishTrackSize(asset: AVAsset(url: resolved), src: source, via: "bounds-kick")
         }
     }
@@ -122,23 +122,23 @@ final class VideoAttachment: NSTextAttachment {
         let displaySize = CGSize(width: abs(rect.width), height: abs(rect.height))
         guard displaySize.width > 0, displaySize.height > 0 else { return }
         NativeMediaImageCache.shared.recordSize(displaySize, forSource: src)
-        imgLogger.info("[MinisVideo][Probe] via=\(via) track size=\(Int(displaySize.width))x\(Int(displaySize.height)) src=\(src) — publishing before thumbnail generation")
+        imgLogger.info("[Mulan2Video][Probe] via=\(via) track size=\(Int(displaySize.width))x\(Int(displaySize.height)) src=\(src) — publishing before thumbnail generation")
         await MainActor.run {
-            NotificationCenter.default.post(name: .minisAttachmentSizeChanged, object: src)
+            NotificationCenter.default.post(name: .mulan2AttachmentSizeChanged, object: src)
         }
     }
 
     /// [T-video-squish-evidence] The 200-vs-real-height fact, with a
     /// timestamp. Emitted only when the answering branch CHANGES, so a burst
     /// of TextKit probes costs one line, not dozens. Pair with
-    /// `[MinisVideo][Probe]` (when the size became known) and
+    /// `[Mulan2Video][Probe]` (when the size became known) and
     /// `[AttachmentSize] clear` (when the cell was asked to re-measure) to
     /// see whether the correction was late, or swallowed.
     private func logBoundsBranch(_ branch: Int, height: CGFloat, aspect: CGFloat, width: CGFloat) {
         guard branch != lastBoundsBranch else { return }
         lastBoundsBranch = branch
         let name = ["placeholder", "recordedSize", "thumbnail"][branch]
-        imgLogger.info("[MinisVideo][Bounds] branch=\(name) h=\(String(format: "%.0f", height)) aspect=\(String(format: "%.2f", aspect)) w=\(String(format: "%.0f", width)) src=\(source)")
+        imgLogger.info("[Mulan2Video][Bounds] branch=\(name) h=\(String(format: "%.0f", height)) aspect=\(String(format: "%.2f", aspect)) w=\(String(format: "%.0f", width)) src=\(source)")
     }
 
     func beginLoadingIfNeeded() {
@@ -147,14 +147,14 @@ final class VideoAttachment: NSTextAttachment {
 
         let src = source
         // [T-video-squish-evidence] START of the async probe+thumbnail work.
-        // The gap between this line and the first `[MinisVideo][Bounds]`
+        // The gap between this line and the first `[Mulan2Video][Bounds]`
         // placeholder line is how long TextKit laid out at 200pt before the
         // probe was even kicked off.
-        imgLogger.info("[MinisVideo][LoadStart] sizeKnown=\(NativeMediaImageCache.shared.size(forSource: src) != nil) src=\(src)")
+        imgLogger.info("[Mulan2Video][LoadStart] sizeKnown=\(NativeMediaImageCache.shared.size(forSource: src) != nil) src=\(src)")
         Task.detached(priority: .userInitiated) {
             var fileURL: URL?
-            if let url = URL(string: src), url.scheme == "minis" {
-                fileURL = resolveMinisFileURLForNativeText(url: url)
+            if let url = URL(string: src), url.scheme == "mulan2" {
+                fileURL = resolveMulan2FileURLForNativeText(url: url)
             } else if let url = URL(string: src) {
                 fileURL = url
             }
@@ -179,7 +179,7 @@ final class VideoAttachment: NSTextAttachment {
                     // until some unrelated event (scroll, reconfigure) forces
                     // a re-measure (the "appears half-rendered, then snaps
                     // 10s later" bug).
-                    NotificationCenter.default.post(name: .minisAttachmentSizeChanged, object: src)
+                    NotificationCenter.default.post(name: .mulan2AttachmentSizeChanged, object: src)
                 }
                 return
             }
@@ -223,7 +223,7 @@ final class VideoAttachment: NSTextAttachment {
                 self.isLoading = false
                 self.onLoad?()
                 if thumb != nil {
-                    NotificationCenter.default.post(name: .minisAttachmentSizeChanged, object: src)
+                    NotificationCenter.default.post(name: .mulan2AttachmentSizeChanged, object: src)
                 }
             }
         }

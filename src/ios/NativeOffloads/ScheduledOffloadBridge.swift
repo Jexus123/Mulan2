@@ -1,8 +1,8 @@
 //
 //  ScheduledOffloadBridge.swift
-//  MinisApp
+//  Mulan2App
 //
-//  Swift bridge for the `minis-scheduled` offload (T-p2-minis-scheduled).
+//  Swift bridge for the `mulan2-scheduled` offload (T-p2-mulan2-scheduled).
 //  Parses the CLI's argument bag into an AgentJob, arms it via
 //  ScheduledJobRunner, and answers with the same JSON shapes Android's
 //  ScheduledTaskOffloadHandler emits so a Skill written on one platform
@@ -101,7 +101,7 @@ private let logger = AppLogger(category: "ScheduledOffload")
             return error("--prompt required (except for rerun target)")
         }
 
-        // ── Model [OpenMinis#445] ────────────────────────────────────────
+        // ── Model [Mulan2#445] ────────────────────────────────────────
         // Resolved and checked now: the raw flag used to be stored as the
         // entry id, so `entry:<id>` or a bare model id matched nothing and
         // every fire quietly ran on the default model.
@@ -228,7 +228,7 @@ private let logger = AppLogger(category: "ScheduledOffload")
                 }
                 // Defaulted onto a chat that is gone (a stale caller snapshot):
                 // fall back to what an omitted --target used to mean.
-                logger.warning("[minis-scheduled] defaulted follow-up session \(sid.prefix(8)) not found — using new")
+                logger.warning("[mulan2-scheduled] defaulted follow-up session \(sid.prefix(8)) not found — using new")
                 target = .new
             }
             let destination = await Self.destination(for: target, callerSid: creatorSessionId,
@@ -242,13 +242,13 @@ private let logger = AppLogger(category: "ScheduledOffload")
             job.creatorSessionId = creatorSessionId
             job.isEnabled = !disabled
             ScheduledJobRunner.arm(job)
-            logger.info("[minis-scheduled] created \(job.logLabel)")
+            logger.info("[mulan2-scheduled] created \(job.logLabel)")
             let delivery = ScheduledTargetDelivery.sentence(destination, defaulted: targetDefaulted)
-            logger.info("[minis-scheduled] \(job.id.prefix(8)) \(delivery)")
+            logger.info("[mulan2-scheduled] \(job.id.prefix(8)) \(delivery)")
             return ["created": registry.jobDict(job),
                     "delivery": delivery,
                     "deliveryTarget": ScheduledTargetDelivery.summary(destination, defaulted: targetDefaulted),
-                    "note": "The task is saved: if Minis is killed it is restored at the next launch, and a run missed meanwhile runs once then (a calendar time missed by more than 30 minutes is skipped). Nothing runs while the app is not running; a reminder notification is registered as insurance. For guaranteed execution at an exact time with the app closed, use an Apple Shortcuts automation."] as NSDictionary
+                    "note": "The task is saved: if Mulan2 is killed it is restored at the next launch, and a run missed meanwhile runs once then (a calendar time missed by more than 30 minutes is skipped). Nothing runs while the app is not running; a reminder notification is registered as insurance. For guaranteed execution at an exact time with the app closed, use an Apple Shortcuts automation."] as NSDictionary
         }
     }
 
@@ -317,7 +317,7 @@ private let logger = AppLogger(category: "ScheduledOffload")
                 out["deferred"] = true
                 out["note"] = "The parent conversation already has \(AgentJobRegistry.maxChildJobsPerParent) sub agents running, so this run waits and starts by itself as soon as one finishes. Do not run it again."
             } else {
-                out["note"] = "Returned as soon as the prompt was handed to the session; poll `minis-sessions-cli status --id <sessionId>` for completion."
+                out["note"] = "Returned as soon as the prompt was handed to the session; poll `mulan2-sessions-cli status --id <sessionId>` for completion."
             }
             return out as NSDictionary
         }
@@ -339,7 +339,7 @@ private let logger = AppLogger(category: "ScheduledOffload")
                                           normalize: { store.normalizeEntryRef($0) }, allowBare: true) {
             case .success(.entry(let id)): return .success(id)
             case .success(.group): return .failure(ModelSourceRef.Failure(message:
-                "group:<id> is not supported for scheduled tasks on iOS yet; pass entry:<id> (see `minis-config get models`)"))
+                "group:<id> is not supported for scheduled tasks on iOS yet; pass entry:<id> (see `mulan2-config get models`)"))
             case .failure(let f): return .failure(f)
             }
         }

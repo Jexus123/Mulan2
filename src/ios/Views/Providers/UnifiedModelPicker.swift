@@ -364,7 +364,7 @@ struct UnifiedModelPicker: View {
         }
         if let prefs, !prefs.isEmpty {
             if prefs.contains(where: { $0 == .audioInput }) {
-                // [OpenMinis#545] Transcription takes one clip per request; a
+                // [Mulan2#545] Transcription takes one clip per request; a
                 // realtime model (WebSocket / Realtime API only, asr or omni)
                 // fails there, so it is not offered. This branch is only the
                 // Voice Input pickers (no realtime voice-chat entry uses it).
@@ -452,7 +452,7 @@ struct UnifiedModelPicker: View {
                     // section renders `entries.prefix(1)`: the one model on
                     // screen was the alphabetically-first, which is exactly the
                     // "first entry is a stale/dead model" hazard
-                    // T-model-release-ranking exists to prevent (OpenMinis#83 —
+                    // T-model-release-ranking exists to prevent (Mulan2#83 —
                     // the unusable model's 400 renders as an empty reply and
                     // reads as "the app is broken").
                     result.append((instance, ProviderConfigStore.sortedByReleaseRank(entries)))
@@ -961,7 +961,7 @@ struct UnifiedModelPicker: View {
         .contextMenu {
             Button {
                 Pasteboard.string = "group:\(group.id)"
-                MinisToast.show(AppLocalized("Copied: \(group.name)"))
+                Mulan2Toast.show(AppLocalized("Copied: \(group.name)"))
             } label: {
                 Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
             }
@@ -1200,7 +1200,7 @@ struct UnifiedModelPicker: View {
         .contextMenu {
             Button {
                 Pasteboard.string = "entry:\(entry.compositeKey)"
-                MinisToast.show(AppLocalized("Copied: \(entry.model.displayName)"))
+                Mulan2Toast.show(AppLocalized("Copied: \(entry.model.displayName)"))
             } label: {
                 Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
             }
@@ -1263,7 +1263,7 @@ struct UnifiedModelPicker: View {
         guard fresh.memberEntryIds.contains(entryId) else { return }
         fresh.memberEntryIds.removeAll { $0 == entryId }
         store.updateGroup(fresh, orderReason: "user-delete")
-        MinisToast.show(AppLocalized("Removed from group"))
+        Mulan2Toast.show(AppLocalized("Removed from group"))
     }
 
     @ViewBuilder
@@ -1523,7 +1523,7 @@ struct UnifiedModelPicker: View {
         .contextMenu {
             Button {
                 Pasteboard.string = "entry:\(entry.compositeKey)"
-                MinisToast.show(AppLocalized("Copied: \(entry.model.displayName)"))
+                Mulan2Toast.show(AppLocalized("Copied: \(entry.model.displayName)"))
             } label: {
                 Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
             }

@@ -1,6 +1,6 @@
 //
 //  ContentView+RemoteSessions.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, remote device sessions: sessions synced from other devices,
 //  shown in their own sections with RemoteSessionRow. Its logger is stored in

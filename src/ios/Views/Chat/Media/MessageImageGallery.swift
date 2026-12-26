@@ -1,6 +1,6 @@
 //
 //  MessageImageGallery.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Paged fullscreen image gallery shared by both preview paths:
 //    1. User-message attachments (via \.openImageGallery environment action)
@@ -38,7 +38,7 @@ enum ImageExport {
 
     /// Where a previewed image came from.
     enum Source: Equatable {
-        /// A Markdown / attachment source: minis://…, http(s)://…, or anything
+        /// A Markdown / attachment source: mulan2://…, http(s)://…, or anything
         /// `ImageAttachment.canonicalizeMarkdownImageSource` resolves.
         case markdown(String)
         case file(URL)
@@ -67,8 +67,8 @@ enum ImageExport {
         case .markdown(let raw):
             let canonical = ImageAttachment.canonicalizeMarkdownImageSource(raw)
             guard let url = URL(string: canonical) else { return nil }
-            if url.scheme == "minis" {
-                guard let fileURL = resolveMinisFileURLCached(url: url) else { return nil }
+            if url.scheme == "mulan2" {
+                guard let fileURL = resolveMulan2FileURLCached(url: url) else { return nil }
                 return await loadOriginal(.file(fileURL))
             }
             if url.scheme == "http" || url.scheme == "https" { return await loadOriginal(.remote(url)) }
@@ -308,7 +308,7 @@ struct MessageImageGallery: View {
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareURL {
-                MinisShareSheet(url: shareURL)
+                Mulan2ShareSheet(url: shareURL)
             }
         }
         .statusBar(hidden: true)
@@ -497,7 +497,7 @@ struct OpenImageGalleryAction {
 ///
 /// Payload keys:
 ///   - `messageId: UUID` — the assistant message that owns the tapped image
-///   - `sourceURL: String` — the minis:// (or http) URL inside the markdown
+///   - `sourceURL: String` — the mulan2:// (or http) URL inside the markdown
 ///     `![](...)` that was tapped; used to pick the starting page
 enum MarkdownImageTapRouter {
     static let tappedNotification = Notification.Name("MarkdownImageTappedNotification")

@@ -28,7 +28,7 @@ final class ResourceSampler {
 
     static let interval: TimeInterval = 15
 
-    private let queue = DispatchQueue(label: "com.minis.resourceSampler", qos: .utility)
+    private let queue = DispatchQueue(label: "com.mulan2.resourceSampler", qos: .utility)
     private var timer: DispatchSourceTimer?
 
     private init() {}
@@ -59,8 +59,8 @@ final class ResourceSampler {
             kernel.getGuestProcessCount(&guestProcs, anonBytes: &guestAnon)
         }
         // [FEAT-261107-03] For the crash context.
-        minis_diag_gauge_set(.ishBooted, kernel.isBooted ? 1 : 0)
-        minis_diag_gauge_set(.ishGuestProcs, Int64(max(guestProcs, 0)))
+        mulan2_diag_gauge_set(.ishBooted, kernel.isBooted ? 1 : 0)
+        mulan2_diag_gauge_set(.ishGuestProcs, Int64(max(guestProcs, 0)))
         let va = Self.addressSpace()
         let line = "fp=\(vm.footprint >> 20)MB vm=\(vm.virtual >> 20)MB thr=\(threads) "
             + "gp=\(guestProcs) gmem=\(guestAnon >> 20)MB "
@@ -394,7 +394,7 @@ final class ISHDiagLog {
     /// Every this many ResourceSampler ticks (15 s): 5 min.
     static let ticksPerSnapshot = 20
 
-    private let queue = DispatchQueue(label: "com.minis.ishDiag", qos: .utility)
+    private let queue = DispatchQueue(label: "com.mulan2.ishDiag", qos: .utility)
     private var last: [String: Int64] = [:]
     private var lastPool: [String: Int64] = [:]
     private var ticks = 0
@@ -475,10 +475,10 @@ final class ISHDiagLog {
     }
 
     private func writeSnapshot(reason: String) {
-        let now = minis_ish_diag_counters().map(ISHDiagFormat.parse) ?? [:]
+        let now = mulan2_ish_diag_counters().map(ISHDiagFormat.parse) ?? [:]
         let delta = ISHDiagFormat.delta(old: last, new: now)
         last = now
-        let pool = ISHDiagFormat.parse(minis_netpool_counters())
+        let pool = ISHDiagFormat.parse(mulan2_netpool_counters())
         let poolDelta = ISHDiagFormat.delta(old: lastPool, new: pool)
         lastPool = pool
         netLock.lock()

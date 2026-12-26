@@ -9,7 +9,7 @@ enum StopConfirmPolicy {
     /// UserDefaults key of Settings > Appearance > Confirm Before Stopping.
     static let settingsKey = "chat.confirmBeforeStopping"
     /// [T-stop-mode-longpress] OFF: the stop button stops at once unless the
-    /// user opts in (Settings, the stop button's long-press, or minis-config).
+    /// user opts in (Settings, the stop button's long-press, or mulan2-config).
     static let defaultValue = false
 
     enum TapAction: Equatable {

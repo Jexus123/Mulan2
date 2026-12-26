@@ -1,45 +1,45 @@
 //
 //  AIChatView+Floating.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
-//  [FEAT-261108-03] minis-open URLs routed by the chat that ran the command,
+//  [FEAT-261108-03] mulan2-open URLs routed by the chat that ran the command,
 //  and the chat page's side of the floating windows.
 //
 
 import SwiftUI
 import UIKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 extension AIChatView {
-    /// Opens a minis-open URL in this chat: the web preview sheet for a web
-    /// URL, the file preview for a `minis://` resource.
-    func presentMinisOpenURL(_ url: URL, float: Bool) {
-        // [FEAT-261108-03] M5: `minis-open --float` - a floating window of
+    /// Opens a mulan2-open URL in this chat: the web preview sheet for a web
+    /// URL, the file preview for a `mulan2://` resource.
+    func presentMulan2OpenURL(_ url: URL, float: Bool) {
+        // [FEAT-261108-03] M5: `mulan2-open --float` - a floating window of
         // this chat when the type can float and floating windows are on;
         // otherwise the ordinary preview below.
         if float, FloatingWindowStore.shared.canFloatInActiveChat,
            let content = FloatingContentFactory.content(for: url, sessionId: vm.sessionId),
            FloatingWindowStore.shared.openInActiveChat(content) {
-            minisLogger.info("[MinisOpen] floating window for \(url.scheme ?? "?") url")
+            mulan2Logger.info("[Mulan2Open] floating window for \(url.scheme ?? "?") url")
             return
         }
-        if MinisOpenURLBroker.isWebScheme(url.scheme) {
+        if Mulan2OpenURLBroker.isWebScheme(url.scheme) {
             withAnimation { safariURL = url }
         } else {
-            _ = handleMinisURLTap(url)
+            _ = handleMulan2URLTap(url)
         }
     }
 
-    /// The minis-open URL this chat's agent emitted while the chat was not on
+    /// The mulan2-open URL this chat's agent emitted while the chat was not on
     /// screen (only the latest, and only if recent: see
-    /// MinisOpenRouting.deferredLifetime). Opened once the push settles.
-    func presentDeferredMinisOpenURLs(for sessionId: String) {
-        let requests = MinisOpenURLBroker.shared.takeDeferred(for: sessionId)
+    /// Mulan2OpenRouting.deferredLifetime). Opened once the push settles.
+    func presentDeferredMulan2OpenURLs(for sessionId: String) {
+        let requests = Mulan2OpenURLBroker.shared.takeDeferred(for: sessionId)
         guard let last = requests.last(where: { !$0.float }) else { return }
-        minisLogger.info("[MinisOpen] presenting a URL deferred while session=\(sessionId.prefix(8)) was off screen")
+        mulan2Logger.info("[Mulan2Open] presenting a URL deferred while session=\(sessionId.prefix(8)) was off screen")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            presentMinisOpenURL(last.url, float: false)
+            presentMulan2OpenURL(last.url, float: false)
         }
     }
 }
@@ -111,7 +111,7 @@ final class FloatingSheetPullState: ObservableObject {
                 // Still armed with this release: the sheet did not go away.
                 guard let self, self.armedAt == armed else { return }
                 self.armedAt = nil
-                minisLogger.info("[FloatPull] sheet stayed after an armed release: floating it")
+                mulan2Logger.info("[FloatPull] sheet stayed after an armed release: floating it")
                 self.onArmedButStayed?()
             }
         default:
@@ -125,7 +125,7 @@ final class FloatingSheetPullState: ObservableObject {
     func consumeFloatOnDismiss() -> Bool {
         defer { armedAt = nil }
         let floats = FloatingPullRules.sheetDismissFloats(armedAt: armedAt, now: Date())
-        if floats { minisLogger.info("[FloatPull] sheet dismissed by an armed pull: floating it") }
+        if floats { mulan2Logger.info("[FloatPull] sheet dismissed by an armed pull: floating it") }
         return floats
     }
 
@@ -214,7 +214,7 @@ final class FloatingSheetPullObserver: NSObject {
                 let delegate = pan.delegate.map { String(describing: type(of: $0)) } ?? "nil"
                 return "\(host)/\(delegate)"
             }
-            minisLogger.info("[FloatPull] attached to \(sheet.count) sheet pan(s) \(names) after \(retries) retries")
+            mulan2Logger.info("[FloatPull] attached to \(sheet.count) sheet pan(s) \(names) after \(retries) retries")
             // The page's web view is placed into the sheet after this gate
             // is in the window (WebViewPlacement): look for its scroll view
             // again over the next seconds.
@@ -226,7 +226,7 @@ final class FloatingSheetPullObserver: NSObject {
         }
         retries += 1
         guard retries <= 40 else {   // ~2 s, then quietly no hint / no float
-            minisLogger.info("[FloatPull] no sheet dismiss pan found; pull-to-float off for this preview")
+            mulan2Logger.info("[FloatPull] no sheet dismiss pan found; pull-to-float off for this preview")
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak view] in
@@ -248,7 +248,7 @@ final class FloatingSheetPullObserver: NSObject {
         let before = pans.count
         Self.scrollPans(inSheetOf: sheetContainer).forEach(listen)
         if pans.count != before {
-            minisLogger.info("[FloatPull] + \(pans.count - before) scroll pan(s) in the sheet")
+            mulan2Logger.info("[FloatPull] + \(pans.count - before) scroll pan(s) in the sheet")
         }
     }
 
@@ -285,7 +285,7 @@ final class FloatingSheetPullObserver: NSObject {
             releasePull = max(releasePull, lastPull)
             if gr.state == .ended { anyEnded = true }
             guard active.isEmpty else { return }
-            minisLogger.info("[FloatPull] sheet pull \(anyEnded ? "ended" : "cancelled") pulled=\(Int(releasePull)) height=\(Int(height)) floatAt=\(Int(FloatingPullRules.floatThreshold(containerHeight: height)))")
+            mulan2Logger.info("[FloatPull] sheet pull \(anyEnded ? "ended" : "cancelled") pulled=\(Int(releasePull)) height=\(Int(height)) floatAt=\(Int(FloatingPullRules.floatThreshold(containerHeight: height)))")
             state?.pullChanged(pulled: releasePull, height: height, state: anyEnded ? .ended : .cancelled)
         default:
             break
@@ -398,7 +398,7 @@ final class FloatingPullHintPill: UIView {
 // MARK: - Long-press "Floating Window" (message links and images)
 
 /// [FEAT-261108-03] The "Floating Window" item of a message's long-press
-/// menus: a link (web page, or a minis:// image / video / audio / HTML file)
+/// menus: a link (web page, or a mulan2:// image / video / audio / HTML file)
 /// and an inline image. Offered only when floating is allowed now (master
 /// switch on, a local chat on screen) and the target can float; the window
 /// belongs to the chat on screen, which is the chat the message is in.
@@ -415,7 +415,7 @@ enum MessageFloatingMenu {
         guard store.canFloatInActiveChat,
               let content = FloatingContentFactory.content(for: url, sessionId: store.activeSessionKey) else { return }
         if store.openInActiveChat(content) {
-            minisLogger.info("[Floating] long-press float \(url.scheme ?? "?") url")
+            mulan2Logger.info("[Floating] long-press float \(url.scheme ?? "?") url")
         } else {
             content.close()
         }

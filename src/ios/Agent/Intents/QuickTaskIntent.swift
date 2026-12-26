@@ -3,7 +3,7 @@ import Foundation
 import UserNotifications
 
 /// Predefined tasks that Siri can invoke by name in a single utterance.
-/// e.g. "Minis analyze sleep" (or the same phrase pattern in the user's locale).
+/// e.g. "Mulan2 analyze sleep" (or the same phrase pattern in the user's locale).
 enum QuickTask: String, AppEnum {
     case analyzeSleep
     case healthReport
@@ -52,7 +52,7 @@ enum QuickTask: String, AppEnum {
 /// Runs a predefined quick task — enables single-utterance Siri invocation.
 struct QuickTaskIntent: AppIntent {
     static var title: LocalizedStringResource = "Quick Task"
-    static var description = IntentDescription("Runs a predefined Minis task like sleep analysis, weather check, or morning briefing.")
+    static var description = IntentDescription("Runs a predefined Mulan2 task like sleep analysis, weather check, or morning briefing.")
     static var openAppWhenRun = false
 
     @Parameter(title: "Task")
@@ -130,7 +130,7 @@ struct QuickTaskIntent: AppIntent {
         // intent (`openAppWhenRun = false`) never builds — so on a cold or
         // force-quit launch nothing acquired the security scopes, `activeURLs`
         // stayed empty, and the external-mount snapshot the agent reads was
-        // empty too. `/var/minis/mounts/<name>` was simply absent until the user
+        // empty too. `/var/mulan2/mounts/<name>` was simply absent until the user
         // opened the app once.
         //
         // Bounded so a slow FileProvider cannot stall the Shortcut: on expiry the
@@ -201,7 +201,7 @@ struct QuickTaskIntent: AppIntent {
         if sendCompletionNotification {
             ShortcutNotification.post(
                 id: "shortcut-start-\(sid)",
-                title: AppLocalized("Minis: \(taskName)"),
+                title: AppLocalized("Mulan2: \(taskName)"),
                 body: AppLocalized("\(modelName) is working on it…"),
                 sessionId: sid
             )
@@ -223,7 +223,7 @@ struct QuickTaskIntent: AppIntent {
             if sendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(sid)",
-                    title: AppLocalized("Minis: \(taskName) Done"),
+                    title: AppLocalized("Mulan2: \(taskName) Done"),
                     body: "\(modelName): \(String(responseText.prefix(200)))",
                     sessionId: sid
                 )
@@ -259,7 +259,7 @@ struct QuickTaskIntent: AppIntent {
             if capturedSendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(capturedSid)",
-                    title: AppLocalized("Minis: \(capturedTaskName) Done"),
+                    title: AppLocalized("Mulan2: \(capturedTaskName) Done"),
                     body: "\(capturedModelName): \(summary)",
                     sessionId: capturedSid
                 )
@@ -284,7 +284,7 @@ struct QuickTaskIntent: AppIntent {
     // `task` goes on the Summary line since it is the one required choice; the
     // rest are optional refinements under "Show More".
     static var parameterSummary: some ParameterSummary {
-        Summary("Run \(\.$task) in Minis") {
+        Summary("Run \(\.$task) in Mulan2") {
             \.$files
             \.$model
             \.$waitForResult

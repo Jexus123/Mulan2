@@ -38,7 +38,7 @@ private let logger = AppLogger(category: "NetTrail")
 enum NetTrail {
     // MARK: Path
 
-    private static let pathQueue = DispatchQueue(label: "com.minis.netTrail.path", qos: .utility)
+    private static let pathQueue = DispatchQueue(label: "com.mulan2.netTrail.path", qos: .utility)
     private static var monitor: NWPathMonitor?
     private static var lastPathLine = ""
     private static let pathLock = NSLock()
@@ -174,7 +174,7 @@ enum NetTrail {
         }
         lock.lock()
         inFlight[ObjectIdentifier(task)] = Open(task: task, host: host, label: label, start: Date(), observation: observation)
-        minis_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
+        mulan2_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
         lock.unlock()
         CrashBreadcrumbs.record("net.task+", detail: "\(host) \(label) \(inFlightList())")
     }
@@ -231,7 +231,7 @@ enum NetTrail {
             lock.unlock()
             return
         }
-        minis_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
+        mulan2_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
         let conn = connection.removeValue(forKey: key) ?? "-"
         let hsFromMetrics = handshake.removeValue(forKey: key)
         lock.unlock()
@@ -308,7 +308,7 @@ enum NetTrail {
         }
         lock.lock()
         for key in finished.keys { inFlight.removeValue(forKey: key) }
-        minis_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
+        mulan2_diag_gauge_set(.urlTasks, Int64(inFlight.count))   // [FEAT-261107-03]
         if connection.count > 64 { connection.removeAll() }
         if handshake.count > 64 { handshake.removeAll() }
         let hosts = inFlight.values.sorted { $0.start < $1.start }.map(\.host)

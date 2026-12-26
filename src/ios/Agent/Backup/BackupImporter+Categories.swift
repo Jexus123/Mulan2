@@ -50,8 +50,8 @@ extension BackupImporter {
         // gigabytes to undo a merge that is itself idempotent.
         let liveDirs: [URL]
         switch category {
-        case .sharedFiles: liveDirs = [AIChatViewModel.minisSharedPersistentDir]
-        case .memory: liveDirs = [AIChatViewModel.minisMemoryPersistentDir]
+        case .sharedFiles: liveDirs = [AIChatViewModel.mulan2SharedPersistentDir]
+        case .memory: liveDirs = [AIChatViewModel.mulan2MemoryPersistentDir]
         case .mcpServers: liveDirs = [MCPStore.syncFileURL.deletingLastPathComponent()]
         // [review B3] Providers had NO rollback at all. It is a single JSON
         // file rather than a directory, so it is snapshotted via a dedicated
@@ -364,14 +364,14 @@ extension BackupImporter {
         let files = try restoreFileTree(
             root: root, fileIndex: fileIndex, category: .chats, localNewer: options.localNewer,
             destinationFor: { path in
-                // "chats/<sid>/<rel…>" → Library/MinisChat/minis/<sid>/<rel…>
+                // "chats/<sid>/<rel…>" → Library/Mulan2Chat/mulan2/<sid>/<rel…>
                 let parts = path.split(separator: "/", maxSplits: 2).map(String.init)
                 guard parts.count >= 3, parts[0] == "chats" else { return nil }
                 // [FIX-261105-10] A skipped chat's files are not written; a
                 // kept-both chat's files go under the copy's directory, and
                 // the local session's directory is not touched.
                 guard !untouched.contains(parts[1]) else { return nil }
-                return AIChatViewModel.minisPersistentBase
+                return AIChatViewModel.mulan2PersistentBase
                     .appendingPathComponent(copyIds[parts[1]] ?? parts[1], isDirectory: true)
                     .appendingPathComponent(parts[2])
             })
@@ -508,7 +508,7 @@ extension BackupImporter {
     private func importSharedFiles(root: URL, fileIndex: [BackupFileIndexEntry], localNewer: BackupLocalNewerPolicy?) throws
         -> CategoryReport {
         var report = CategoryReport(category: BackupCategory.sharedFiles.rawValue)
-        let base = AIChatViewModel.minisSharedPersistentDir
+        let base = AIChatViewModel.mulan2SharedPersistentDir
         let keptBefore = localNewer?.kept ?? 0
         let files = try restoreFileTree(
             root: root, fileIndex: fileIndex, category: .sharedFiles, localNewer: localNewer,
@@ -563,7 +563,7 @@ extension BackupImporter {
             destinationFor: { path in
                 let parts = path.split(separator: "/", maxSplits: 2).map(String.init)
                 guard parts.count >= 3, parts[0] == "skills" else { return nil }
-                return AIChatViewModel.minisSkillsPersistentDir
+                return AIChatViewModel.mulan2SkillsPersistentDir
                     .appendingPathComponent(parts[1], isDirectory: true)
                     .appendingPathComponent(parts[2])
             })
@@ -594,12 +594,12 @@ extension BackupImporter {
                 })
             var registered = 0
             for skillId in restoredSkillIds.sorted() {
-                let hostDir = AIChatViewModel.minisSkillsPersistentDir
+                let hostDir = AIChatViewModel.mulan2SkillsPersistentDir
                     .appendingPathComponent(skillId, isDirectory: true)
                 guard FileManager.default.fileExists(atPath: hostDir.path) else { continue }
                 registered += await ISHExecutionCoordinator.shared.registerFakefsMetadataRecursively(
                     for: hostDir,
-                    linuxPrefix: "\(AIChatViewModel.minisSkillsLinuxDir)/\(skillId)")
+                    linuxPrefix: "\(AIChatViewModel.mulan2SkillsLinuxDir)/\(skillId)")
             }
             logger.info("[Backup] skills: registered \(registered) meta.db entries for \(restoredSkillIds.count) restored skill dir(s)")
 
@@ -613,7 +613,7 @@ extension BackupImporter {
                 && entry.skipped == nil && entry.sha256 != nil {
                 let parts = entry.path.split(separator: "/", maxSplits: 2).map(String.init)
                 guard parts.count >= 3, parts[0] == "skills" else { continue }
-                let host = AIChatViewModel.minisSkillsPersistentDir
+                let host = AIChatViewModel.mulan2SkillsPersistentDir
                     .appendingPathComponent(parts[1], isDirectory: true)
                     .appendingPathComponent(parts[2])
                 var mode = entry.mode
@@ -622,7 +622,7 @@ extension BackupImporter {
                     guessed += 1
                 }
                 guard let mode else { continue }
-                modes["\(AIChatViewModel.minisSkillsLinuxDir)/\(parts[1])/\(parts[2])"] = mode
+                modes["\(AIChatViewModel.mulan2SkillsLinuxDir)/\(parts[1])/\(parts[2])"] = mode
                 if mode & 0o111 != 0 {
                     try? FileManager.default.setAttributes([.posixPermissions: mode & 0o777],
                                                            ofItemAtPath: host.path)
@@ -638,7 +638,7 @@ extension BackupImporter {
             // data/skills.jsonl rows for the loop above - so the restored
             // SKILL.md files sat on disk unknown to SkillStore until the next
             // cold start's discoverNewSkillsOnDisk. A user who opened Skills
-            // right after restoring found them all gone (Open Minis, 10-18).
+            // right after restoring found them all gone (Mulan2, 10-18).
             // Rescan now: it registers every new skill dir and marks it for
             // sync, exactly as a shell-created skill is picked up.
             let discovered = await MainActor.run { () -> Int in
@@ -659,7 +659,7 @@ extension BackupImporter {
         let fm = FileManager.default
         let src = root.appendingPathComponent("data/memory", isDirectory: true)
         guard fm.fileExists(atPath: src.path) else { return report }
-        let dst = AIChatViewModel.minisMemoryPersistentDir
+        let dst = AIChatViewModel.mulan2MemoryPersistentDir
         try fm.createDirectory(at: dst, withIntermediateDirectories: true)
 
         // [T-soul-icon-sidecar] Mirror the exporter: the icon sidecar is not a
@@ -1265,15 +1265,15 @@ extension BackupImporter {
     /// bound.
     func containmentRoot(for category: BackupCategory) -> URL {
         switch category {
-        case .chats: return AIChatViewModel.minisPersistentBase
-        case .sharedFiles: return AIChatViewModel.minisSharedPersistentDir
-        case .skills: return AIChatViewModel.minisSkillsPersistentDir
-        case .memory: return AIChatViewModel.minisMemoryPersistentDir
+        case .chats: return AIChatViewModel.mulan2PersistentBase
+        case .sharedFiles: return AIChatViewModel.mulan2SharedPersistentDir
+        case .skills: return AIChatViewModel.mulan2SkillsPersistentDir
+        case .memory: return AIChatViewModel.mulan2MemoryPersistentDir
         case .providers, .mcpServers, .voiceCorrections, .environmentVariables:
             // These write single known files, not index-driven trees; give them
             // the app-group root so the check is still meaningful if one ever
             // starts using restoreFileTree.
-            return AIChatViewModel.minisAppGroupRoot
+            return AIChatViewModel.mulan2AppGroupRoot
         }
     }
 
@@ -1290,7 +1290,7 @@ extension BackupImporter {
     ///   - `resolvingSymlinksInPath()` is the filesystem half. Without it a
     ///     symlink anywhere in the path (a parent component inside the root, or
     ///     the leaf itself) could point outside `root` while the lexical form
-    ///     still looked contained. `minisAppGroupRoot`'s shared/skills/memory
+    ///     still looked contained. `mulan2AppGroupRoot`'s shared/skills/memory
     ///     are exposed to iOS Files via the FileProvider extension, so their
     ///     contents are not solely under this app's control.
     ///

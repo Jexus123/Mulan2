@@ -1,6 +1,6 @@
 //
 //  AIChatView+Send.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, sending: whether the composer can send or enqueue, waiting for
 //  voice recognition to finish before sending, and performEnqueue /
@@ -20,7 +20,7 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 extension AIChatView {
     var canSend: Bool {
@@ -84,7 +84,7 @@ extension AIChatView {
     /// "voice still owes text" - recognition can come back empty.
     func submitAfterVoice() {
         guard voiceInputActive else {
-            minisLogger.info("[voice-send] recognition finished after voice mode was left — not sending")
+            mulan2Logger.info("[voice-send] recognition finished after voice mode was left — not sending")
             return
         }
         let transcript = voiceVM.transcript
@@ -98,7 +98,7 @@ extension AIChatView {
         } else if vm.isReady && !vm.hasLoadingAttachments && (hasText || hasReadyAttachment) {
             performSend(afterVoice: true)
         } else {
-            minisLogger.info("[voice-send] nothing to send after recognition finished (text=\(hasText) attachment=\(hasReadyAttachment) ready=\(vm.isReady))")
+            mulan2Logger.info("[voice-send] nothing to send after recognition finished (text=\(hasText) attachment=\(hasReadyAttachment) ready=\(vm.isReady))")
         }
     }
 
@@ -182,7 +182,7 @@ extension AIChatView {
         // [SendPerf] PERF-261020-03: step timings up to the bubble's first frame.
         SendPerf.begin(origin: "performSend")
         defer { SendPerf.endSync() }
-        minisLogger.info("🔑DRAFT performSend vm=\(vm.vmInstanceId) vm.sessionId=\(vm.sessionId ?? "nil") draftId=\(draftId ?? "nil") inputText='\(String(vm.inputText.prefix(50)))' isProcessing=\(vm.isProcessing)")
+        mulan2Logger.info("🔑DRAFT performSend vm=\(vm.vmInstanceId) vm.sessionId=\(vm.sessionId ?? "nil") draftId=\(draftId ?? "nil") inputText='\(String(vm.inputText.prefix(50)))' isProcessing=\(vm.isProcessing)")
         // Keep SwiftUI focus when a hardware keyboard is connected — dropping
         // it would force the user to tap the field again before typing the
         // next message. With only the software keyboard, clear focus and
@@ -347,7 +347,7 @@ enum ComposerKeyboardRules {
 // END ComposerKeyboardRules
 
 /// Follows the keyboard's frame and the composer's hardware keys so the rules
-/// above can be asked at any time. Started at launch (MinisApp.init): it has
+/// above can be asked at any time. Started at launch (Mulan2App.init): it has
 /// to have seen the keyboard come up before the first send.
 @MainActor
 final class SoftKeyboardTracker {

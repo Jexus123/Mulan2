@@ -1,6 +1,6 @@
 //
 //  ContentView+SessionList.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, session list: the List / ScrollView that renders the
 //  `[SidebarGroup]` sections - session rows, folder sections and "show more"
@@ -263,8 +263,8 @@ extension ContentView {
     // folderPagesRevealing: the pages to show so the member at display
     // position `index` is on screen — never fewer than `stored`. nil (nothing
     // to reveal in this folder) keeps `stored`.
-    // Kept byte-identical with MinisTests/Standalone/SearchFolderPagesTests.swift
-    // and MinisTests/Standalone/FolderPagesTests.swift.
+    // Kept byte-identical with Mulan2Tests/Standalone/SearchFolderPagesTests.swift
+    // and Mulan2Tests/Standalone/FolderPagesTests.swift.
     // BEGIN folderPage
     static func folderPage(total: Int, pages: Int, pageSize: Int = folderPageSize)
         -> (shown: Int, remaining: Int) {

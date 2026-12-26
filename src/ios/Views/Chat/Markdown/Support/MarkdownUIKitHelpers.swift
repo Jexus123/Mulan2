@@ -1,6 +1,6 @@
 //
 //  MarkdownUIKitHelpers.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Small extensions used across the module.
 //

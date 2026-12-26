@@ -1,15 +1,15 @@
 //
 //  ISHKernel.m
-//  MinisApp
+//  Mulan2App
 //
 //  Objective-C wrapper for iSH kernel initialization and control
 //
 
 #import "ISHKernel.h"
 #import "CurrentRoot.h"
-#import "../Diagnostics/CrashSignalHandler.h"   // minis_crash_signal_record
-#import "../Diagnostics/CrashSignalPolicy.h"    // minis_signal_finish
-#import "Minis-Swift.h"   // MinisContainerDns (ContainerDnsSettings, NetworkMonitor.swift)
+#import "../Diagnostics/CrashSignalHandler.h"   // mulan2_crash_signal_record
+#import "../Diagnostics/CrashSignalPolicy.h"    // mulan2_signal_finish
+#import "Mulan2-Swift.h"   // Mulan2ContainerDns (ContainerDnsSettings, NetworkMonitor.swift)
 
 // [T-ios-aojit] AOT runtime entry points (deps/ish asbestos/guest-arm64/jit.h,
 // which is not part of the copied headers). libish is built with -Djit=true
@@ -72,7 +72,7 @@ static size_t ish_available_memory(void) {
 #include <resolv.h>
 #import <SystemConfiguration/SystemConfiguration.h>
 #import "NativeOffloadUtils.h"
-#import "MinisAppDirectories.h"
+#import "Mulan2AppDirectories.h"
 #import "FFmpegOffload.h"
 #import "CalendarOffload.h"
 #import "LocationOffload.h"
@@ -122,7 +122,7 @@ extern const char *sock_tmp_prefix;
 
 // [fork-guard] Stall guest fork() while the app's memory footprint is too high.
 //
-// Every guest process lives inside Minis.app's own address space, so a burst
+// Every guest process lives inside Mulan2.app's own address space, so a burst
 // like `xargs -P 15` running 32MB Go binaries adds ~480MB to the app's iOS
 // footprint and gets the whole app SIGKILLed by Jetsam.
 //
@@ -196,11 +196,11 @@ extern const char *sock_tmp_prefix;
 // The lower clamp keeps a small device from setting a ceiling so low that
 // ordinary operation trips it; the upper clamp keeps a large device from
 // setting one so high the guard can never engage before Jetsam does.
-#define MINIS_FORK_GUARD_FOOTPRINT_FRACTION 4          // 1/4 of physical RAM
-#define MINIS_FORK_GUARD_FLOOR_BYTES   (500ULL * 1024 * 1024)
-#define MINIS_FORK_GUARD_CEIL_BYTES    (2048ULL * 1024 * 1024)
-#define MINIS_FORK_GUARD_POLL_US       (50 * 1000)     // 50ms between checks
-#define MINIS_FORK_GUARD_MAX_WAIT_US   (2 * 1000000)   // give up after 2s
+#define MULAN2_FORK_GUARD_FOOTPRINT_FRACTION 4          // 1/4 of physical RAM
+#define MULAN2_FORK_GUARD_FLOOR_BYTES   (500ULL * 1024 * 1024)
+#define MULAN2_FORK_GUARD_CEIL_BYTES    (2048ULL * 1024 * 1024)
+#define MULAN2_FORK_GUARD_POLL_US       (50 * 1000)     // 50ms between checks
+#define MULAN2_FORK_GUARD_MAX_WAIT_US   (2 * 1000000)   // give up after 2s
 
 static atomic_ullong g_fork_guard_stalls = 0;
 
@@ -212,21 +212,21 @@ static atomic_uint_fast32_t g_fork_guard_pressure = ATOMIC_VAR_INIT(0);
 static dispatch_source_t g_fork_guard_pressure_source = nil;
 
 // Footprint ceiling for this device, computed once at install.
-static uint64_t g_fork_guard_max_footprint = MINIS_FORK_GUARD_FLOOR_BYTES;
+static uint64_t g_fork_guard_max_footprint = MULAN2_FORK_GUARD_FLOOR_BYTES;
 
-static uint64_t minis_fork_guard_compute_ceiling(void) {
+static uint64_t mulan2_fork_guard_compute_ceiling(void) {
     uint64_t ram = [NSProcessInfo processInfo].physicalMemory;
     if (ram == 0)
-        return MINIS_FORK_GUARD_FLOOR_BYTES;
-    uint64_t ceiling = ram / MINIS_FORK_GUARD_FOOTPRINT_FRACTION;
-    if (ceiling < MINIS_FORK_GUARD_FLOOR_BYTES)
-        ceiling = MINIS_FORK_GUARD_FLOOR_BYTES;
-    if (ceiling > MINIS_FORK_GUARD_CEIL_BYTES)
-        ceiling = MINIS_FORK_GUARD_CEIL_BYTES;
+        return MULAN2_FORK_GUARD_FLOOR_BYTES;
+    uint64_t ceiling = ram / MULAN2_FORK_GUARD_FOOTPRINT_FRACTION;
+    if (ceiling < MULAN2_FORK_GUARD_FLOOR_BYTES)
+        ceiling = MULAN2_FORK_GUARD_FLOOR_BYTES;
+    if (ceiling > MULAN2_FORK_GUARD_CEIL_BYTES)
+        ceiling = MULAN2_FORK_GUARD_CEIL_BYTES;
     return ceiling;
 }
 
-static void minis_fork_guard_start_pressure_source(void) {
+static void mulan2_fork_guard_start_pressure_source(void) {
     if (g_fork_guard_pressure_source != nil)
         return;
     g_fork_guard_pressure_source = dispatch_source_create(
@@ -251,17 +251,17 @@ static void minis_fork_guard_start_pressure_source(void) {
 // [T-resource-diag] Counters live in Swift (ResourceDiagnostics); declared here
 // rather than imported so this file keeps its current include set and the call
 // stays a direct C call on the guest-fork path.
-extern void minis_diag_note_guest_fork(void);
-extern void minis_diag_note_task_info_call(void);
+extern void mulan2_diag_note_guest_fork(void);
+extern void mulan2_diag_note_task_info_call(void);
 
-static uint64_t minis_read_phys_footprint(void) {
+static uint64_t mulan2_read_phys_footprint(void) {
     task_vm_info_data_t info;
     mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
     // [T-resource-diag] Counted at the ONLY place the guard issues a MIG RPC.
     // The port crash happened because this ran once per guest fork; the
     // counter is what will show that coupling returning, since taskInfoCalls
     // tracking guestForks 1:1 is precisely the regression signature.
-    minis_diag_note_task_info_call();
+    mulan2_diag_note_task_info_call();
     kern_return_t kr = task_info(mach_task_self(), TASK_VM_INFO,
                                  (task_info_t) &info, &count);
     if (kr != KERN_SUCCESS)
@@ -270,7 +270,7 @@ static uint64_t minis_read_phys_footprint(void) {
 }
 
 // [T-ish-forkguard-port-exhaustion] Cached footprint, refreshed at most once per
-// MINIS_FORK_GUARD_FOOTPRINT_TTL_NS.
+// MULAN2_FORK_GUARD_FOOTPRINT_TTL_NS.
 //
 // `task_info` is a MIG call, and MIG obtains a per-thread Mach reply port via
 // `mig_get_reply_port`. The guard runs on the CALLING GUEST THREAD inside
@@ -284,7 +284,7 @@ static uint64_t minis_read_phys_footprint(void) {
 // running their own shell pipelines the allocation rate outruns reclamation,
 // and the process is killed with EXC_RESOURCE / PORT_SPACE "Exceeded
 // system-wide per-process Port Limit" (114835 ports) — three such reports on
-// 2026-09-15, two landing exactly in minis_fork_memory_guard -> task_info, with
+// 2026-09-15, two landing exactly in mulan2_fork_memory_guard -> task_info, with
 // guest thread ids already past 16000.
 //
 // Caching breaks the coupling between fork RATE and MIG call rate: the value is
@@ -293,12 +293,12 @@ static uint64_t minis_read_phys_footprint(void) {
 // slightly stale footprint is fine for this guard — it is a coarse ceiling
 // check, it already tolerates a 0 ("unknown") reading by allowing the fork, and
 // 250ms is far shorter than the memory swings it is meant to catch.
-#define MINIS_FORK_GUARD_FOOTPRINT_TTL_NS (250ull * NSEC_PER_MSEC)
+#define MULAN2_FORK_GUARD_FOOTPRINT_TTL_NS (250ull * NSEC_PER_MSEC)
 
 static _Atomic uint64_t g_fork_guard_footprint_cached = 0;
 static _Atomic uint64_t g_fork_guard_footprint_stamp = 0;   // mach_absolute_time units
 
-static uint64_t minis_current_phys_footprint(void) {
+static uint64_t mulan2_current_phys_footprint(void) {
     static mach_timebase_info_data_t tb;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ mach_timebase_info(&tb); });
@@ -307,24 +307,24 @@ static uint64_t minis_current_phys_footprint(void) {
     uint64_t stamp = atomic_load_explicit(&g_fork_guard_footprint_stamp, memory_order_relaxed);
     if (stamp != 0 && tb.denom != 0) {
         uint64_t elapsed_ns = ((now - stamp) * tb.numer) / tb.denom;
-        if (elapsed_ns < MINIS_FORK_GUARD_FOOTPRINT_TTL_NS)
+        if (elapsed_ns < MULAN2_FORK_GUARD_FOOTPRINT_TTL_NS)
             return atomic_load_explicit(&g_fork_guard_footprint_cached, memory_order_relaxed);
     }
 
-    uint64_t footprint = minis_read_phys_footprint();
+    uint64_t footprint = mulan2_read_phys_footprint();
     atomic_store_explicit(&g_fork_guard_footprint_cached, footprint, memory_order_relaxed);
     atomic_store_explicit(&g_fork_guard_footprint_stamp, now, memory_order_relaxed);
     return footprint;
 }
 
-static int minis_fork_memory_guard(void) {
+static int mulan2_fork_memory_guard(void) {
     // [T-resource-diag] Every guest fork/clone passes through here, so this is
     // the fork RATE the port-exhaustion diagnosis needed and never had.
-    minis_diag_note_guest_fork();
+    mulan2_diag_note_guest_fork();
 
     // A 0 reading means task_info failed; treat that as "no information" and
     // allow the fork rather than stalling every process spawn.
-    uint64_t footprint = minis_current_phys_footprint();
+    uint64_t footprint = mulan2_current_phys_footprint();
     if (footprint == 0 || footprint < g_fork_guard_max_footprint)
         return 0;
 
@@ -356,9 +356,9 @@ static int minis_fork_memory_guard(void) {
 
     // Wait for the footprint to fall as earlier guest processes exit. Bounded so
     // a workload whose memory never comes back stalls briefly instead of hanging.
-    while (waited_us < MINIS_FORK_GUARD_MAX_WAIT_US) {
-        usleep(MINIS_FORK_GUARD_POLL_US);
-        waited_us += MINIS_FORK_GUARD_POLL_US;
+    while (waited_us < MULAN2_FORK_GUARD_MAX_WAIT_US) {
+        usleep(MULAN2_FORK_GUARD_POLL_US);
+        waited_us += MULAN2_FORK_GUARD_POLL_US;
 
         // [T-ish-forkguard-port-exhaustion] Deliberately the UNCACHED read: the
         // whole point of this loop is to observe the footprint FALLING, and a
@@ -368,7 +368,7 @@ static int minis_fork_memory_guard(void) {
         // sleeps between polls, so its MIG rate is bounded by the poll interval
         // rather than by the fork rate. Refresh the cache while we are here so
         // concurrent forks see the new value.
-        footprint = minis_read_phys_footprint();
+        footprint = mulan2_read_phys_footprint();
         atomic_store_explicit(&g_fork_guard_footprint_cached, footprint, memory_order_relaxed);
         atomic_store_explicit(&g_fork_guard_footprint_stamp, mach_absolute_time(), memory_order_relaxed);
 
@@ -432,7 +432,7 @@ extern bool jit_crash_sync(void *ucontext) __attribute__((weak_import));
 // [FEAT-261027-17] iSH for Mac (deps/ish-macos): the JIT's fastmem window is
 // protected per page on purpose, and the libish handler for those faults
 // must see SIGSEGV / SIGBUS first. Weak, so a libish without it (the tree the
-// Mac used before) still links: MinisMac passes -Wl,-U,_jit_fastmem_fault,
+// Mac used before) still links: Mulan2Mac passes -Wl,-U,_jit_fastmem_fault,
 // and then the pointer is NULL. The VM engine keeps fastmem off, so there it
 // returns false at once.
 extern bool jit_fastmem_fault(void *ucontext) __attribute__((weak_import));
@@ -495,7 +495,7 @@ static struct sigaction g_prev_crash_actions[NSIG];
 // (__thread_vars just below it, Swift __bss just above). The pattern is set
 // at install and checked by a timer, so the next occurrence is logged with a
 // timestamp instead of surfacing hours later as an unrelated crash.
-#define BSS_CANARY_PATTERN 0x4d494e4953424453ULL   /* "MINISBDS" */
+#define BSS_CANARY_PATTERN 0x4d494e4953424453ULL   /* "MULAN2BDS" */
 static void jit_crash_handler(int sig, siginfo_t *info, void *ctx);
 static volatile uint64_t g_bss_canary_before[2];
 static volatile uint64_t g_bss_canary_after[2];
@@ -566,13 +566,13 @@ static void jit_forward_non_ish_signal(int sig, siginfo_t *info, void *ctx) {
     if (sig > 0 && sig < NSIG) {
         // [FIX-261107-06] An empty entry is recorded too: g_prev_crash_actions
         // sits in __bss, and the wipe behind the PC 0 crashes zeroes it.
-        // minis_crash_signal_record runs at most once per process.
+        // mulan2_crash_signal_record runs at most once per process.
         struct sigaction *prev = &g_prev_crash_actions[sig];
         if (prev->sa_sigaction != jit_crash_handler) {
-            minis_crash_signal_record(sig, info, ctx, "ish-chained");
+            mulan2_crash_signal_record(sig, info, ctx, "ish-chained");
         }
     }
-    minis_signal_finish(sig, info, ctx);
+    mulan2_signal_finish(sig, info, ctx);
 }
 
 static void jit_crash_handler(int sig, siginfo_t *info, void *ctx) {
@@ -590,9 +590,9 @@ static void jit_crash_handler(int sig, siginfo_t *info, void *ctx) {
     // the pages exist to catch, even from JIT / gadget code: never treat it as
     // a guest fault to recover. Record it (the writer's registers and frames)
     // and end with the real exception. Registry reads only, no thread-locals.
-    if ((sig == SIGSEGV || sig == SIGBUS) && info && minis_guard_hit(info->si_addr)) {
-        minis_crash_signal_record(sig, info, ctx, "ish-guard-page");
-        minis_signal_finish(sig, info, ctx);
+    if ((sig == SIGSEGV || sig == SIGBUS) && info && mulan2_guard_hit(info->si_addr)) {
+        mulan2_crash_signal_record(sig, info, ctx, "ish-guard-page");
+        mulan2_signal_finish(sig, info, ctx);
         return;
     }
     // [FIX-261104-35] Same for any thread once the __thread_vars thunks read 0:
@@ -605,12 +605,12 @@ static void jit_crash_handler(int sig, siginfo_t *info, void *ctx) {
     // printk) reads others such as `current`. And record directly: the
     // forwarding path checks g_prev_crash_actions, which sits in __bss and is
     // wiped by the same write, so it would skip the record.
-    if (!jit_handler_tlv_intact() || minis_tlv_state() == 0) {
+    if (!jit_handler_tlv_intact() || mulan2_tlv_state() == 0) {
         static const char zeroed[] =
             "\n=== [BssCanary] crash signal with zeroed __thread_vars thunks: forwarded without reading TLS ===\n";
         write(STDERR_FILENO, zeroed, sizeof(zeroed) - 1);
-        minis_crash_signal_record(sig, info, ctx, "ish-tlv-damaged");
-        minis_signal_finish(sig, info, ctx);
+        mulan2_crash_signal_record(sig, info, ctx, "ish-tlv-damaged");
+        mulan2_signal_finish(sig, info, ctx);
         return;
     }
 #if TARGET_OS_OSX
@@ -1148,12 +1148,12 @@ static void data_once_watch_start(const void *anchor, data_once_watch_log_fn log
 // END DataOnceWatch
 
 // [FEAT-261107-03] Canaries in this file's __data and __bss, next to iSH's statics.
-MINIS_DIAG_CANARIES(ishkernel, 3, 4)
+MULAN2_DIAG_CANARIES(ishkernel, 3, 4)
 // [FEAT-261107-04] Read-only guard pages beside them: this file's statics open
 // __data and __bss, so one page sits at the start of __data and one at the
 // start of __bss, just above the TLV descriptors (__thread_vars).
-MINIS_DIAG_GUARD_PAGE(data, "__DATA,__data")
-MINIS_DIAG_GUARD_PAGE_BSS(bss)
+MULAN2_DIAG_GUARD_PAGE(data, "__DATA,__data")
+MULAN2_DIAG_GUARD_PAGE_BSS(bss)
 
 static void data_once_watch_nslog(const char *line) {
     NSLog(@"ISHKernel: %s", line);
@@ -1173,7 +1173,7 @@ static double g_bss_canary_started_uptime;
 static void bss_canary_check(void) {
     // [FEAT-261107-03] The app-wide canaries and every TLV descriptor
     // (CrashSignalHandler.m DiagCore): logs only when what is damaged changed.
-    NSString *canaries = minis_canary_check_report(0);
+    NSString *canaries = mulan2_canary_check_report(0);
     if (canaries) NSLog(@"ISHKernel: [BssCanary] ⚠️ %@", canaries);
     // [FIX-261104-35] The TLV descriptors' thunks, which the earlier canaries
     // and DataOnceWatch do not cover, so the wipe gets a time in the log
@@ -1335,12 +1335,12 @@ static void handle_process_exit(struct task *task, int code) {
 /// `int x __attribute__((cleanup(diag_borrow_scope_end))) = diag_borrow_scope_begin();`
 /// ends the span on every return.
 static int diag_borrow_scope_begin(void) {
-    minis_ish_diag_borrow_begin();
+    mulan2_ish_diag_borrow_begin();
     return 0;
 }
 static void diag_borrow_scope_end(int *unused) {
     (void) unused;
-    minis_ish_diag_borrow_end();
+    mulan2_ish_diag_borrow_end();
 }
 
 @implementation ISHKernel {
@@ -1348,7 +1348,7 @@ static void diag_borrow_scope_end(int *unused) {
     struct tty *_consoleTTY;
     NSString *_rootPath;    // Host filesystem path to fakefs root (contains data/ + meta.db)
     NSString *_dataPath;    // Host filesystem path to fakefs data/ directory
-    NSString *_dnsHostPath; // Host path to resolv.conf (Library/MinisChat/dns/resolv.conf)
+    NSString *_dnsHostPath; // Host path to resolv.conf (Library/Mulan2Chat/dns/resolv.conf)
 
     // Command execution state
     NSMutableString *_commandOutputBuffer;
@@ -1427,7 +1427,7 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
         _isBooted = NO;
         _consoleTTY = NULL;
         _commandOutputBuffer = [NSMutableString new];
-        _commandQueue = dispatch_queue_create("com.minisapp.ish.command", DISPATCH_QUEUE_SERIAL);
+        _commandQueue = dispatch_queue_create("com.mulan2.app.ish.command", DISPATCH_QUEUE_SERIAL);
     }
     return self;
 }
@@ -1635,18 +1635,18 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
     [self setUpUnixSocketPrefix];
 
     // 6.5. Install the fork memory guard so guest process bursts can't drive
-    // the app's footprint into the Jetsam limit (see minis_fork_memory_guard).
+    // the app's footprint into the Jetsam limit (see mulan2_fork_memory_guard).
     // [T-ish-forkguard-stall] Compute the device-scaled ceiling and start the
     // pressure source BEFORE installing the guard, so the very first fork sees
     // real values rather than the conservative defaults.
-    g_fork_guard_max_footprint = minis_fork_guard_compute_ceiling();
-    minis_fork_guard_start_pressure_source();
-    ish_set_fork_guard(minis_fork_memory_guard);
+    g_fork_guard_max_footprint = mulan2_fork_guard_compute_ceiling();
+    mulan2_fork_guard_start_pressure_source();
+    ish_set_fork_guard(mulan2_fork_memory_guard);
     NSLog(@"ISHKernel: [ForkGuard] installed — max footprint %.0fMB "
           @"(device RAM %.0fMB), waits only under system memory pressure, cap %ums",
           (double) g_fork_guard_max_footprint / (1024.0 * 1024.0),
           (double) [NSProcessInfo processInfo].physicalMemory / (1024.0 * 1024.0),
-          MINIS_FORK_GUARD_MAX_WAIT_US / 1000);
+          MULAN2_FORK_GUARD_MAX_WAIT_US / 1000);
 
     // 7. Register TTY driver and set up console device
     tty_drivers[TTY_CONSOLE_MAJOR] = &ish_console_driver;
@@ -1705,9 +1705,9 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
     config_offload_register();
     // [FEAT-261018-12] Bonjour / AWDL bridge (Network.framework) for guest programs.
     bonjour_offload_register();
-    // Registered in every build: the `minis-debug logs` subcommand reads the
+    // Registered in every build: the `mulan2-debug logs` subcommand reads the
     // app's own runtime log in-process (OSLogStore + LoggingManager) and must
-    // work on Release devices (T-ios-minis-debug-logs-oslogstore). The
+    // work on Release devices (T-ios-mulan2-debug-logs-oslogstore). The
     // RPC-backed subcommands inside the handler stay DEBUG-gated and
     // self-report as unavailable in Release.
     debug_offload_register();
@@ -1814,7 +1814,7 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
     // so a network change (which lands here via refreshDns) no longer replaces
     // them. nil = Auto, or Custom with no valid server saved: fall through to
     // the unchanged system-DNS path below.
-    NSString *custom = [MinisContainerDns customResolvConfForKernel];
+    NSString *custom = [Mulan2ContainerDns customResolvConfForKernel];
     if (custom) {
         NSLog(@"ISHKernel: [DNS] configured: mode=custom (user servers, system DNS ignored)");
         [self writeResolvConf:custom];
@@ -1927,11 +1927,11 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
 /// that (`deps/ish/fs/sock.c:280`). The compiled-in default is `/tmp/ishsock`
 /// (`fs/sock.c:229`), i.e. the iOS host `/tmp`, which no sandboxed app may
 /// write. Every guest `bind()` therefore failed with EPERM: Terraform/OpenTofu
-/// provider handshakes could never start (GH#175), and the minis-mcp-cli daemon
+/// provider handshakes could never start (GH#175), and the mulan2-mcp-cli daemon
 /// had to fall back to loopback TCP.
 ///
 /// Upstream iSH fixed this in 2019 (`7704024a`) inside `app/AppDelegate.m`.
-/// Minis does not compile that file — this class is its equivalent, and it
+/// Mulan2 does not compile that file — this class is its equivalent, and it
 /// mirrors every other init from it (do_mount, DNS, exit_hook, tty_drivers,
 /// create_stdio) EXCEPT this one line. So this is a re-alignment with upstream,
 /// not a new mechanism, which is also why the fix belongs here rather than in
@@ -2001,14 +2001,14 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
 
 /// Set up /etc/resolv.conf as a file-level bind mount pointing to a host file.
 /// Called once during boot, after the root filesystem and init process are ready.
-/// The host file lives in Library/MinisChat/dns/resolv.conf and can be freely
+/// The host file lives in Library/Mulan2Chat/dns/resolv.conf and can be freely
 /// updated by the app at any time — changes are instantly visible inside iSH.
 - (void)mountDnsConfig {
     NSFileManager *fm = [NSFileManager defaultManager];
 
-    // Determine host path: Library/MinisChat/dns/resolv.conf
-    NSString *library = MinisLibraryDirectory();
-    NSString *dnsDir = [library stringByAppendingPathComponent:@"MinisChat/dns"];
+    // Determine host path: Library/Mulan2Chat/dns/resolv.conf
+    NSString *library = Mulan2LibraryDirectory();
+    NSString *dnsDir = [library stringByAppendingPathComponent:@"Mulan2Chat/dns"];
     _dnsHostPath = [dnsDir stringByAppendingPathComponent:@"resolv.conf"];
 
     // Ensure directory and seed file exist before bind mount
@@ -2022,14 +2022,14 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
         NSLog(@"ISHKernel: [DNS] seeded host resolv.conf at %@", _dnsHostPath);
     }
 
-    // Bind mount: /etc/resolv.conf -> Library/MinisChat/dns/resolv.conf
+    // Bind mount: /etc/resolv.conf -> Library/Mulan2Chat/dns/resolv.conf
     int err = fakefs_bind_mount("/etc/resolv.conf", _dnsHostPath.fileSystemRepresentation, false);
     if (err < 0) {
         NSLog(@"ISHKernel: [DNS] bind mount FAILED (%d) — writing via VFS fallback", err);
         // [T-container-network-dns] In Custom mode the seed below must be the
         // user's servers, not the public-DNS seed: that seed is exactly what a
         // Fake-IP / private-DNS user switched to Custom to avoid.
-        NSString *customSeed = [MinisContainerDns customResolvConfForKernel];
+        NSString *customSeed = [Mulan2ContainerDns customResolvConfForKernel];
         if (customSeed) {
             [customSeed writeToFile:_dnsHostPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
         }
@@ -2170,14 +2170,14 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
 
         KERNEL_ENVP_APPEND("TERM=xterm-256color");
         KERNEL_ENVP_APPEND("HOME=/root");
-        KERNEL_ENVP_APPEND("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/bin:/usr/local/minis-custom/bin");
+        KERNEL_ENVP_APPEND("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/bin:/usr/local/mulan2-custom/bin");
         KERNEL_ENVP_APPEND("LANG=C.UTF-8");
         KERNEL_ENVP_APPEND("CHARSET=UTF-8");
         KERNEL_ENVP_APPEND("ENV=/etc/profile");
         // Mirrors ISHShellExecutor: route browser-open calls to the in-app
         // preview shim. Needed for interactive terminal sessions too, where
         // Python's webbrowser module picks $BROWSER before $DISPLAY probing.
-        KERNEL_ENVP_APPEND("BROWSER=/usr/local/bin/minis-open");
+        KERNEL_ENVP_APPEND("BROWSER=/usr/local/bin/mulan2-open");
         // [T-ios-java-defaults] HotSpot default that suits the emulated guest: C1
         // only. Measured on vphone with OpenJDK 17 (2026-10-15): javac of 4 files
         // 17.3-19.3 s with the default tiered C2, 6.2-6.7 s with C1 only; an
@@ -2400,7 +2400,7 @@ const int ISHKernelBootDisabledByDiagnostics = -95;   // -EOPNOTSUPP
     [_commandOutputBuffer appendString:output];
 
     // Check if we've received a shell prompt (indicating command completion)
-    // Common prompt patterns: "$ ", "# ", "root@minis:", etc.
+    // Common prompt patterns: "$ ", "# ", "root@mulan2:", etc.
     NSString *buffer = _commandOutputBuffer;
 
     // Look for prompt patterns at the end of the buffer
@@ -2992,7 +2992,7 @@ static void gov_tick(void) {
 - (void)beginBackgroundCPUGovernor {
     if (g_gov_timer) return;  // idempotent
     if (!g_gov_queue)
-        g_gov_queue = dispatch_queue_create("com.openminis.ish.cpugovernor",
+        g_gov_queue = dispatch_queue_create("com.mulan2.ish.cpugovernor",
             dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
 
     g_gov_head = 0;
@@ -3233,7 +3233,7 @@ static void freeze_watch_tick(uint64_t now, uint64_t forks, unsigned nthreads) {
 
 // [FIX-261020-03] Guest listening sockets after the app was suspended.
 //
-// Field case 2026-10-19 22:50: Minis was suspended for 185 s; iOS reclaimed
+// Field case 2026-10-19 22:50: Mulan2 was suspended for 185 s; iOS reclaimed
 // ("defunct") the listening sockets of two guest `python3` HTTP servers. On
 // resume the host kqueue kept reporting them readable and accept() kept
 // failing, so each server looped ppoll -> accept4 with no wait: two cores at
@@ -3518,7 +3518,7 @@ static void cputop_tick(void) {
 // follows the device's thermal state. Nominal already caps a runaway storm at
 // roughly two cores' worth of exec work; serious/critical squeeze it harder
 // so the phone can cool down while staying responsive.
-static unsigned minis_fork_rate_for_thermal(NSProcessInfoThermalState st) {
+static unsigned mulan2_fork_rate_for_thermal(NSProcessInfoThermalState st) {
     switch (st) {
         case NSProcessInfoThermalStateNominal:  return 400;
         case NSProcessInfoThermalStateFair:     return 250;
@@ -3528,9 +3528,9 @@ static unsigned minis_fork_rate_for_thermal(NSProcessInfoThermalState st) {
     return 250;
 }
 
-static void minis_fork_rate_apply(const char *why) {
+static void mulan2_fork_rate_apply(const char *why) {
     NSProcessInfoThermalState st = [NSProcessInfo processInfo].thermalState;
-    unsigned rate = minis_fork_rate_for_thermal(st);
+    unsigned rate = mulan2_fork_rate_for_thermal(st);
     ish_set_fork_rate_limit(rate, rate * 2);
     NSLog(@"ISHKernel: [ForkRate] thermal=%ld -> limit %u/s burst %u (%s)", (long)st, rate, rate * 2, why);
 }
@@ -3539,10 +3539,10 @@ void ish_fork_rate_governor_start(void) {
     static BOOL started = NO;
     if (started) return;
     started = YES;
-    minis_fork_rate_apply("start");
+    mulan2_fork_rate_apply("start");
     [[NSNotificationCenter defaultCenter] addObserverForName:NSProcessInfoThermalStateDidChangeNotification
                                                       object:nil queue:nil
-                                                  usingBlock:^(NSNotification *note) { minis_fork_rate_apply("thermal change"); }];
+                                                  usingBlock:^(NSNotification *note) { mulan2_fork_rate_apply("thermal change"); }];
 }
 
 void ish_cpu_top_start(void) {
@@ -3550,7 +3550,7 @@ void ish_cpu_top_start(void) {
     // pthread_main_thread_np() is not in the iOS SDK; the main queue always
     // runs on the main thread, so capture its port from there.
     dispatch_async(dispatch_get_main_queue(), ^{ g_cputop_main_port = pthread_mach_thread_np(pthread_self()); });
-    dispatch_queue_t q = dispatch_queue_create("com.openminis.ish.cputop",
+    dispatch_queue_t q = dispatch_queue_create("com.mulan2.ish.cputop",
         dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
     g_cputop_timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, q);
     dispatch_source_set_timer(g_cputop_timer, dispatch_time(DISPATCH_TIME_NOW, CPUTOP_INTERVAL_NS),
@@ -3663,11 +3663,11 @@ void ish_cpu_top_start(void) {
 // exports. Both sides speak positive Linux errnos; nothing to translate.
 
 static int netfs_host_attach(const char *source, const char *options, uint64_t *out_handle) {
-    return MinisNetfsAttach((char *)source, (char *)options, out_handle);
+    return Mulan2NetfsAttach((char *)source, (char *)options, out_handle);
 }
 
 static void netfs_host_detach(uint64_t handle) {
-    MinisNetfsDetach(handle);
+    Mulan2NetfsDetach(handle);
 }
 
 static int netfs_host_stat(uint64_t handle, const char *path, uint64_t call, uint64_t budget_key,
@@ -3675,7 +3675,7 @@ static int netfs_host_stat(uint64_t handle, const char *path, uint64_t call, uin
     uint64_t size = 0;
     int64_t sec = 0;
     int32_t nsec = 0, is_dir = 0;
-    int err = MinisNetfsStat(handle, (char *)path, call, budget_key, &size, &sec, &nsec, &is_dir);
+    int err = Mulan2NetfsStat(handle, (char *)path, call, budget_key, &size, &sec, &nsec, &is_dir);
     if (err != 0)
         return err;
     out->size = size;
@@ -3687,14 +3687,14 @@ static int netfs_host_stat(uint64_t handle, const char *path, uint64_t call, uin
 
 static int netfs_host_readdir(uint64_t handle, const char *path, uint64_t call, uint64_t budget_key,
                               struct netfs_host_dirent **out, size_t *out_count) {
-    minis_netfs_dirent *items = NULL;
+    mulan2_netfs_dirent *items = NULL;
     size_t count = 0;
-    int err = MinisNetfsReadDir(handle, (char *)path, call, budget_key, &items, &count);
+    int err = Mulan2NetfsReadDir(handle, (char *)path, call, budget_key, &items, &count);
     if (err != 0)
         return err;
     struct netfs_host_dirent *entries = calloc(count ? count : 1, sizeof(*entries));
     if (entries == NULL) {
-        MinisNetfsFreeDirents(items);
+        Mulan2NetfsFreeDirents(items);
         return ENOMEM;
     }
     for (size_t i = 0; i < count; i++) {
@@ -3704,7 +3704,7 @@ static int netfs_host_readdir(uint64_t handle, const char *path, uint64_t call, 
         entries[i].attr.mtime_nsec = items[i].mtime_nsec;
         entries[i].attr.is_dir = items[i].is_dir != 0;
     }
-    MinisNetfsFreeDirents(items);
+    Mulan2NetfsFreeDirents(items);
     *out = entries;
     *out_count = count;
     return 0;
@@ -3716,15 +3716,15 @@ static void netfs_host_free_dirents(struct netfs_host_dirent *entries) {
 
 static int netfs_host_read(uint64_t handle, const char *path, uint64_t offset, void *buf, size_t len,
                            uint64_t call, uint64_t budget_key, size_t *out_n) {
-    return MinisNetfsRead(handle, (char *)path, offset, buf, len, call, budget_key, out_n);
+    return Mulan2NetfsRead(handle, (char *)path, offset, buf, len, call, budget_key, out_n);
 }
 
 static void netfs_host_cancel(uint64_t call) {
-    MinisNetfsCancel(call);
+    Mulan2NetfsCancel(call);
 }
 
 static int netfs_host_status(uint64_t handle, char *buf, size_t size) {
-    return MinisNetfsStatus(handle, buf, size);
+    return Mulan2NetfsStatus(handle, buf, size);
 }
 
 // Go → dmesg: state-change lines only.
@@ -3736,10 +3736,10 @@ static void netfs_host_log(const char *line) {
 static void netfs_install_host_callbacks_once(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        // No MinisRcloneInitialize here: netfs builds its backends with
+        // No Mulan2RcloneInitialize here: netfs builds its backends with
         // RegInfo.NewFs and needs no rclone config, and RcloneBridge owns
         // that one-time initialisation for the backup feature.
-        MinisNetfsSetLogger(netfs_host_log);
+        Mulan2NetfsSetLogger(netfs_host_log);
         static const struct netfs_host_ops ops = {
             .abi = NETFS_HOST_ABI,
             .size = sizeof(struct netfs_host_ops),
@@ -3861,8 +3861,8 @@ static const char **xnet_c_strings(NSArray<NSString *> *list, NSMutableArray *ke
 }
 
 + (NSArray<NSString *> *)xnetGuestResolvers {
-    NSString *library = MinisLibraryDirectory();
-    NSString *path = [library stringByAppendingPathComponent:@"MinisChat/dns/resolv.conf"];
+    NSString *library = Mulan2LibraryDirectory();
+    NSString *path = [library stringByAppendingPathComponent:@"Mulan2Chat/dns/resolv.conf"];
     NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
     NSMutableArray<NSString *> *out = [NSMutableArray array];
     for (NSString *raw in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {

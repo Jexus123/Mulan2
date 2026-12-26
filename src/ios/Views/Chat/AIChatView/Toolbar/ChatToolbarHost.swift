@@ -1,6 +1,6 @@
 //
 //  ChatToolbarHost.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  The chat page's toolbar, kept stable while a reply streams: the DEBUG
 //  NavbarEvalStats counters, EquatableByValue, the NavTitleKey /

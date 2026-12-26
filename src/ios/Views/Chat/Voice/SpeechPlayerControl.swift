@@ -21,7 +21,7 @@ import UIKit
 
 struct SpeechPlayerControl: View {
     /// GLOBAL read-replies state — this control is a single app-root instance that
-    /// persists across chat → home (mounted in MinisApp beside AudioPiPCapsule).
+    /// persists across chat → home (mounted in Mulan2App beside AudioPiPCapsule).
     @ObservedObject private var state = VoiceOutputState.shared
     /// Drives the "…" loading animation on the speaker while cloud TTS is
     /// synthesizing (network request in flight, nothing playing yet).
@@ -741,7 +741,7 @@ private struct RotatingArc: View {
 
 // BEGIN SpeechCapsuleGeometry
 /// [GH#399] Where the read-replies capsule may sit, as pure math (CoreGraphics
-/// only) so MinisTests/Standalone/SpeechCapsuleGeometryTests.swift compiles it.
+/// only) so Mulan2Tests/Standalone/SpeechCapsuleGeometryTests.swift compiles it.
 ///
 /// The bug: the drag clamp let the capsule's top reach the nav band
 /// (`safeTop + 52`), while the "no stable place" rule hid it (opacity 0, no hit

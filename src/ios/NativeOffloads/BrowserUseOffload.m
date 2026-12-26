@@ -1,8 +1,8 @@
 //
 //  BrowserUseOffload.m
-//  MinisApp
+//  Mulan2App
 //
-//  Native offload handler for `minis-browser-use`.
+//  Native offload handler for `mulan2-browser-use`.
 //  Exposes the in-app browser_use tool (WKWebView automation) as a CLI
 //  inside the ish guest. Supports the same action + parameter set as the
 //  browser_use agent tool, plus a --help surface.
@@ -16,21 +16,21 @@
 #include <unistd.h>
 
 // Swift bridge — generated header
-#if __has_include("Minis-Swift.h")
-#import "Minis-Swift.h"
-#elif __has_include("MinisApp-Swift.h")
-#import "MinisApp-Swift.h"
+#if __has_include("Mulan2-Swift.h")
+#import "Mulan2-Swift.h"
+#elif __has_include("Mulan2App-Swift.h")
+#import "Mulan2App-Swift.h"
 #endif
 
-static NSString *const TOOL_NAME = @"minis-browser-use";
+static NSString *const TOOL_NAME = @"mulan2-browser-use";
 
 static NSString *const HELP_TEXT =
-    @"minis-browser-use - Drive the in-app WebView from the shell\n"
+    @"mulan2-browser-use - Drive the in-app WebView from the shell\n"
      "\n"
      "USAGE:\n"
-     "  minis-browser-use <action> [options]\n"
-     "  minis-browser-use --json '<json>'\n"
-     "  minis-browser-use --help\n"
+     "  mulan2-browser-use <action> [options]\n"
+     "  mulan2-browser-use --json '<json>'\n"
+     "  mulan2-browser-use --help\n"
      "\n"
      "ACTIONS:\n"
      "  navigate        --url <url>\n"
@@ -81,8 +81,8 @@ static NSString *const HELP_TEXT =
      "  --json '<s>'     Pass the full input object as JSON (matches browser_use schema)\n"
      "  --with-base64    Also include image_base64 in the screenshot output.\n"
      "                   Off by default — screenshots are saved to\n"
-     "                   /var/minis/browser/ and referenced via image_path +\n"
-     "                   minis_url, so shells don't get flooded with base64.\n"
+     "                   /var/mulan2/browser/ and referenced via image_path +\n"
+     "                   mulan2_url, so shells don't get flooded with base64.\n"
      "  --compact        Minimize JSON output\n"
      "  -q, --quiet      Output only the data field\n"
      "  -h, --help       Show this help message\n"
@@ -93,23 +93,23 @@ static NSString *const HELP_TEXT =
      "    success           true / false\n"
      "    page_url          URL after the action (when applicable)\n"
      "    image_path        Linux path of the persisted JPEG, e.g.\n"
-     "                      /var/minis/browser/screenshot_<ms>.jpg\n"
-     "    minis_url         minis://browser/<filename> — stable reference for\n"
+     "                      /var/mulan2/browser/screenshot_<ms>.jpg\n"
+     "    mulan2_url         mulan2://browser/<filename> — stable reference for\n"
      "                      read_image / downstream tools\n"
      "    image_base64      Base64 JPEG (only when --with-base64 is set)\n"
      "    fetched_file      Filename of the downloaded resource (fetch action)\n"
      "    fetched_path      Linux path of the persisted download under\n"
-     "                      /var/minis/browser/\n"
-     "    fetched_minis_url minis://browser/<filename> for the download\n"
+     "                      /var/mulan2/browser/\n"
+     "    fetched_mulan2_url mulan2://browser/<filename> for the download\n"
      "\n"
      "EXAMPLES:\n"
-     "  minis-browser-use navigate --url https://example.com\n"
-     "  minis-browser-use screenshot\n"
-     "  minis-browser-use screenshot --full-page\n"
-     "  minis-browser-use click --selector '.btn-primary'\n"
-     "  minis-browser-use type --selector 'input[name=q]' --text 'hello'\n"
-     "  minis-browser-use execute_js --script 'return document.title'\n"
-     "  minis-browser-use --json '{\"action\":\"navigate\",\"url\":\"https://x.com\"}'\n";
+     "  mulan2-browser-use navigate --url https://example.com\n"
+     "  mulan2-browser-use screenshot\n"
+     "  mulan2-browser-use screenshot --full-page\n"
+     "  mulan2-browser-use click --selector '.btn-primary'\n"
+     "  mulan2-browser-use type --selector 'input[name=q]' --text 'hello'\n"
+     "  mulan2-browser-use execute_js --script 'return document.title'\n"
+     "  mulan2-browser-use --json '{\"action\":\"navigate\",\"url\":\"https://x.com\"}'\n";
 
 // ── Netscape cookies.txt parsing ──
 
@@ -228,7 +228,7 @@ static NSDictionary *buildInputJson(int argc, char **argv, NSString **errOut) {
     // Cookies: a JSON array of cookie objects for set_cookies. Either inline via
     // --cookies '<json>' or, to dodge busybox-ash shell mangling of the quotes /
     // braces / colons in the JSON, from a file via --cookies-file <path>
-    // (mirrors `minis-config set --file`). Parse failures are surfaced as an
+    // (mirrors `mulan2-config set --file`). Parse failures are surfaced as an
     // explicit error rather than silently dropped — a dropped array used to
     // reach set_cookies as empty and read as a confusing "array is empty".
     NSString *cookiesFile = noff_find_arg(argc, argv, "--cookies-file");
@@ -355,7 +355,7 @@ static int browser_use_handler(int argc, char **argv,
     // Give the bridge a generous window.
     long waitErr = dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 90 * NSEC_PER_SEC));
     if (waitErr != 0 || resultDict == nil) {
-        // [T-browser-cli-timeout-reclaim] OpenMinis#245. Giving up here used
+        // [T-browser-cli-timeout-reclaim] Mulan2#245. Giving up here used
         // to leave the action running natively. It kept holding the tab's
         // serial slot until the pool's 300s dead-tab ceiling, so for ~5
         // minutes every later command on that tab failed its slot wait. Tell
@@ -389,11 +389,11 @@ static int browser_use_handler(int argc, char **argv,
 }
 
 void browser_use_offload_register(void) {
-    int err = native_offload_add_handler("minis-browser-use", browser_use_handler);
+    int err = native_offload_add_handler("mulan2-browser-use", browser_use_handler);
     if (err == 0) {
-        noff_ensure_guest_stub("/usr/local/bin/minis-browser-use");
-        NSLog(@"NativeOffloads: minis-browser-use handler registered");
+        noff_ensure_guest_stub("/usr/local/bin/mulan2-browser-use");
+        NSLog(@"NativeOffloads: mulan2-browser-use handler registered");
     } else {
-        NSLog(@"NativeOffloads: failed to register minis-browser-use handler (err=%d)", err);
+        NSLog(@"NativeOffloads: failed to register mulan2-browser-use handler (err=%d)", err);
     }
 }

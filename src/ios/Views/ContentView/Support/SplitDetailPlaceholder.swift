@@ -1,6 +1,6 @@
 //
 //  SplitDetailPlaceholder.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261025-10] What the detail column shows in two columns while no chat
 //  is open in it.

@@ -47,24 +47,24 @@ enum SessionTree {
 
 enum SessionStorageCleanup {
     /// Only real session ids (UUID strings) name a per-session directory
-    /// under `MinisChat/minis`; `shared`, `skills`, `memory` … are global
+    /// under `Mulan2Chat/mulan2`; `shared`, `skills`, `memory` … are global
     /// buckets and must never be removed by a session delete.
     static func isSessionDirectoryName(_ name: String) -> Bool {
         UUID(uuidString: name) != nil
     }
 
-    static func directory(for sessionId: String, minisBase: URL) -> URL {
-        minisBase.appendingPathComponent(sessionId, isDirectory: true)
+    static func directory(for sessionId: String, mulan2Base: URL) -> URL {
+        mulan2Base.appendingPathComponent(sessionId, isDirectory: true)
     }
 
-    /// Remove `<minisBase>/<sessionId>` in full (workspace, offloads,
+    /// Remove `<mulan2Base>/<sessionId>` in full (workspace, offloads,
     /// browser, attachments, …). Idempotent; refuses non-session names.
     /// Returns true when something was removed.
     @discardableResult
-    static func removeSessionDirectory(_ sessionId: String, minisBase: URL,
+    static func removeSessionDirectory(_ sessionId: String, mulan2Base: URL,
                                        fm: FileManager = .default) -> Bool {
         guard isSessionDirectoryName(sessionId) else { return false }
-        let dir = directory(for: sessionId, minisBase: minisBase)
+        let dir = directory(for: sessionId, mulan2Base: mulan2Base)
         guard fm.fileExists(atPath: dir.path) else { return false }
         do {
             try fm.removeItem(at: dir)
@@ -79,7 +79,7 @@ enum SessionStorageCleanup {
     // A session directory with no session row. They come from deletes by old
     // builds that removed the row but only part of the directory, from an
     // interrupted delete, and from iCloud: a SessionFile record is written to
-    // `<minis>/<sessionId>/…` whether or not that session exists here, so files
+    // `<mulan2>/<sessionId>/…` whether or not that session exists here, so files
     // of a session deleted on another device land with nothing to own them.
     // The Sessions list is built from the database, so these never appear in
     // it and could not be cleared from the Storage page at all.
@@ -102,13 +102,13 @@ enum SessionStorageCleanup {
         var recentlyChanged: [String] = []
     }
 
-    /// The direct children of `minisBase` that can be a session's directory:
+    /// The direct children of `mulan2Base` that can be a session's directory:
     /// real directories (not symlinks) named by a UUID. `shared`, `skills`,
     /// `memory`, loose files and anything else are not listed, and nothing
     /// below this function ever looks at them.
-    static func sessionDirectoryNames(minisBase: URL, fm: FileManager = .default) -> [String] {
+    static func sessionDirectoryNames(mulan2Base: URL, fm: FileManager = .default) -> [String] {
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
-        let children = (try? fm.contentsOfDirectory(at: minisBase, includingPropertiesForKeys: keys)) ?? []
+        let children = (try? fm.contentsOfDirectory(at: mulan2Base, includingPropertiesForKeys: keys)) ?? []
         return children.compactMap { url -> String? in
             let name = url.lastPathComponent
             guard isSessionDirectoryName(name) else { return nil }
@@ -118,7 +118,7 @@ enum SessionStorageCleanup {
         }.sorted()
     }
 
-    /// Whether a name under `minisBase` is an orphaned session directory:
+    /// Whether a name under `mulan2Base` is an orphaned session directory:
     /// UUID-named, and no known session has that id. Compared without case -
     /// on a case-insensitive volume (the Mac build) `abc…` and `ABC…` are the
     /// same directory, and a lowercase twin of a live session's id must never
@@ -142,7 +142,7 @@ enum SessionStorageCleanup {
     /// `inUse` are ids the app is working with right now (the open chat, a
     /// running agent, the mounted shell session); they are skipped even with no
     /// row, since something is still writing there.
-    static func orphanedSessionDirectories(among names: [String], minisBase: URL,
+    static func orphanedSessionDirectories(among names: [String], mulan2Base: URL,
                                            knownSessionIds: Set<String>,
                                            inUse: Set<String> = [],
                                            now: Date = Date(),
@@ -152,7 +152,7 @@ enum SessionStorageCleanup {
         var scan = OrphanScan()
         for name in names where isOrphanDirectoryName(name, knownSessionIds: knownSessionIds) {
             guard !inUseUpper.contains(name.uppercased()) else { continue }
-            let dir = directory(for: name, minisBase: minisBase)
+            let dir = directory(for: name, mulan2Base: mulan2Base)
             // Gone since the listing: nothing to do, and nothing to report.
             guard fm.fileExists(atPath: dir.path) else { continue }
             // A directory whose dates cannot be read is left alone, like one
@@ -188,11 +188,11 @@ enum SessionStorageCleanup {
 
     /// Regular files under each session directory: count, bytes, and the
     /// first few names (for the confirmation sheet).
-    static func measure(_ sessionIds: some Sequence<String>, minisBase: URL,
+    static func measure(_ sessionIds: some Sequence<String>, mulan2Base: URL,
                         sampleLimit: Int = 3, fm: FileManager = .default) -> Measurement {
         var m = Measurement()
         for id in sessionIds {
-            let dir = directory(for: id, minisBase: minisBase)
+            let dir = directory(for: id, mulan2Base: mulan2Base)
             guard let e = fm.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) else { continue }
             for case let url as URL in e {
                 let v = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
@@ -221,9 +221,9 @@ struct SessionStorageLedger: Equatable {
     struct Row: Identifiable, Equatable {
         let id: String
         let title: String?
-        var minisSize: Int64 = 0
+        var mulan2Size: Int64 = 0
         var descendantIds: [String] = []
-        var totalSize: Int64 { minisSize }
+        var totalSize: Int64 { mulan2Size }
     }
 
     /// What one re-measure changed.
@@ -290,7 +290,7 @@ struct SessionStorageLedger: Equatable {
             rows.removeAll { ids.contains($0.id) }
         } else {
             for i in rows.indices where ids.contains(rows[i].id) {
-                rows[i].minisSize = ([rows[i].id] + rows[i].descendantIds).reduce(0) { $0 + (directoryBytes[$1] ?? 0) }
+                rows[i].mulan2Size = ([rows[i].id] + rows[i].descendantIds).reduce(0) { $0 + (directoryBytes[$1] ?? 0) }
             }
             rows = Self.sorted(rows)
         }

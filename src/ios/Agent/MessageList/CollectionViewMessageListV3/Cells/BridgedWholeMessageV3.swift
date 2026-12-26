@@ -1,6 +1,6 @@
 //
 //  BridgedWholeMessageV3.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Cell content for messages rendered as one row: wraps ChatMessageRow for
 //  user / compactDivider / systemInfo messages (agent callback cards get their

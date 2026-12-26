@@ -1,6 +1,6 @@
 //
 //  SessionRow.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Session list rows and their parts: the category icon map, folder composed
 //  icon, SessionRow, FolderSummaryLine, the Face ID lock effect,
@@ -310,7 +310,7 @@ struct SessionRow: View, Equatable {
     // path; @ObservedObject still drives in-place re-eval on store changes.
     @ObservedObject private var badgeStore = SessionBadgeStore.shared
     /// [FEAT-261108-03] Chats holding a floating window opened while they
-    /// were not on screen (an agent ran `minis-open --float`).
+    /// were not on screen (an agent ran `mulan2-open --float`).
     @ObservedObject private var floatingBadges = FloatingPendingBadges.shared
     // [FEAT-261026-20] Publishes only when the set of waiting chats changes.
     @ObservedObject private var userAskIndex = UserAskPendingIndex.shared

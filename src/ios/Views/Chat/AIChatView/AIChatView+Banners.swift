@@ -1,6 +1,6 @@
 //
 //  AIChatView+Banners.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, banners and overlays above the content: the kernel boot overlay,
 //  the stacked top banners under the navigation bar (scheduled task, error

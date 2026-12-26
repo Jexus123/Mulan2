@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+ConcurrentTools.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Concurrent tool execution: dispatches up to `maxConcurrentTools` tool
 //  calls in parallel via TaskGroup, waits for all to complete, then
@@ -34,7 +34,7 @@ private let ctLogger = AppLogger(category: "AIChatVM")
 enum ToolTitleReminder {
     /// Unique tag inside the reminder, so detection and stripping never touch
     /// any other `<system-reminder>` (cancel notices, offload stubs, …).
-    static let marker = "[minis:tool-title-reminder]"
+    static let marker = "[mulan2:tool-title-reminder]"
 
     static let text = "<system-reminder>\(marker) This is a soft reminder. This tool call has no `tool_title`; please include a short one next time.</system-reminder>"
 
@@ -79,7 +79,7 @@ enum ToolTitleReminder {
     }
 
     private static let displayRe = try! NSRegularExpression(
-        pattern: "\\n*<system-reminder>\\[minis:tool-title-reminder\\][\\s\\S]*?</system-reminder>"
+        pattern: "\\n*<system-reminder>\\[mulan2:tool-title-reminder\\][\\s\\S]*?</system-reminder>"
     )
 
     /// The tool output as the user should see it: this note removed, nothing
@@ -572,15 +572,15 @@ extension AIChatViewModel {
             // log line after it reports what this command compiled and how
             // much of it came from AOT images.
             let aojitToken = await AOJITShellStats.begin()
-            // [SnapPerf] (#460) Wall time of the /var/minis snapshots around
+            // [SnapPerf] (#460) Wall time of the /var/mulan2 snapshots around
             // each shell command. They run off the main thread, bounded by
-            // minisSnapshotBudget, and touch only the mounts the command names.
-            let snapHostBase = resolveHostPath(Self.minisLinuxBaseDir)
+            // mulan2SnapshotBudget, and touch only the mounts the command names.
+            let snapHostBase = resolveHostPath(Self.mulan2LinuxBaseDir)
             let snapScopes = snapHostBase.map { Self.mountScanScopes(command: command, hostBase: $0) } ?? []
             let preSnapStart = CFAbsoluteTimeGetCurrent()
-            var preSnapshot = MinisFileSnapshot()
+            var preSnapshot = Mulan2FileSnapshot()
             if let snapHostBase {
-                preSnapshot = await Self.takeMinisSnapshot(hostBase: snapHostBase, scopes: snapScopes, resolveScopes: true)
+                preSnapshot = await Self.takeMulan2Snapshot(hostBase: snapHostBase, scopes: snapScopes, resolveScopes: true)
             }
             ctLogger.info("[SnapPerf] pre files=\(preSnapshot.files.count) ms=\(Int((CFAbsoluteTimeGetCurrent() - preSnapStart) * 1000)) scanOnMain=\(preSnapshot.scannedOnMain) mounts=\(preSnapshot.mountScopes) incomplete=\(preSnapshot.incompleteScopes.sorted())")
             let result: CommandResult
@@ -644,19 +644,19 @@ extension AIChatViewModel {
                 )
                 #endif
                 // [FEAT-261108-03] The chat that ran the command owns its
-                // minis-open URLs: the parent for a delegate child (its shell
+                // mulan2-open URLs: the parent for a delegate child (its shell
                 // runs under fsSessionId), so a URL opens where the user reads
                 // that run - never over another chat.
                 let urlOwner = fsSessionId ?? sessionId
                 result = try await executeCommand(command, timeout: timeout) { [weak self] line in
                     guard let self else { return }
-                    let (cleanedLine, captures) = MinisURLMarker.extractCaptures(from: line)
+                    let (cleanedLine, captures) = Mulan2URLMarker.extractCaptures(from: line)
                     if !captures.isEmpty {
                         Task { @MainActor in
                             for capture in captures {
                                 if let u = URL(string: capture.url),
-                                   MinisOpenURLBroker.isSupportedScheme(u.scheme) {
-                                    MinisOpenURLBroker.shared.offer(u, ownerSessionId: urlOwner, float: capture.float)
+                                   Mulan2OpenURLBroker.isSupportedScheme(u.scheme) {
+                                    Mulan2OpenURLBroker.shared.offer(u, ownerSessionId: urlOwner, float: capture.float)
                                 }
                             }
                         }
@@ -687,11 +687,11 @@ extension AIChatViewModel {
                 let hasStreamedContent = !existingContent.isEmpty
                     && !existingContent.hasSuffix("Executing...")
                 if !hasStreamedContent {
-                    let (cleaned, captures) = MinisURLMarker.extractCaptures(from: result.output)
+                    let (cleaned, captures) = Mulan2URLMarker.extractCaptures(from: result.output)
                     for capture in captures {
                         if let u = URL(string: capture.url),
-                           MinisOpenURLBroker.isSupportedScheme(u.scheme) {
-                            MinisOpenURLBroker.shared.offer(u, ownerSessionId: fsSessionId ?? sessionId,
+                           Mulan2OpenURLBroker.isSupportedScheme(u.scheme) {
+                            Mulan2OpenURLBroker.shared.offer(u, ownerSessionId: fsSessionId ?? sessionId,
                                                             float: capture.float)
                         }
                     }
@@ -713,18 +713,18 @@ extension AIChatViewModel {
             }
             toolSuccess = result.exitCode == 0
 
-            // Scan for new/modified files under /var/minis/
+            // Scan for new/modified files under /var/mulan2/
             let postSnapStart = CFAbsoluteTimeGetCurrent()
-            var postSnapshot = MinisFileSnapshot()
+            var postSnapshot = Mulan2FileSnapshot()
             if let snapHostBase {
                 // A scope the first snapshot did not finish is not rescanned:
                 // without a complete "before" it cannot say what is new.
                 let postScopes = preSnapshot.mountScopes.filter { !preSnapshot.incompleteScopes.contains($0) }
-                postSnapshot = await Self.takeMinisSnapshot(hostBase: snapHostBase, scopes: postScopes, resolveScopes: false)
+                postSnapshot = await Self.takeMulan2Snapshot(hostBase: snapHostBase, scopes: postScopes, resolveScopes: false)
             }
             ctLogger.info("[SnapPerf] post files=\(postSnapshot.files.count) ms=\(Int((CFAbsoluteTimeGetCurrent() - postSnapStart) * 1000)) scanOnMain=\(postSnapshot.scannedOnMain) incomplete=\(postSnapshot.incompleteScopes.sorted())")
             let incompleteScopes = preSnapshot.incompleteScopes.union(postSnapshot.incompleteScopes)
-            let mountsPrefix = Self.minisMountsLinuxDir + "/"
+            let mountsPrefix = Self.mulan2MountsLinuxDir + "/"
             let newOrModified = postSnapshot.files.filter { key, date in
                 let unsure = incompleteScopes.contains { scope in
                     scope.isEmpty ? !key.hasPrefix(mountsPrefix) : (key == scope || key.hasPrefix(scope + "/"))
@@ -743,17 +743,17 @@ extension AIChatViewModel {
                     ensureParentDirsInMetaDB(for: path)
                     ensureFakefsMetadata(for: path, isDirectory: isDir.boolValue)
                 }
-                toolOutput += "\n\n[minis] New/modified files:"
+                toolOutput += "\n\n[mulan2] New/modified files:"
                 for path in newOrModified.keys.sorted() {
-                    if let url = linuxPathToMinisURL(path) {
+                    if let url = linuxPathToMulan2URL(path) {
                         toolOutput += "\n  \(url)"
                     }
                 }
             }
             if !incompleteScopes.isEmpty {
                 // [GH #460] Tell the model the list may be short.
-                let what = incompleteScopes.contains("") ? "/var/minis" : incompleteScopes.sorted().joined(separator: ", ")
-                toolOutput += "\n\n[minis] The file scan of \(what) did not finish within \(Int(Self.minisSnapshotBudget))s (slow folder or network disk), so new files there may be missing from this result."
+                let what = incompleteScopes.contains("") ? "/var/mulan2" : incompleteScopes.sorted().joined(separator: ", ")
+                toolOutput += "\n\n[mulan2] The file scan of \(what) did not finish within \(Int(Self.mulan2SnapshotBudget))s (slow folder or network disk), so new files there may be missing from this result."
             }
 
             let (redactedOut, redactHits) = EnvVarRedactor.redactIfEnabled(toolOutput)
@@ -877,22 +877,22 @@ extension AIChatViewModel {
                 let linuxPath = Self.writeBrowserScreenshotCopy(data, sessionId: sessionId)
                 toolImageLinuxPath = linuxPath
 
-                if let minisURL = linuxPathToMinisURL(linuxPath) {
-                    toolOutput += "\nminis_url: \(minisURL)"
+                if let mulan2URL = linuxPathToMulan2URL(linuxPath) {
+                    toolOutput += "\nmulan2_url: \(mulan2URL)"
                 }
             }
 
             if let fetchData = browserResult.fetchedFileData,
                let fetchName = browserResult.fetchedFileName {
                 let sid = sessionId ?? "unknown"
-                let persistDir = Self.minisBrowserPersistentDir(for: sid)
+                let persistDir = Self.mulan2BrowserPersistentDir(for: sid)
                 try? FileManager.default.createDirectory(at: persistDir, withIntermediateDirectories: true)
                 let persistPath = persistDir.appendingPathComponent(fetchName)
                 try? fetchData.write(to: persistPath)
 
-                let linuxPath = "\(Self.minisBrowserLinuxDir)/\(fetchName)"
-                if let minisURL = linuxPathToMinisURL(linuxPath) {
-                    toolOutput += "\nminis_url: \(minisURL)"
+                let linuxPath = "\(Self.mulan2BrowserLinuxDir)/\(fetchName)"
+                if let mulan2URL = linuxPathToMulan2URL(linuxPath) {
+                    toolOutput += "\nmulan2_url: \(mulan2URL)"
                 }
             }
 
@@ -911,7 +911,7 @@ extension AIChatViewModel {
                     downloadReport = BrowserDownloadCenter.shared.agentReport(for: sid)
                         ?? "[browser_downloads] This action triggered a native browser file "
                          + "download that is still starting (filename not yet resolved). It will "
-                         + "be saved into /var/minis/workspace/ — do NOT re-download it with "
+                         + "be saved into /var/mulan2/workspace/ — do NOT re-download it with "
                          + "curl/wget; check the workspace or the next browser_use result instead."
                 }
                 if let downloadReport {
@@ -930,7 +930,7 @@ extension AIChatViewModel {
                 resolvedURL = copy.url
                 networkImageError = copy.error
             } else {
-                resolvedURL = await resolveMinisPath(pathArg)
+                resolvedURL = await resolveMulan2Path(pathArg)
             }
             ctLogger.info("[read_image] pathArg=\(pathArg) resolvedURL=\(resolvedURL?.path ?? "nil") exists=\(resolvedURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)")
             if let resolvedURL {
@@ -950,12 +950,12 @@ extension AIChatViewModel {
                 let resizedW = inference.resizedW
                 let resizedH = inference.resizedH
 
-                if pathArg.hasPrefix("/var/minis/") {
+                if pathArg.hasPrefix("/var/mulan2/") {
                     toolImageLinuxPath = pathArg
-                } else if pathArg.hasPrefix("minis://") {
-                    let tail = String(pathArg.dropFirst("minis://".count))
+                } else if pathArg.hasPrefix("mulan2://") {
+                    let tail = String(pathArg.dropFirst("mulan2://".count))
                     if !tail.isEmpty {
-                        toolImageLinuxPath = "/var/minis/\(tail)"
+                        toolImageLinuxPath = "/var/mulan2/\(tail)"
                     }
                 }
 
@@ -1216,7 +1216,7 @@ extension AIChatViewModel {
             // [T-image-gate #412] When the result carried an image to the model,
             // the snapshot stores THAT image (the gate's output): a restart
             // resends the snapshot, and it must be the bytes the live turn sent.
-            // The original screenshot stays in browser/ (minis_url) for viewing.
+            // The original screenshot stays in browser/ (mulan2_url) for viewing.
             if let imagePath = (msgIdx < messages.count && blockIdx < messages[msgIdx].blocks.count)
                 ? messages[msgIdx].blocks[blockIdx].imageFilePath : nil,
                let imageData = toolImageData ?? (try? Data(contentsOf: URL(fileURLWithPath: imagePath))),
@@ -1339,7 +1339,7 @@ extension AIChatViewModel {
             ctLogger.info("♻️[OffloadReadback] file_read id:\(tu.id.prefix(8)) returned offload-store content — truncated WITHOUT writing a second copy")
         } else if toolOutput.count > maxToolResultLength {
             let offloadResult = offloadToolOutput(toolOutput, toolName: tu.name, toolId: tu.id)
-            let offloadMinisURL = linuxPathToMinisURL(offloadResult.linuxPath)
+            let offloadMulan2URL = linuxPathToMulan2URL(offloadResult.linuxPath)
             let truncatedBody: String
             if tu.name == "shell_execute" || tu.name == "browser_use" {
                 let halfLen = maxToolResultLength / 2
@@ -1351,7 +1351,7 @@ extension AIChatViewModel {
             }
             finalOutput = truncatedBody
                 + "\n\n[OUTPUT TRUNCATED] Full output (\(toolOutput.count) chars) saved to: \(offloadResult.linuxPath)"
-                + (offloadMinisURL.map { "\nminis_url: \($0)" } ?? "")
+                + (offloadMulan2URL.map { "\nmulan2_url: \($0)" } ?? "")
                 + "\nUse file_read tool to read the complete output."
         } else {
             finalOutput = toolOutput
@@ -1457,17 +1457,17 @@ extension AIChatViewModel {
     }
 
     /// browser_use: writes the ORIGINAL screenshot to the session's browser dir
-    /// (the file `minis_url` points at) and returns its Linux path.
+    /// (the file `mulan2_url` points at) and returns its Linux path.
     static func writeBrowserScreenshotCopy(_ data: Data, sessionId: String?) -> String {
         let timestamp = Int(Date().timeIntervalSince1970)
         let screenshotFilename = "screenshot_\(timestamp).jpg"
         let sid = sessionId ?? "unknown"
-        let persistDir = Self.minisBrowserPersistentDir(for: sid)
+        let persistDir = Self.mulan2BrowserPersistentDir(for: sid)
         let fm = FileManager.default
         try? fm.createDirectory(at: persistDir, withIntermediateDirectories: true)
         let persistPath = persistDir.appendingPathComponent(screenshotFilename)
         try? data.write(to: persistPath)
-        return "\(Self.minisBrowserLinuxDir)/\(screenshotFilename)"
+        return "\(Self.mulan2BrowserLinuxDir)/\(screenshotFilename)"
     }
 
     struct ReadImageInference {
@@ -1533,7 +1533,7 @@ extension AIChatViewModel {
     /// nothing exists there.
     nonisolated static func readImageFailureText(pathArg: String, resolved: Bool, fileSize: Int?) -> String {
         guard resolved else {
-            return "Error: '\(pathArg)' is not a readable Minis path. Use a path under /var/minis/ (e.g. /var/minis/workspace/chart.png) or a minis:// URL."
+            return "Error: '\(pathArg)' is not a readable Mulan2 path. Use a path under /var/mulan2/ (e.g. /var/mulan2/workspace/chart.png) or a mulan2:// URL."
         }
         guard let size = fileSize else {
             return "Error: No file at '\(pathArg)'. If a command in this same turn creates it, read it in the next turn after that command has finished."

@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator+Snapshot.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  applySnapshot: builds MessageListItems from the messages and applies the
 //  diffable snapshot (ids, reconfigures, height seeding, scroll pinning).
@@ -8,7 +8,7 @@
 //
 //  Seam: one `extension CollectionViewMessageListV3.Coordinator`. Members keep
 //  the 8-space indent of the class body they came from, so text searches and
-//  the source-pinning tests in MinisTests/Standalone still match. Stored state
+//  the source-pinning tests in Mulan2Tests/Standalone still match. Stored state
 //  is declared in MessageListV3Coordinator.swift (search "Stored state of
 //  +Snapshot" there, or the prelude at the top of the class).
 //
@@ -27,7 +27,7 @@ private typealias Section = CollectionViewMessageListV3.Section
 
 extension CollectionViewMessageListV3.Coordinator {
 
-        /// The actual `.minisAttachmentSizeChanged` work, run at most once per
+        /// The actual `.mulan2AttachmentSizeChanged` work, run at most once per
         /// runloop tick with every URL that arrived in that tick.
         private func handleAttachmentSizeChanged(coalescedUrls: [String]) {
             let alog = AppLogger(category: "AttachmentSize")
@@ -247,7 +247,7 @@ extension CollectionViewMessageListV3.Coordinator {
 
             // Subscribe to thinking block toggle notifications (once)
             if attachmentSizeChangedSub == nil {
-                attachmentSizeChangedSub = NotificationCenter.default.publisher(for: .minisAttachmentSizeChanged)
+                attachmentSizeChangedSub = NotificationCenter.default.publisher(for: .mulan2AttachmentSizeChanged)
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] notification in
                         // [T-ios-image-squish-probe §2] Coalesce a same-tick
@@ -274,7 +274,7 @@ extension CollectionViewMessageListV3.Coordinator {
             }
 
             if attachMountSub == nil {
-                attachMountSub = NotificationCenter.default.publisher(for: .minisUserAttachmentsMounted)
+                attachMountSub = NotificationCenter.default.publisher(for: .mulan2UserAttachmentsMounted)
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] notification in
                         let alog = AppLogger(category: "AttachMount")
@@ -1335,7 +1335,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 // which does not change when a block is appended, so the diff is
                 // empty for it and UIKit never re-configures the cell (same
                 // mechanism as gap 1 in cd50865c). The footer therefore keeps the
-                // TALLER height it measured while "Minis is thinking…" was
+                // TALLER height it measured while "Mulan2 is thinking…" was
                 // showing, and once the first tool block lands the indicator
                 // disappears but the reserved space does not — the blank strip
                 // above the tool row that the user reported. It healed only on

@@ -44,7 +44,7 @@ extension Notification.Name {
     /// caches so cells re-measure. notification.object is the source URL
     /// string (for logging only — handler invalidates all visible cells).
     /// [T-attachment-size-invalidate 2026-05-21]
-    static let minisAttachmentSizeChanged = Notification.Name("minisAttachmentSizeChanged")
+    static let mulan2AttachmentSizeChanged = Notification.Name("mulan2AttachmentSizeChanged")
     /// Posted from a tool capsule's long-press menu "Re-run from here".
     /// userInfo["blockId"] is the AssistantBlock.id (UUID) of the tapped
     /// tool_use. The active AIChatView listens, maps the block to its
@@ -58,7 +58,7 @@ extension Notification.Name {
     /// locally — either by the user editing in MemoryManagementView, by
     /// memory_write tool, or by an inbound iCloud sync merge. Observers
     /// can use this to refresh their in-memory snapshot of memory files.
-    static let memoryFilesDidChange = Notification.Name("com.openminis.app.memoryFilesDidChange")
+    static let memoryFilesDidChange = Notification.Name("com.mulan2.app.memoryFilesDidChange")
 }
 
 extension Notification.Name {
@@ -82,7 +82,7 @@ extension Notification.Name {
     /// stale height for the rest of the turn — the bubble truncates to one
     /// line with the tile seemingly detached above it. The Coordinator's
     /// handler breaks the chain with a TARGETED invalidation of that one cell.
-    static let minisUserAttachmentsMounted = Notification.Name("minisUserAttachmentsMounted")
+    static let mulan2UserAttachmentsMounted = Notification.Name("mulan2UserAttachmentsMounted")
 }
 
 extension Notification.Name {

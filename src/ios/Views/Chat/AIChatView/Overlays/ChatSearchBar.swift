@@ -1,6 +1,6 @@
 //
 //  ChatSearchBar.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  [T-in-chat-search] The bar "Search in Chat" opens under the navigation
 //  bar: query field, "3/12" counter, previous (older) / next (newer), Done.

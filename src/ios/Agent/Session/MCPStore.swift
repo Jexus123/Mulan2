@@ -1,13 +1,13 @@
 //
 //  MCPStore.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Manages MCP (Model Context Protocol) server configurations: CRUD, JSON
 //  import, per-session overrides, and Top-20 system-prompt injection.
 //
-//  The server list lives in MinisConfig/mcp-servers/servers.json (mcpServers
+//  The server list lives in Mulan2Config/mcp-servers/servers.json (mcpServers
 //  object form, Claude-Desktop compatible), bind-mounted into the guest at
-//  /var/minis/mcp-servers — the SAME file the in-guest `minis-mcp-cli`
+//  /var/mulan2/mcp-servers — the SAME file the in-guest `mulan2-mcp-cli`
 //  reads/writes, so the two co-read/write it. Session-override metadata reuses
 //  the skills.db SQLite file via an `mcp_session_overrides` table (mirrors
 //  SkillStore's session_skill_overrides).
@@ -52,8 +52,8 @@ struct MCPServerConfig: Codable, Identifiable, Hashable {
     var args: [String]?
     var env: [String: String]?
     /// Per-server startup/handshake timeout in seconds for a STDIO server's
-    /// first MCP `initialize` (Minis config, not MCP protocol). Enforcement
-    /// lives entirely in the in-guest `minis-mcp-cli` daemon; the native layer
+    /// first MCP `initialize` (Mulan2 config, not MCP protocol). Enforcement
+    /// lives entirely in the in-guest `mulan2-mcp-cli` daemon; the native layer
     /// only round-trips the field so an edit/import/export never drops it.
     /// Optional: absent means the daemon default (60s). [T-mcp-startup-timeout]
     var startupTimeoutSeconds: Int?
@@ -110,18 +110,18 @@ final class MCPStore: ObservableObject {
 
     // MARK: - Paths
 
-    /// Host path of the guest's /var/minis/mcp-servers/servers.json. Lives in
-    /// the MinisConfig persistent dir (same mechanism as skills/shared/memory:
+    /// Host path of the guest's /var/mulan2/mcp-servers/servers.json. Lives in
+    /// the Mulan2Config persistent dir (same mechanism as skills/shared/memory:
     /// the guest path is a bind mount / symlink onto this dir — see the static
     /// mount tables in ISHExecutionCoordinator.performMount and
-    /// ensureMinisSymlinks). NOT minisAppGroupRoot: servers.json carries
+    /// ensureMulan2Symlinks). NOT mulan2AppGroupRoot: servers.json carries
     /// credentials and must never surface in iOS Files.
     private var serversFileURL: URL { Self.syncFileURL }
 
     /// Host path of the guest's servers.json, as a static for the sync layer
     /// (P4) which runs off the MainActor. Same file as `serversFileURL`.
     nonisolated static var syncFileURL: URL {
-        AIChatViewModel.minisMcpServersPersistentDir.appendingPathComponent("servers.json")
+        AIChatViewModel.mulan2McpServersPersistentDir.appendingPathComponent("servers.json")
     }
 
     /// Pre-mount-mechanism location: a real file inside the rootfs data tree
@@ -129,12 +129,12 @@ final class MCPStore: ObservableObject {
     /// that motivated the move). Kept only for one-time migration.
     nonisolated private static var legacyServersFileURL: URL {
         AppDirectories.documents
-            .appendingPathComponent("alpine-rootfs/data/var/minis/mcp-servers", isDirectory: true)
+            .appendingPathComponent("alpine-rootfs/data/var/mulan2/mcp-servers", isDirectory: true)
             .appendingPathComponent("servers.json")
     }
 
     /// One-time migration of servers.json from the rootfs data tree into the
-    /// MinisConfig persistent dir. Runs before load() on every launch; no-op
+    /// Mulan2Config persistent dir. Runs before load() on every launch; no-op
     /// once migrated. Guards with lstat: after the mount layer has run, the
     /// old parent is a symlink onto the NEW dir, and copying through it would
     /// be self-copy. copyItem preserves the modification date, which is the
@@ -169,7 +169,7 @@ final class MCPStore: ObservableObject {
             try fm.copyItem(at: oldURL, to: newURL)
             // Remove the old file so the mount layer's real-dir migration
             // doesn't find a stale duplicate; the dir itself is replaced with
-            // a symlink by ensureMinisSymlinks/performMount.
+            // a symlink by ensureMulan2Symlinks/performMount.
             try? fm.removeItem(at: oldURL)
             let attrs = (try? fm.attributesOfItem(atPath: newURL.path)) ?? [:]
             let size = attrs[.size] as? Int ?? 0
@@ -189,7 +189,7 @@ final class MCPStore: ObservableObject {
     /// Reuse the skills.db file for the mcp_session_overrides table.
     private var dbPath: String {
         let library = AppDirectories.library
-        return library.appendingPathComponent("MinisChat/skills.db").path
+        return library.appendingPathComponent("Mulan2Chat/skills.db").path
     }
 
     // MARK: - Database (session overrides)
@@ -246,7 +246,7 @@ final class MCPStore: ObservableObject {
         return sqlite3_column_int(stmt, 0) != 0
     }
 
-    // MARK: - servers.json (co-read/write with minis-mcp-cli)
+    // MARK: - servers.json (co-read/write with mulan2-mcp-cli)
 
     /// The on-disk JSON shape: { "mcpServers": { "<name>": {...} } }
     private struct ServersFile: Codable {
@@ -266,7 +266,7 @@ final class MCPStore: ObservableObject {
         var command: String?
         var args: [String]?
         var env: [String: String]?
-        var startupTimeoutSeconds: Int?   // Minis STDIO startup timeout; round-tripped verbatim
+        var startupTimeoutSeconds: Int?   // Mulan2 STDIO startup timeout; round-tripped verbatim
     }
 
     func load() {
@@ -666,7 +666,7 @@ final class MCPStore: ObservableObject {
         }.prefix(Self.maxMetadataCount)
         let maxNoteLength = 200   // same cap as SkillStore.skillPromptFragment
 
-        var lines = "Available MCP Servers (use minis-mcp-cli to discover and call):\n"
+        var lines = "Available MCP Servers (use mulan2-mcp-cli to discover and call):\n"
         for s in selected {
             var note = s.note ?? ""
             if note.count > maxNoteLength {
@@ -678,17 +678,17 @@ final class MCPStore: ObservableObject {
                 lines += "- \(s.id): \(note)\n"
             }
         }
-        lines += "\nTo use: run `minis-mcp-cli tools <server>` to see available tools,\n"
-        lines += "then `minis-mcp-cli call <server> <tool> [args]` to invoke."
+        lines += "\nTo use: run `mulan2-mcp-cli tools <server>` to see available tools,\n"
+        lines += "then `mulan2-mcp-cli call <server> <tool> [args]` to invoke."
         // Agent-facing guidance on the runtime env placeholder; English-only,
         // not localized (this is prompt text, never shown in the UI).
-        lines += "\nWhen adding or modifying an MCP server config (via minis-mcp-cli add / the UI), use $$VARNAME in env/headers/url values as a placeholder resolved at runtime from the system/App environment variables — do not hardcode secrets; reference an existing App environment variable as $$NAME."
+        lines += "\nWhen adding or modifying an MCP server config (via mulan2-mcp-cli add / the UI), use $$VARNAME in env/headers/url values as a placeholder resolved at runtime from the system/App environment variables — do not hardcode secrets; reference an existing App environment variable as $$NAME."
         return lines
     }
 
     // MARK: - Tools refresh (native → in-guest CLI) [T-mcp-tools-refresh]
 
-    /// One tool row from `minis-mcp-cli tools --refresh`.
+    /// One tool row from `mulan2-mcp-cli tools --refresh`.
     struct MCPToolInfo: Identifiable, Hashable {
         var id: String { name }
         let name: String
@@ -710,10 +710,10 @@ final class MCPStore: ObservableObject {
     }
 
     /// Force-reconnect + re-list a server's tools via the in-guest CLI
-    /// (`minis-mcp-cli refresh <name>`), so tools the remote added after the
+    /// (`mulan2-mcp-cli refresh <name>`), so tools the remote added after the
     /// last connect show up without restarting anything. The synthetic
     /// sessionId gives the coordinator a mount context; the static mount layer
-    /// it initializes includes /var/minis/mcp-servers.
+    /// it initializes includes /var/mulan2/mcp-servers.
     func refreshTools(server: String) async throws -> [MCPToolInfo] {
         guard ISHKernel.shared.isBooted else { throw ToolsRefreshError.kernelNotBooted }
         // Shell-quote the name defensively (names are also file keys, but a
@@ -721,7 +721,7 @@ final class MCPStore: ObservableObject {
         let quoted = "'" + server.replacingOccurrences(of: "'", with: "'\\''") + "'"
         let result = try await ISHExecutionCoordinator.shared.execute(
             sessionId: "mcp-settings",
-            command: "minis-mcp-cli refresh \(quoted)",
+            command: "mulan2-mcp-cli refresh \(quoted)",
             timeout: 120,
             lineCallback: { _ in },
             pidCallback: { _ in }
@@ -903,7 +903,7 @@ final class MCPStore: ObservableObject {
         AppLogger(category: "MCPStore").info("[Sync] applied MCPServerItem deletion '\(name)'")
     }
 
-    /// Detect edits that bypassed the CRUD paths (in-guest minis-mcp-cli
+    /// Detect edits that bypassed the CRUD paths (in-guest mulan2-mcp-cli
     /// writes servers.json directly). Called by SyncDirtyScanner when the
     /// file mtime moves. Compares current semantic fingerprints against the
     /// persisted last-synced set:

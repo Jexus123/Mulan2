@@ -32,7 +32,7 @@ struct AgentCallback: Equatable {
     enum Kind: String {
         case progress
         case finished
-        /// [T-scheduled-task-card] A scheduled job (`minis-scheduled` loop /
+        /// [T-scheduled-task-card] A scheduled job (`mulan2-scheduled` loop /
         /// cron / once / on-completion) landing its prompt in a conversation.
         ///
         /// Same envelope, different origin: this is not an agent reporting

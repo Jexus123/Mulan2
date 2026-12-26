@@ -1,6 +1,6 @@
 //
 //  FloatingMediaSessionStore.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] M4: who owns a video's AVPlayer.
 //

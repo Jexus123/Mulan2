@@ -1,6 +1,6 @@
 //
 //  PendingAskJump.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  [FEAT-261030-09] "Questions waiting" button: the chat's user_ask cards
 //  still waiting for an answer, counted, and a tap that walks to them -

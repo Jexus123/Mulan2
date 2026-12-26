@@ -1,6 +1,6 @@
 //
 //  SkillsManagementView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Settings-level skill management: list, import, edit, delete.
 //
@@ -149,7 +149,7 @@ struct SkillsManagementView: View {
                     Button {
                         showSkillsBrowser = true
                     } label: {
-                        Label(AppLocalized("Minis Skills"), systemImage: "globe")
+                        Label(AppLocalized("Mulan2 Skills"), systemImage: "globe")
                     }
                     // Skill iCloud sync is wired through SyncV2; hide the
                     // force-sync entry entirely when the user has the
@@ -173,7 +173,7 @@ struct SkillsManagementView: View {
         .fullScreenCover(isPresented: $showSkillsBrowser, onDismiss: {
             store.reload()
         }) {
-            MinisSkillsBrowserView()
+            Mulan2SkillsBrowserView()
         }
         .overlay(alignment: .top) {
             if let msg = toastMessage {
@@ -510,7 +510,7 @@ private struct SettingsActionIcon: View {
 
 // MARK: - Skill Detail View
 
-/// [FEAT-261107-01] (OpenMinis#531) A visible note when a skill's
+/// [FEAT-261107-01] (Mulan2#531) A visible note when a skill's
 /// description or triggers are longer than what the model is shown
 /// (`SkillPromptText` limits): the current length over the limit, and - on
 /// the detail page - that the part past it never reaches the model.
@@ -1071,18 +1071,18 @@ private struct SkillFileDetailView: View {
             // [FIX-261104-33] Confirm the write, as the GLOBAL.md editor does.
             // The editor stays open and only the Save button disappears, which
             // users read as "nothing happened".
-            MinisToast.show(AppLocalized("Saved"))
+            Mulan2Toast.show(AppLocalized("Saved"))
         } catch {
             saveError = error.localizedDescription
         }
     }
 }
 
-// MARK: - Minis Skills Browser
+// MARK: - Mulan2 Skills Browser
 
 import WebKit
 
-struct MinisSkillsBrowserView: View {
+struct Mulan2SkillsBrowserView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var coordinator = SkillBrowserCoordinator()
 
@@ -1103,7 +1103,7 @@ struct MinisSkillsBrowserView: View {
                     .animation(.spring(response: 0.3), value: coordinator.hudState)
                 }
             }
-            .navigationTitle("Minis Skills")
+            .navigationTitle("Mulan2 Skills")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -1285,13 +1285,13 @@ private struct SkillBrowserWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         // Use mobile UA so GitHub serves mobile-friendly pages with standard URL routing
-        config.applicationNameForUserAgent = "MinisApp Mobile Safari"
+        config.applicationNameForUserAgent = "Mulan2App Mobile Safari"
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
         webView.allowsBackForwardNavigationGestures = true
         // KVO to track URL changes (GitHub SPA uses pushState)
         context.coordinator.observe(webView)
-        if let url = URL(string: "https://github.com/OpenMinis/MinisSkills") {
+        if let url = URL(string: "https://github.com/cedrickfavour2000-source/Mulan2") {
             webView.load(URLRequest(url: url))
         }
         return webView
@@ -1312,7 +1312,7 @@ private struct SkillBrowserWebView: NSViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
         webView.allowsBackForwardNavigationGestures = true
         context.coordinator.observe(webView)
-        if let url = URL(string: "https://github.com/OpenMinis/MinisSkills") {
+        if let url = URL(string: "https://github.com/cedrickfavour2000-source/Mulan2") {
             webView.load(URLRequest(url: url))
         }
         return webView

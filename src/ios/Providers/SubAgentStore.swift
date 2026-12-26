@@ -32,7 +32,7 @@ private let logger = AppLogger(category: "SubAgentStore")
 /// ## Shape
 ///
 /// Modelled on `EnvVarStore`: a `@MainActor` singleton over one atomic JSON
-/// file in `Library/MinisChat`, publishing its list, emitting per-item
+/// file in `Library/Mulan2Chat`, publishing its list, emitting per-item
 /// `markDirty` on every mutation. Sync is per-record (`SubAgentV3`) rather than
 /// whole-file, so two devices editing different agents merge as a natural union
 /// instead of one overwriting the other.
@@ -54,7 +54,7 @@ final class SubAgentStore: ObservableObject {
 
     init() {
         let libraryURL = AppDirectories.library
-        let baseURL = libraryURL.appendingPathComponent("MinisChat", isDirectory: true)
+        let baseURL = libraryURL.appendingPathComponent("Mulan2Chat", isDirectory: true)
         try? FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
         self.fileURL = baseURL.appendingPathComponent("sub-agents.json")
         if ProtectedFile.read(fileURL).isUnreadable {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// [OpenMinis/OpenMinis#548] The import preview of Settings › Environment
+/// [cedrickfavour2000-source/Mulan2#548] The import preview of Settings › Environment
 /// Variables: what a pasted text or a picked `.env` / JSON file would change,
 /// row by row, before anything is written (src/shared/envvars/import-spec.md
 /// §6, §7). Values stay masked (EnvVarRedactor.mask) until the eye is tapped.
@@ -187,7 +187,7 @@ struct EnvVarImportPreview: View {
             case .identical: return (AppLocalized("Same", comment: "Env var import status"), .secondary)
             case .invalidKey: return (AppLocalized("Invalid name", comment: "Env var import status"), .red)
             case .invalidValue: return (AppLocalized("Invalid value", comment: "Env var import status"), .red)
-            case .sanitized: return (AppLocalized("Minis does not support multi-line values", comment: "Env var import status"), .red)
+            case .sanitized: return (AppLocalized("Mulan2 does not support multi-line values", comment: "Env var import status"), .red)
             case .empty: return (AppLocalized("Empty value", comment: "Env var import status"), .secondary)
             case .duplicateInFile: return (AppLocalized("Repeated below", comment: "Env var import status"), .secondary)
             }

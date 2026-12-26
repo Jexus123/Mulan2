@@ -1,6 +1,6 @@
 //
 //  MicButton.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  The composer's mic button: starts voice input on touch release (finger
 //  lift) so a brushing touch does not activate it.

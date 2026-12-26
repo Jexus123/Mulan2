@@ -1,6 +1,6 @@
 //
 //  FloatingWindowStore.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] In-app floating windows ("PiP inside the app"): a web
 //  page, an image, a video or an audio bar shrunk into a small window that
@@ -234,15 +234,15 @@ final class FloatingWindowStore: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
     private var lastEnabled = FloatingWindowSettings.isEnabled
 
-    /// Creates the store at app launch (MinisApp.init), so the background
+    /// Creates the store at app launch (Mulan2App.init), so the background
     /// float handler below exists before any chat page does.
     static func installAtLaunch() { _ = shared }
 
     private init() {
-        // `minis-open --float` from a chat that is not on screen: the window
+        // `mulan2-open --float` from a chat that is not on screen: the window
         // is registered unseen for that chat (badge in the list) instead of
         // popping up over the chat the user is reading.
-        MinisOpenURLBroker.shared.deferredFloatHandler = { request in
+        Mulan2OpenURLBroker.shared.deferredFloatHandler = { request in
             MainActor.assumeIsolated {
                 guard FloatingWindowSettings.isEnabled,
                       let content = FloatingContentFactory.content(for: request.url,
@@ -303,7 +303,7 @@ final class FloatingWindowStore: ObservableObject {
 
     /// Opens `content` in a new window owned by `sessionKey`, as its icon
     /// ([G7]: every entry point - pull to float, the Float buttons, a
-    /// message's "Floating Window", `minis-open --float`, `apple-player play
+    /// message's "Floating Window", `mulan2-open --float`, `apple-player play
     /// --float` - lands on the icon; a tap expands it). Shown at once when
     /// that chat is on screen, otherwise kept until it is. Returns nil (and
     /// closes the content) when floating windows are turned off.

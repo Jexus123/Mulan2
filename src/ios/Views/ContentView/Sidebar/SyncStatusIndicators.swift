@@ -1,6 +1,6 @@
 //
 //  SyncStatusIndicators.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Sync feedback on the home screen: the rotating "syncing" title indicator
 //  and the Force Sync confirmation banner.

@@ -1,6 +1,6 @@
 //
 //  ChatColors.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  ChatColors: the chat UI's color palette (system colors, light / dark).
 //

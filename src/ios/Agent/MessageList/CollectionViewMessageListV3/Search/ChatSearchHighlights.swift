@@ -1,6 +1,6 @@
 //
 //  ChatSearchHighlights.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  [T-in-chat-search] How search highlights reach the cells without touching
 //  the list.
@@ -14,7 +14,7 @@
 //    ChatSearchController --apply/setCurrent--> ChatSearchHighlightCenter
 //        --token(for: key).state--> SearchHighlightText (SwiftUI Text rows)
 //                                 \-> SelectableMarkdownTextView (TextKit,
-//                                     draws in MinisLayoutManager)
+//                                     draws in Mulan2LayoutManager)
 //
 //  The center reaches a cell through the `chatSearchHighlights` environment
 //  value, injected by the list's cell configuration (a UIHostingConfiguration

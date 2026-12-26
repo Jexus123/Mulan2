@@ -171,7 +171,7 @@ enum NetworkSessionFactory {
 
     /// Header that carries the tag from an outer session to the inner session
     /// a URLProtocol opens (Anthropic HTTP clients); stripped before sending.
-    static let tagHeader = "X-Minis-Net-Tag"
+    static let tagHeader = "X-Mulan2-Net-Tag"
 
     // MARK: - Ambient tag
 

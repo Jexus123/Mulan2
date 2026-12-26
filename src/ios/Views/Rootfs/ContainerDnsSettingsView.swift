@@ -105,7 +105,7 @@ struct ContainerNetworkSection: View {
     /// host file bind-mounted as /etc/resolv.conf.
     private func refreshInUse() {
         let url = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MinisChat/dns/resolv.conf")
+            .appendingPathComponent("Mulan2Chat/dns/resolv.conf")
         let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         inUse = text.split(separator: "\n")
             .filter { $0.hasPrefix("nameserver ") }

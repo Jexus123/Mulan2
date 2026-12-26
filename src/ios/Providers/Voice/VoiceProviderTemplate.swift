@@ -510,7 +510,7 @@ struct ProviderTemplate: Identifiable {
                        mockModels: [
                         LLMModel(id: "bigmodel", displayName: "Doubao ASR (bigmodel)",
                                  provider: "doubao", modalityOverride: .audioInput),
-                        // [FIX-261104-30, OpenMinis#468] Model 2.0 resources that newly
+                        // [FIX-261104-30, Mulan2#468] Model 2.0 resources that newly
                         // opened accounts get; the id is sent as X-Api-Resource-Id to
                         // the same flash endpoint, which served both on a live account
                         // (voice_pack/doubao/FINDINGS_live_tests.md section 2).
@@ -1010,7 +1010,7 @@ enum ProviderEndpointTraits {
 /// wire format.
 ///
 /// Bailian's per-workspace domains (`{WorkspaceId}.cn-beijing.maas.aliyuncs.com`,
-/// OpenMinis#520) do not contain "dashscope". Matching only that word sent them
+/// Mulan2#520) do not contain "dashscope". Matching only that word sent them
 /// to the generic voice provider: its chat ASR posts bare base64, which Bailian
 /// rejects ("The provided URL does not appear to be valid", 400; it wants a
 /// public URL or a `data:` URI), and its ASR model path calls

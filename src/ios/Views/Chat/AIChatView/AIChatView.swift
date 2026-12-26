@@ -1,6 +1,6 @@
 //
 //  AIChatView.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView - the chat page: message list, composer, navigation bar, banners,
 //  sheets and full-screen previews for one session (or a draft / a remote
@@ -27,7 +27,7 @@
 //                           error, notice), error card, DEBUG fork banner
 //        MessagesArea       message list container, scroll buttons, floating
 //                           tool preview, content width
-//        LinkAndDrop        markdown image taps -> gallery, minis:// and web
+//        LinkAndDrop        markdown image taps -> gallery, mulan2:// and web
 //                           link routing, full-screen cover reset, drag & drop
 //        ComposerControls   composer buttons and rows: attachments "+", slash,
 //                           read-aloud, language, mic, send, field / waveform,
@@ -61,9 +61,9 @@
 //  - Declarations used from another file are module-internal (they were
 //    `private` while AIChatView was one file); treat them as private to the
 //    chat page. Types used by a single file stay `private` there.
-//  - `minisLogger` is file-private, one copy per file that logs, matching the
+//  - `mulan2Logger` is file-private, one copy per file that logs, matching the
 //    rest of the app (AppLogger only holds its category, so copies are equal).
-//  - Source-scanning tests (MinisTests/Standalone) read every file under
+//  - Source-scanning tests (Mulan2Tests/Standalone) read every file under
 //    Views/Chat/AIChatView/, so code may move between these files freely.
 //
 //  History: until the split all of this was Views/Chat/AIChatView.swift (~7.7k
@@ -83,7 +83,7 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 /// Wrapper that resolves an AIChatViewModel from the cache.
 /// Used as @StateObject so SwiftUI creates it once per AIChatView lifetime,
@@ -113,23 +113,23 @@ final class CachedViewModel: ObservableObject {
             // (T-inbound-message-cached-vm-stale). Cache HIT only —
             // `isNew` already loads from scratch.
             if !isNew, ViewModelCache.shared.consumeStaleFlag(sessionId: sessionId) {
-                minisLogger.info("🔑DRAFT CachedViewModel.init sessionId=\(sessionId) — STALE flag consumed, scheduling reload")
+                mulan2Logger.info("🔑DRAFT CachedViewModel.init sessionId=\(sessionId) — STALE flag consumed, scheduling reload")
                 Task { @MainActor [weak vm = cached] in
                     await vm?.loadSession()
                 }
             }
-            minisLogger.info("🔑DRAFT CachedViewModel.init sessionId=\(sessionId) vm=\(cached.vmInstanceId) isNew=\(isNew)")
+            mulan2Logger.info("🔑DRAFT CachedViewModel.init sessionId=\(sessionId) vm=\(cached.vmInstanceId) isNew=\(isNew)")
         } else if let parked = ViewModelCache.shared.takeParkedNewChat(groupId: initialGroupId) {
-            // [OpenMinis#433] The new chat the user left with unsent text: pick
+            // [Mulan2#433] The new chat the user left with unsent text: pick
             // it up again, text, pasted-text buffer and attachments included.
             self.vm = parked
             self.isNew = true
-            minisLogger.info("🔑DRAFT CachedViewModel.init DRAFT resumed parked vm=\(parked.vmInstanceId)")
+            mulan2Logger.info("🔑DRAFT CachedViewModel.init DRAFT resumed parked vm=\(parked.vmInstanceId)")
         } else {
             let draft = ViewModelCache.shared.createDraft()
             self.vm = draft
             self.isNew = true
-            minisLogger.info("🔑DRAFT CachedViewModel.init DRAFT vm=\(draft.vmInstanceId)")
+            mulan2Logger.info("🔑DRAFT CachedViewModel.init DRAFT vm=\(draft.vmInstanceId)")
         }
         openedWithMessagesSid = !isNew && !vm.messages.isEmpty && !vm.isLoadingSession ? vm.sessionId : nil
         // Forward VM's objectWillChange → this wrapper's objectWillChange
@@ -396,8 +396,8 @@ struct AIChatView: View {
     // [T-browser-download-ux-v2] Downloads panel + "Show in Files" locate target.
     @State var showDownloadsPanel = false
     @State private var locateDownloadTarget: DownloadLocateTarget?
-    /// [T-minis-folder-link] A tapped minis:// link that names a folder.
-    @State var browseMinisFolder: MinisFolderBrowseTarget?
+    /// [T-mulan2-folder-link] A tapped mulan2:// link that names a folder.
+    @State var browseMulan2Folder: Mulan2FolderBrowseTarget?
     /// Total session count snapshot (persisted in DB) — used to decide
     /// whether to show the New-Chat onboarding directory grid. Only the
     /// "first-time, no sessions yet" case shows it; returning users with
@@ -639,7 +639,7 @@ struct AIChatView: View {
     /// Session being edited via the title-pill tap. Drives the SessionEditSheet.
     @State var titlePillEditSession: ChatSession?
     /// Default chat title for sessions without a generated title. Sourced
-    /// from SOUL.md (`name`), falls back to "Minis". Refreshed on .soulMdChanged.
+    /// from SOUL.md (`name`), falls back to "Mulan2". Refreshed on .soulMdChanged.
     @State var soulName: String = SoulDiag.nameForUI("AIChatView.init")
 
     /// True when any sheet or fullScreenCover is presented (suppress auto-focus to avoid keyboard bugs).
@@ -657,9 +657,9 @@ struct AIChatView: View {
     @State var pageLeaveLatch = PageLeaveLatch()
 
 
-    // minis:// link preview sheet state — hoisted from MinisOpenURLHandler so
+    // mulan2:// link preview sheet state — hoisted from Mulan2OpenURLHandler so
     // sheet presentation originates from a stable window-hierarchy root and
-    // plays its slide-up transition correctly. See MinisOpenURLHandler for rationale.
+    // plays its slide-up transition correctly. See Mulan2OpenURLHandler for rationale.
     @State var previewImageFile: URL?
     @State var imageGallery: GalleryPresentation?
     @State var previewVideoFile: URL?
@@ -670,10 +670,10 @@ struct AIChatView: View {
     @State var shareFile: URL?
     @State var safariURL: URL?
     @State var fullBrowserURL: URL?
-    /// Filename to show in the "file missing" alert. Set by `handleMinisURLTap`
-    /// when `resolveMinisFileURL` returns nil for a tapped `minis://` link
+    /// Filename to show in the "file missing" alert. Set by `handleMulan2URLTap`
+    /// when `resolveMulan2FileURL` returns nil for a tapped `mulan2://` link
     /// (file was deleted, the session was pruned, or iCloud hasn't synced yet).
-    @State var missingMinisFileName: String?
+    @State var missingMulan2FileName: String?
 
     var body: some View {
         // [T-ios-chat-body-stack-erase] Type-erase the page's content before
@@ -969,7 +969,7 @@ struct AIChatView: View {
                     // whether a center-spinner report corresponds to
                     // this overlay or some other ProgressView in the
                     // chat.
-                    minisLogger.warning("[SpinnerTrace] isLoadingSession → \(newValue) sid=\(vm.sessionId?.prefix(8) ?? "nil") msgs=\(vm.messages.count)")
+                    mulan2Logger.warning("[SpinnerTrace] isLoadingSession → \(newValue) sid=\(vm.sessionId?.prefix(8) ?? "nil") msgs=\(vm.messages.count)")
                 }
 
             // Full-screen kernel boot overlay
@@ -1116,7 +1116,7 @@ struct AIChatView: View {
                 locateDownloadTarget = DownloadLocateTarget(filename: filename)
             }
         }
-        .sheet(item: $browseMinisFolder) { target in
+        .sheet(item: $browseMulan2Folder) { target in
             NavigationStack {
                 FileBrowserView(rootPath: target.root, initialPath: target.folder, rootLabel: target.label)
             }
@@ -1125,8 +1125,8 @@ struct AIChatView: View {
             if let sid = vm.sessionId {
                 NavigationStack {
                     FileBrowserView(
-                        rootPath: AIChatViewModel.minisWorkspacePersistentDir(for: sid),
-                        rootLabel: "/var/minis/workspace",
+                        rootPath: AIChatViewModel.mulan2WorkspacePersistentDir(for: sid),
+                        rootLabel: "/var/mulan2/workspace",
                         highlightFileName: target.filename
                     )
                 }
@@ -1237,21 +1237,21 @@ struct AIChatView: View {
             Text(AppLocalized("Messages above this point will be compacted into a summary. To undo it later, tap the info button on the divider and choose Revert Compact."))
         }
         .offloadPermissionDialog()
-        .environment(\.openMinisURL, OpenMinisURLAction { url in
-            handleMinisURLTap(url)
+        .environment(\.Mulan2URL, Mulan2URLAction { url in
+            handleMulan2URLTap(url)
         })
         .environment(\.openImageGallery, OpenImageGalleryAction { presentation in
             imageGallery = presentation
         })
         .fullScreenCover(item: $previewImageFile) { fileURL in
-            MinisImageFilePreviewView(fileURL: fileURL)
+            Mulan2ImageFilePreviewView(fileURL: fileURL)
         }
         .alert(
             AppLocalized("File Not Found"),
-            isPresented: Self.presence($missingMinisFileName),
-            presenting: missingMinisFileName
+            isPresented: Self.presence($missingMulan2FileName),
+            presenting: missingMulan2FileName
         ) { _ in
-            Button(AppLocalized("OK"), role: .cancel) { [missing = $missingMinisFileName] in missing.wrappedValue = nil }
+            Button(AppLocalized("OK"), role: .cancel) { [missing = $missingMulan2FileName] in missing.wrappedValue = nil }
         } message: { name in
             Text(AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud."))
         }
@@ -1273,18 +1273,18 @@ struct AIChatView: View {
         .modifier(ChatSearchHostModifier(search: vm.chatSearch, isActive: $isChatSearchActive,
                                          inputFocused: $inputFocused))
         .fullScreenCover(item: $previewVideoFile) { fileURL in
-            MinisVideoFullscreenPlayer(fileURL: fileURL)
+            Mulan2VideoFullscreenPlayer(fileURL: fileURL)
         }
         .sheet(item: $previewAudioFile) { fileURL in
-            MinisAudioPreviewView(fileURL: fileURL)
+            Mulan2AudioPreviewView(fileURL: fileURL)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.hidden)
         }
         .sheet(item: $previewTextFile) { fileURL in
-            MinisTextPreviewView(fileURL: fileURL)
+            Mulan2TextPreviewView(fileURL: fileURL)
         }
         .sheet(item: $previewMarkdownFile) { fileURL in
-            MinisMarkdownPreviewView(fileURL: fileURL, sessionId: vm.sessionId)
+            Mulan2MarkdownPreviewView(fileURL: fileURL, sessionId: vm.sessionId)
         }
         // [T-ios-office-preview-toolbar] Documents (pdf/docx/xlsx/…) present
         // QuickLook itself, full screen - never a QLPreviewController inside a
@@ -1293,10 +1293,10 @@ struct AIChatView: View {
         // by presentDocumentPreview, adds the Floating Window button that the
         // .quickLookPreview modifier used before could not take.
         .sheet(item: $shareFile) { fileURL in
-            MinisShareSheet(url: fileURL)
+            Mulan2ShareSheet(url: fileURL)
         }
         .sheet(item: $safariURL) { url in
-            MinisLinkPreviewView(url: url, browserPool: vm.browserTabPool, onExpand: { _ in
+            Mulan2LinkPreviewView(url: url, browserPool: vm.browserTabPool, onExpand: { _ in
                 let targetURL = url
                 safariURL = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -1305,14 +1305,14 @@ struct AIChatView: View {
             })
         }
         // Auto-present the in-app preview when a shell tool's stdout emits
-        // an OSC MinisOpenURL marker (via /usr/local/bin/minis-open).
+        // an OSC Mulan2OpenURL marker (via /usr/local/bin/mulan2-open).
         //
         // Dispatch by scheme:
         //  - http/https/about: in-chat WKWebView preview. ToolLiveSheet
         //    observes the same broker and takes priority for web URLs when
         //    it is on top (broker.toolSheetVisible).
-        //  - minis://...: chat-resource file preview (image/markdown/html/
-        //    pdf/...). Routed through handleMinisURLTap which already
+        //  - mulan2://...: chat-resource file preview (image/markdown/html/
+        //    pdf/...). Routed through handleMulan2URLTap which already
         //    picks the right sheet by extension. Always dispatched here
         //    because ToolLiveSheet cannot host fullscreen file previews.
         //
@@ -1322,10 +1322,10 @@ struct AIChatView: View {
         //
         // [FEAT-261108-03] The broker only publishes URLs of the chat on
         // screen (or of the terminal, which has no chat); a URL from another
-        // chat waits for that chat (presentDeferredMinisOpenURLs on appear).
-        .onReceive(MinisOpenURLBroker.shared.$pendingURL.dropFirst().compactMap { $0 }) { url in
-            let broker = MinisOpenURLBroker.shared
-            if MinisOpenURLBroker.isWebScheme(url.scheme) {
+        // chat waits for that chat (presentDeferredMulan2OpenURLs on appear).
+        .onReceive(Mulan2OpenURLBroker.shared.$pendingURL.dropFirst().compactMap { $0 }) { url in
+            let broker = Mulan2OpenURLBroker.shared
+            if Mulan2OpenURLBroker.isWebScheme(url.scheme) {
                 // Skip when a topmost host wants to present the web preview
                 // itself: ToolLiveSheet (`toolSheetVisible`) or the
                 // full-screen iSH terminal (`terminalVisible`). Otherwise
@@ -1341,10 +1341,10 @@ struct AIChatView: View {
                 broker.offer(url, ownerSessionId: owner, float: float, activeSessionId: nil)
                 return
             }
-            presentMinisOpenURL(url, float: float)
+            presentMulan2OpenURL(url, float: float)
         }
         .sheet(item: $previewHTMLFile) { fileURL in
-            MinisHTMLPreviewView(fileURL: fileURL, onExpand: { _ in
+            Mulan2HTMLPreviewView(fileURL: fileURL, onExpand: { _ in
                 let targetURL = fileURL
                 previewHTMLFile = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -1359,7 +1359,7 @@ struct AIChatView: View {
             // then lost its file access settings, and ES modules, blocked
             // from file://, never ran: the page stood on its static HTML.
             let wasLocal = url.isFileURL
-            MinisSafariView(url: url, localFile: wasLocal, onCollapse: {
+            Mulan2SafariView(url: url, localFile: wasLocal, onCollapse: {
                 fullBrowserURL = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                     if wasLocal {
@@ -1373,7 +1373,7 @@ struct AIChatView: View {
         .sheet(isPresented: $showFileBrowser) {
             NavigationStack {
                 let base = RootfsManager.shared.dataPath
-                FileBrowserView(rootPath: base, initialPath: base.appendingPathComponent("var/minis"), rootLabel: "/")
+                FileBrowserView(rootPath: base, initialPath: base.appendingPathComponent("var/mulan2"), rootLabel: "/")
             }
         }
         .sheet(isPresented: $showBrowserSheet, onDismiss: {
@@ -1475,7 +1475,7 @@ struct AIChatView: View {
                           stranded.createdAt == stash.createdAt else { return }
                     // Still sitting in the slot → nobody consumed it.
                     ViewModelCache.pendingTransfer = nil
-                    minisLogger.info("[MoveTo] Transfer to \(targetId) was never consumed — restoring content to source session")
+                    mulan2Logger.info("[MoveTo] Transfer to \(targetId) was never consumed — restoring content to source session")
                     if vm.inputText.isEmpty {
                         vm.inputText = movedText
                     } else if !movedText.isEmpty {
@@ -1507,16 +1507,16 @@ struct AIChatView: View {
                 ISHTerminalView(sessionId: vm.sessionId, showCloseButton: true, initCommand: terminalInitCommand)
                     .onAppear {
                         if let sid = vm.sessionId {
-                            minisLogger.info("🔍MOUNT Terminal onAppear — re-mounting minis for session \(sid)")
-                            vm.mountMinis(for: sid)
+                            mulan2Logger.info("🔍MOUNT Terminal onAppear — re-mounting mulan2 for session \(sid)")
+                            vm.mountMulan2(for: sid)
                         } else {
-                            minisLogger.info("🔍MOUNT Terminal onAppear — no sessionId, skipping mount")
+                            mulan2Logger.info("🔍MOUNT Terminal onAppear — no sessionId, skipping mount")
                         }
                     }
             }
         }
         .fullScreenCover(isPresented: $showCamera, onDismiss: {
-            minisLogger.info("[QuickAction] fullScreenCover(camera) onDismiss showCamera=\(showCamera)")
+            mulan2Logger.info("[QuickAction] fullScreenCover(camera) onDismiss showCamera=\(showCamera)")
         }) {
             // AnyView erases the camera sheet's view tree from the
             // outer body's generic chain. Without it, AIChatView.body's
@@ -1537,12 +1537,12 @@ struct AIChatView: View {
             // into separate View structs (v1.10 follow-up).
             AnyView(
                 CameraPicker { image in
-                    minisLogger.info("[QuickAction] CameraPicker onCapture size=\(Int(image.size.width))x\(Int(image.size.height))")
+                    mulan2Logger.info("[QuickAction] CameraPicker onCapture size=\(Int(image.size.width))x\(Int(image.size.height))")
                     vm.addImageAttachment(image)
                 }
                 .ignoresSafeArea()
                 .onAppear {
-                    minisLogger.info("[QuickAction] fullScreenCover(camera) content onAppear — notifying workflow")
+                    mulan2Logger.info("[QuickAction] fullScreenCover(camera) content onAppear — notifying workflow")
                     QuickActionWorkflow.shared.markCoverPresented()
                 }
             )
@@ -1618,10 +1618,10 @@ struct AIChatView: View {
                     vm.addFileAttachment(from: url)
                 }
             case .failure(let error):
-                minisLogger.error("File import failed: \(error.localizedDescription)")
+                mulan2Logger.error("File import failed: \(error.localizedDescription)")
             }
         }
-        // [T-minisurl-wrong-active-session] A draft opened from the UI has
+        // [T-mulan2url-wrong-active-session] A draft opened from the UI has
         // sessionId nil at onAppear; when send() creates the real session,
         // adopt it as the frontmost one here — this view being mounted IS the
         // "user is looking at it" signal that ensureSessionReturningId (also
@@ -1658,13 +1658,13 @@ struct AIChatView: View {
             if let sid = vm.sessionId {
                 SessionBadgeStore.shared.remove(.unread, for: sid)
             }
-            // [OpenMinis#433] Back on screen with a page popped off it: this
+            // [Mulan2#433] Back on screen with a page popped off it: this
             // new chat is in use again, so no other new chat may take it.
             ViewModelCache.shared.unparkNewChat(vm)
             // [T-always-on] This is the chat on screen now.
             AlwaysOnController.shared.chatAppeared(key: vm.sessionId ?? vm.draftId)
             let sinceInit = (CFAbsoluteTimeGetCurrent() - AIChatViewModel.onAppearTimestamp) * 1000
-            minisLogger.info("[SessionLoad] onAppear T+\(String(format: "%.0f", sinceInit))ms isNew=\(cached.isNew) msgs=\(vm.messages.count)")
+            mulan2Logger.info("[SessionLoad] onAppear T+\(String(format: "%.0f", sinceInit))ms isNew=\(cached.isNew) msgs=\(vm.messages.count)")
             // [T-inputbar-stale-across-reentry] Re-arm the leading-edge seed on
             // EVERY appear. AIChatView is keyed `.id(sessionId)` in ContentView,
             // so re-entering the SAME session reuses the same SwiftUI identity
@@ -1686,7 +1686,7 @@ struct AIChatView: View {
             // [FEAT-261108-03] Floating windows show only for the chat on
             // screen; a remote chat has none (its previews stay sheets).
             FloatingWindowStore.shared.chatAppeared(key: isReadOnly ? nil : (vm.sessionId ?? vm.draftId))
-            if !isReadOnly, let sessionId { presentDeferredMinisOpenURLs(for: sessionId) }
+            if !isReadOnly, let sessionId { presentDeferredMulan2OpenURLs(for: sessionId) }
             // Snapshot total session count once so the New-Chat onboarding
             // grid only appears for first-time users (no prior sessions).
             // [T-ios-session-coldload-listsessions-block] Use the bare
@@ -1702,9 +1702,9 @@ struct AIChatView: View {
                     await MainActor.run { totalSessionCount = count }
                 }
             }
-            // [T-minisurl-wrong-active-session] This view (plus the onChange
+            // [T-mulan2url-wrong-active-session] This view (plus the onChange
             // below) is the ONLY writer of activeSessionId: the global means
-            // "session whose chat UI is frontmost", and relative minis://
+            // "session whose chat UI is frontmost", and relative mulan2://
             // resolution depends on it. Background flows (RPC, share, sync)
             // used to write it from loadSession()/ensureSessionReturningId()
             // and steal resolution out from under the visible session.
@@ -1728,7 +1728,7 @@ struct AIChatView: View {
                     // Load session if: (a) VM is freshly created, or (b) cache hit but messages
                     // are empty — this can happen on iOS 16 where NavigationStack may recreate
                     // @StateObject unexpectedly, causing isNew=false but an empty VM.
-                    minisLogger.info("🔄SESSION AIChatView.onAppear loading session \(sessionId) isNew=\(cached.isNew) msgs=\(vm.messages.count)")
+                    mulan2Logger.info("🔄SESSION AIChatView.onAppear loading session \(sessionId) isNew=\(cached.isNew) msgs=\(vm.messages.count)")
                     // [T-ios-session-coldload-listsessions-block] .userInitiated
                     // so the actual session-open work wins the serialized
                     // ChatStore actor queue over background sidebar-refresh
@@ -1744,7 +1744,7 @@ struct AIChatView: View {
                     // but this view appeared before it completed. Wait for it to finish,
                     // then reload if messages are still empty (objectWillChange may have
                     // fired between old and new CachedViewModel subscriptions).
-                    minisLogger.info("🔄SESSION AIChatView.onAppear WAITING for in-flight load session=\(sessionId)")
+                    mulan2Logger.info("🔄SESSION AIChatView.onAppear WAITING for in-flight load session=\(sessionId)")
                     Task {
                         // Wait for the in-flight load to complete (poll at short intervals)
                         for _ in 0..<20 {
@@ -1753,15 +1753,15 @@ struct AIChatView: View {
                         }
                         // If messages are still empty after the load completed, retry
                         if vm.messages.isEmpty && !vm.isLoadingSession {
-                            minisLogger.warning("🔄SESSION AIChatView.onAppear RETRY load — messages still empty after in-flight load for \(sessionId)")
+                            mulan2Logger.warning("🔄SESSION AIChatView.onAppear RETRY load — messages still empty after in-flight load for \(sessionId)")
                             await vm.loadSession()
                         }
                     }
                 } else {
                     let reuseStart = CFAbsoluteTimeGetCurrent()
-                    minisLogger.info("🔄SESSION AIChatView.onAppear REUSING cached vm for \(sessionId) isProcessing=\(vm.isProcessing) msgs=\(vm.messages.count)")
-                    // Remount minis for this session (in case another session took over)
-                    vm.mountMinis(for: sessionId)
+                    mulan2Logger.info("🔄SESSION AIChatView.onAppear REUSING cached vm for \(sessionId) isProcessing=\(vm.isProcessing) msgs=\(vm.messages.count)")
+                    // Remount mulan2 for this session (in case another session took over)
+                    vm.mountMulan2(for: sessionId)
                     // While the user was off this view, an iCloud / LAN
                     // sync may have landed new messages (or applied a
                     // tombstone). reloadMessagesFromDB internally compares
@@ -1781,17 +1781,17 @@ struct AIChatView: View {
                         vm.forceScrollToBottom.send()
                     }
                     let totalElapsed = (CFAbsoluteTimeGetCurrent() - reuseStart) * 1000
-                    minisLogger.info("[SessionLoad] \(sessionId) — REUSE: \(String(format: "%.1f", totalElapsed))ms [mount: \(String(format: "%.1f", mountElapsed)) | msgs: \(vm.messages.count)]")
+                    mulan2Logger.info("[SessionLoad] \(sessionId) — REUSE: \(String(format: "%.1f", totalElapsed))ms [mount: \(String(format: "%.1f", mountElapsed)) | msgs: \(vm.messages.count)]")
                 }
             } else {
-                minisLogger.info("🔄SESSION AIChatView.onAppear nil sessionId — draft mode")
+                mulan2Logger.info("🔄SESSION AIChatView.onAppear nil sessionId — draft mode")
                 // Draft session — auto-focus input for immediate typing
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     guard !hasOverlayPresented, canRunDelayedComposerFocus("draft") else { return }
                     inputFocused = true
                 }
             }
-            minisLogger.info("[Share] AIChatView.onAppear: sessionId=\(sessionId ?? "nil") bufferVersion=\(shareCoordinator.bufferVersion) hasBuffer=\(shareCoordinator.pendingShareBuffer != nil)")
+            mulan2Logger.info("[Share] AIChatView.onAppear: sessionId=\(sessionId ?? "nil") bufferVersion=\(shareCoordinator.bufferVersion) hasBuffer=\(shareCoordinator.pendingShareBuffer != nil)")
             injectPendingShareIfNeeded()
             injectPendingTransferIfNeeded()
             isChatViewVisible = true
@@ -1825,7 +1825,7 @@ struct AIChatView: View {
         }
         .onChange(of: shareCoordinator.bufferVersion) { newVersion in
             // Warm start: user is already in a session when share arrives
-            minisLogger.info("[Share] AIChatView.onChange(bufferVersion)=\(newVersion) sessionId=\(sessionId ?? "nil") draftId=\(draftId ?? "nil") hasBuffer=\(shareCoordinator.pendingShareBuffer != nil)")
+            mulan2Logger.info("[Share] AIChatView.onChange(bufferVersion)=\(newVersion) sessionId=\(sessionId ?? "nil") draftId=\(draftId ?? "nil") hasBuffer=\(shareCoordinator.pendingShareBuffer != nil)")
             injectPendingShareIfNeeded()
         }
         // [T-pop-keyboard-flash-home] Release the keyboard when the pop starts
@@ -1906,13 +1906,13 @@ struct AIChatView: View {
             if let keyWindow, keyWindow.endEditing(true) {
                 AppLogger(category: "InputBarLayout").info("chat onDisappear — released a lingering first responder (would have left a phantom keyboard inset on the window)")
             }
-            // [OpenMinis#433] A new chat left with unsent text keeps it, like
+            // [Mulan2#433] A new chat left with unsent text keeps it, like
             // an existing session does: the next new chat for the same group
             // resumes this VM. No-op once the chat has a session id. Runs after
             // the voice cleanup above so a transcript kept there counts.
             ViewModelCache.shared.parkNewChatIfUnsent(vm, groupId: initialGroupId)
             // Capsule auto-shows whenever audio is loaded — no manual activation needed.
-            minisLogger.info("🔑DRAFT AIChatView.onDisappear vm=\(vm.vmInstanceId) sessionId=\(sessionId ?? "nil") draftId=\(draftId ?? "nil") vm.sessionId=\(vm.sessionId ?? "nil") vm.isProcessing=\(vm.isProcessing)")
+            mulan2Logger.info("🔑DRAFT AIChatView.onDisappear vm=\(vm.vmInstanceId) sessionId=\(sessionId ?? "nil") draftId=\(draftId ?? "nil") vm.sessionId=\(vm.sessionId ?? "nil") vm.isProcessing=\(vm.isProcessing)")
         }
         // [T-voice-bg-fg-gap] Structural immunity: while the voice panel is up
         // and the transcript editor is NOT open, there is no legitimate keyboard

@@ -1,5 +1,5 @@
 #import "CrashSignalHandler.h"
-#import "MinisAppDirectories.h"
+#import "Mulan2AppDirectories.h"
 #import "CrashSignalPolicy.h"
 
 #import <dlfcn.h>
@@ -20,15 +20,15 @@
 // them; without, the calls below compile to nothing.
 // [FIX-261030-07][FIX-261030-08] iOS device only. The header's presence says
 // nothing about the libish a target links: every target sees the same
-// deps/include, but MinisMac links deps/libs/macosx/libish.a (from
+// deps/include, but Mulan2Mac links deps/libs/macosx/libish.a (from
 // deps/ish-macos) and the simulator deps/libs/iphonesimulator/libish.a, and
 // both are gitignored local builds that need not have ish_diag_* - the link
 // failed on each. Only deps/libs/libish.a (iphoneos) is rebuilt with them.
 #if __has_include("kernel/diag.h") && TARGET_OS_IOS && !TARGET_OS_SIMULATOR && !TARGET_OS_MACCATALYST
 #include "kernel/diag.h"
-#define MINIS_ISH_DIAG 1
+#define MULAN2_ISH_DIAG 1
 #else
-#define MINIS_ISH_DIAG 0
+#define MULAN2_ISH_DIAG 0
 #endif
 
 
@@ -180,7 +180,7 @@ static void write_context(int sig, siginfo_t *info, void *ucontext, const char *
     write_str(fd, " si_addr=");
     write_str(fd, htoa_safe(info ? (uintptr_t)info->si_addr : 0, num, sizeof(num)));
     write_str(fd, " sync_fault=");
-    write_str(fd, minis_signal_is_synchronous_fault(sig, info, ucontext) ? "1" : "0");
+    write_str(fd, mulan2_signal_is_synchronous_fault(sig, info, ucontext) ? "1" : "0");
 #if defined(__arm64__)
     if (ucontext) {
         ucontext_t *uc = (ucontext_t *)ucontext;
@@ -220,25 +220,25 @@ static void write_context(int sig, siginfo_t *info, void *ucontext, const char *
 }
 
 /// [FEAT-261027-20] LLM streaming session pool counters, see the header.
-static _Atomic int64_t g_netpool[MinisNetPoolCounterCount];
-static const char *const g_netpoolNames[MinisNetPoolCounterCount] = {
+static _Atomic int64_t g_netpool[Mulan2NetPoolCounterCount];
+static const char *const g_netpoolNames[Mulan2NetPoolCounterCount] = {
     "acq", "hit", "new", "ev_gen", "ev_idle", "ev_life", "ev_fail", "ev_all",
     "retry", "retry_ok", "req_ok", "req_fail", "req_cancel", "size", "inuse",
 };
 
-void minis_netpool_add(MinisNetPoolCounter counter, int64_t delta) {
-    if (counter < 0 || counter >= MinisNetPoolCounterCount) return;
+void mulan2_netpool_add(Mulan2NetPoolCounter counter, int64_t delta) {
+    if (counter < 0 || counter >= Mulan2NetPoolCounterCount) return;
     atomic_fetch_add_explicit(&g_netpool[counter], delta, memory_order_relaxed);
 }
 
-void minis_netpool_set(MinisNetPoolCounter counter, int64_t value) {
-    if (counter < 0 || counter >= MinisNetPoolCounterCount) return;
+void mulan2_netpool_set(Mulan2NetPoolCounter counter, int64_t value) {
+    if (counter < 0 || counter >= Mulan2NetPoolCounterCount) return;
     atomic_store_explicit(&g_netpool[counter], value, memory_order_relaxed);
 }
 
-NSString *minis_netpool_counters(void) {
+NSString *mulan2_netpool_counters(void) {
     NSMutableString *text = [NSMutableString string];
-    for (int i = 0; i < MinisNetPoolCounterCount; i++) {
+    for (int i = 0; i < Mulan2NetPoolCounterCount; i++) {
         long long v = atomic_load_explicit(&g_netpool[i], memory_order_relaxed);
         [text appendFormat:@"%s%s=%lld", i ? " " : "", g_netpoolNames[i], v];
     }
@@ -250,7 +250,7 @@ static void write_netpool(int fd) {
     if (fd < 0) return;
     char num[32];
     write_str(fd, "[net-pool]");
-    for (int i = 0; i < MinisNetPoolCounterCount; i++) {
+    for (int i = 0; i < Mulan2NetPoolCounterCount; i++) {
         long long v = atomic_load_explicit(&g_netpool[i], memory_order_relaxed);
         write_str(fd, " ");
         write_str(fd, g_netpoolNames[i]);
@@ -286,7 +286,7 @@ typedef struct {
 static NetFailSlot g_netFails[kNetFailSlots];
 static _Atomic uint64_t g_netFailCount;
 
-void minis_netpool_note_fail(uint32_t req, int32_t attempt, const char *err, BOOL reused, int32_t uses,
+void mulan2_netpool_note_fail(uint32_t req, int32_t attempt, const char *err, BOOL reused, int32_t uses,
                              int32_t ageMs, int32_t totalMs, BOOL pooled, uint32_t session) {
     uint64_t n = atomic_fetch_add_explicit(&g_netFailCount, 1, memory_order_relaxed);
     NetFailSlot *s = &g_netFails[n % kNetFailSlots];
@@ -478,8 +478,8 @@ static void out_bounded(DiagOut *o, const char *s, size_t max) {
 
 // -- Gauges
 
-static _Atomic int64_t g_diagGauges[MinisDiagGaugeCount];
-static const char *const g_diagGaugeNames[MinisDiagGaugeCount] = {
+static _Atomic int64_t g_diagGauges[Mulan2DiagGaugeCount];
+static const char *const g_diagGaugeNames[Mulan2DiagGaugeCount] = {
     "gate_depth", "url_tasks", "app", "ish_booted", "ish_procs", "shell_off", "guard_pages",
     "guard_mode", "guard_hits_24h",
     "path_ms", "path_f60", "gate_run_ms", "teardown_ms",
@@ -487,15 +487,15 @@ static const char *const g_diagGaugeNames[MinisDiagGaugeCount] = {
     "txn_len", "txn_len_max", "txn_turn_max", "txn_site",
 };
 
-void minis_diag_gauge_set(MinisDiagGauge gauge, int64_t value) {
-    if (gauge < 0 || gauge >= MinisDiagGaugeCount) return;
+void mulan2_diag_gauge_set(Mulan2DiagGauge gauge, int64_t value) {
+    if (gauge < 0 || gauge >= Mulan2DiagGaugeCount) return;
     atomic_store_explicit(&g_diagGauges[gauge], value, memory_order_relaxed);
 }
 
 /// "[gauges] gate_depth=0 url_tasks=2 app=3 ish_booted=1 ish_procs=4 shell_off=0"
 static void out_gauges(DiagOut *o) {
     out_str(o, "[gauges]");
-    for (int i = 0; i < MinisDiagGaugeCount; i++) {
+    for (int i = 0; i < Mulan2DiagGaugeCount; i++) {
         out_str(o, " ");
         out_str(o, g_diagGaugeNames[i]);
         out_str(o, "=");
@@ -513,7 +513,7 @@ static struct {
     char text[kDiagEnvLen];
 } g_diagEnv;
 
-void minis_diag_set_net_env(const char *line) {
+void mulan2_diag_set_net_env(const char *line) {
     uint32_t seq = atomic_load_explicit(&g_diagEnv.seq, memory_order_relaxed);
     uint32_t begin = (seq & 1) ? seq + 2 : seq + 1;
     atomic_store_explicit(&g_diagEnv.seq, begin, memory_order_relaxed);
@@ -551,7 +551,7 @@ typedef struct {
 static DiagEvSlot g_diagEv[kDiagEvSlots];
 static _Atomic uint64_t g_diagEvCount;
 
-void minis_diag_net_event(const char *line) {
+void mulan2_diag_net_event(const char *line) {
     uint64_t n = atomic_fetch_add_explicit(&g_diagEvCount, 1, memory_order_relaxed);
     DiagEvSlot *s = &g_diagEv[n % kDiagEvSlots];
     uint32_t seq = atomic_load_explicit(&s->seq, memory_order_relaxed);
@@ -599,9 +599,9 @@ static void out_net_events(DiagOut *o) {
 // -- Canary registry: its own page, read-only once sealed
 
 enum { kCanaryMax = 24, kCanaryNameLen = 20, kDiagRanges = 8 };
-#define kDiagRegMagic 0x4d494e4953524547ULL   /* "MINISREG" */
+#define kDiagRegMagic 0x4d494e4953524547ULL   /* "MULAN2REG" */
 typedef struct {
-    volatile MinisCanary *at;
+    volatile Mulan2Canary *at;
     uint64_t magic;
     char name[kCanaryNameLen];
 } CanaryEntry;
@@ -638,7 +638,7 @@ typedef struct {
 // -- [FEAT-261107-07] Guard page fail-safe
 //
 // A guard page hit ends the app at the write; if that write is ordinary code
-// running at every launch, Minis could no longer start, and testers cannot
+// running at every launch, Mulan2 could no longer start, and testers cannot
 // reach the switch. So the crash handler counts guard page hits (and only
 // those) in a small file, and the next launch reads it BEFORE the pages are
 // made read-only: two hits within 24 h, or one hit within 10 s of launch
@@ -732,9 +732,9 @@ static DiagReg *g_diagRegA;
 __attribute__((section("__DATA,__mcanary"), used)) static DiagReg *volatile g_diagRegB;
 /// Four canaries in a section of their own (the linker places it; the report
 /// gives each canary's address so where it landed is known).
-__attribute__((section("__DATA,__mcanary"), used)) static volatile MinisCanary g_sectCanary[4] = {
-    { MINIS_CANARY_MAGIC(90), ~MINIS_CANARY_MAGIC(90) }, { MINIS_CANARY_MAGIC(91), ~MINIS_CANARY_MAGIC(91) },
-    { MINIS_CANARY_MAGIC(92), ~MINIS_CANARY_MAGIC(92) }, { MINIS_CANARY_MAGIC(93), ~MINIS_CANARY_MAGIC(93) },
+__attribute__((section("__DATA,__mcanary"), used)) static volatile Mulan2Canary g_sectCanary[4] = {
+    { MULAN2_CANARY_MAGIC(90), ~MULAN2_CANARY_MAGIC(90) }, { MULAN2_CANARY_MAGIC(91), ~MULAN2_CANARY_MAGIC(91) },
+    { MULAN2_CANARY_MAGIC(92), ~MULAN2_CANARY_MAGIC(92) }, { MULAN2_CANARY_MAGIC(93), ~MULAN2_CANARY_MAGIC(93) },
 };
 static _Atomic int64_t g_canaryFirstBadMs;   // ms after seal, 0 = never seen
 static _Atomic uint32_t g_canaryReportedKey;
@@ -761,7 +761,7 @@ static DiagReg *diag_reg_create(void) {
     return r;
 }
 
-void minis_canary_register(volatile MinisCanary *canary, uint64_t magic, const char *name, int arm) {
+void mulan2_canary_register(volatile Mulan2Canary *canary, uint64_t magic, const char *name, int arm) {
     if (!canary) return;
     DiagReg *r = diag_reg_get(NULL);
     if (!r) {
@@ -777,7 +777,7 @@ void minis_canary_register(volatile MinisCanary *canary, uint64_t magic, const c
     strlcpy(e->name, name ? name : "?", sizeof(e->name));
 }
 
-void minis_guard_register(volatile void *page, size_t size, const char *name) {
+void mulan2_guard_register(volatile void *page, size_t size, const char *name) {
     if (!page || size == 0) return;
     DiagReg *r = diag_reg_get(NULL);
     if (!r) {
@@ -792,7 +792,7 @@ void minis_guard_register(volatile void *page, size_t size, const char *name) {
     r->nguards++;
 }
 
-int minis_guard_hit(const void *addr) {
+int mulan2_guard_hit(const void *addr) {
     const DiagReg *r = diag_reg_get(NULL);
     if (!r || !addr) return 0;
     uintptr_t a = (uintptr_t)addr;
@@ -824,7 +824,7 @@ static void diag_core_seal(int ctxFd, int guardsEnabled, const char *build, int 
     for (int i = 0; i < 4; i++) {
         char name[kCanaryNameLen] = "sect.0";
         name[5] = (char)('0' + i);
-        minis_canary_register(&g_sectCanary[i], MINIS_CANARY_MAGIC(90 + i), name, 0);
+        mulan2_canary_register(&g_sectCanary[i], MULAN2_CANARY_MAGIC(90 + i), name, 0);
     }
     const struct mach_header_64 *mh = (const struct mach_header_64 *)_dyld_get_image_header(0);
     r->slide = (uintptr_t)_dyld_get_image_vmaddr_slide(0);
@@ -869,7 +869,7 @@ static void diag_core_seal(int ctxFd, int guardsEnabled, const char *build, int 
             if (mprotect((void *)lo, hi - lo, PROT_READ) == 0) { r->guards[i].armed = 1; r->guardsArmed++; }
         }
     }
-    atomic_store_explicit(&g_diagGauges[MinisDiagGaugeGuardPages], (int64_t)r->guardsArmed, memory_order_relaxed);
+    atomic_store_explicit(&g_diagGauges[Mulan2DiagGaugeGuardPages], (int64_t)r->guardsArmed, memory_order_relaxed);
     r->sealed = 1;
     size_t page = ((sizeof(DiagReg) + (size_t)getpagesize() - 1) & ~((size_t)getpagesize() - 1));
     mprotect(r, page, PROT_READ);
@@ -1134,7 +1134,7 @@ static void out_mem(DiagOut *o, void *ucontext) {
 /// its end instead, within the thread's own stack bounds and strictly upward
 /// (anything else ends the walk), keep the last 24 return addresses, and
 /// print them as image+offset. Reads only memory inside the stack mapping.
-/// "[fpwalk] frames=40211 outermost=24: Minis +0x1a2b ... | SwiftUI +0x..."
+/// "[fpwalk] frames=40211 outermost=24: Mulan2 +0x1a2b ... | SwiftUI +0x..."
 static void out_fpwalk(DiagOut *o, void *ucontext) {
 #if defined(__arm64__)
     ucontext_t *uc = (ucontext_t *)ucontext;
@@ -1312,7 +1312,7 @@ static void out_regions(DiagOut *o, siginfo_t *info, void *ucontext) {
     out_str(o, "\n");
 }
 
-int minis_tlv_state(void) {
+int mulan2_tlv_state(void) {
     const DiagReg *r = diag_reg_get(NULL);
     if (!r || !r->sealed) return -1;
     const uintptr_t *d = (const uintptr_t *)r->tlvStart;
@@ -1327,12 +1327,12 @@ int minis_tlv_state(void) {
 /// there; the writer is the faulting thread)", or nothing.
 static void out_guard_hit(DiagOut *o, siginfo_t *info, void *ucontext) {
     uintptr_t a = info ? (uintptr_t)info->si_addr : 0;
-    int g = minis_guard_hit((const void *)a);
+    int g = mulan2_guard_hit((const void *)a);
 #if defined(__arm64__)
     ucontext_t *uc = (ucontext_t *)ucontext;
     if (!g && uc && uc->uc_mcontext) {
         a = (uintptr_t)uc->uc_mcontext->__es.__far;
-        g = minis_guard_hit((const void *)a);
+        g = mulan2_guard_hit((const void *)a);
     }
 #else
     (void)ucontext;
@@ -1410,10 +1410,10 @@ static void guard_note_hit(siginfo_t *info, void *ucontext) {
     const DiagReg *r = diag_reg_get(NULL);
     if (!r || r->guardHitsFd < 0) return;
     uintptr_t a = info ? (uintptr_t)info->si_addr : 0;
-    int g = minis_guard_hit((const void *)a);
+    int g = mulan2_guard_hit((const void *)a);
 #if defined(__arm64__)
     ucontext_t *uc = (ucontext_t *)ucontext;
-    if (!g && uc && uc->uc_mcontext) { a = (uintptr_t)uc->uc_mcontext->__es.__far; g = minis_guard_hit((const void *)a); }
+    if (!g && uc && uc->uc_mcontext) { a = (uintptr_t)uc->uc_mcontext->__es.__far; g = mulan2_guard_hit((const void *)a); }
 #endif
     if (!g) return;
     GuardHitFile f;
@@ -1440,7 +1440,7 @@ static void guard_note_hit(siginfo_t *info, void *ucontext) {
 /// "[guard-state] mode=on|manual_off|auto_off <reason ...>", every crash.
 static void out_guard_state(DiagOut *o) {
     const DiagReg *r = diag_reg_get(NULL);
-    int64_t mode = atomic_load_explicit(&g_diagGauges[MinisDiagGaugeGuardMode], memory_order_relaxed);
+    int64_t mode = atomic_load_explicit(&g_diagGauges[Mulan2DiagGaugeGuardMode], memory_order_relaxed);
     out_str(o, "[guard-state] mode=");
     out_str(o, mode == 2 ? "auto_off" : (mode == 1 ? "manual_off" : "on"));
     if (r && r->guardReport[0]) { out_str(o, " "); out_bounded(o, r->guardReport, sizeof(r->guardReport) - 1); }
@@ -1486,10 +1486,10 @@ static void out_net_timing(DiagOut *o) {
     struct timeval tv;
     gettimeofday(&tv, NULL);
     int64_t now = (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
-    static const struct { const char *name; MinisDiagGauge gauge; } ago[] = {
-        { " path_ago_ms=", MinisDiagGaugePathChangeMs },
-        { " gate_run_ago_ms=", MinisDiagGaugeGateRunMs },
-        { " teardown_ago_ms=", MinisDiagGaugeTeardownMs },
+    static const struct { const char *name; Mulan2DiagGauge gauge; } ago[] = {
+        { " path_ago_ms=", Mulan2DiagGaugePathChangeMs },
+        { " gate_run_ago_ms=", Mulan2DiagGaugeGateRunMs },
+        { " teardown_ago_ms=", Mulan2DiagGaugeTeardownMs },
     };
     out_str(o, "[net-timing]");
     for (size_t i = 0; i < sizeof(ago) / sizeof(ago[0]); i++) {
@@ -1497,9 +1497,9 @@ static void out_net_timing(DiagOut *o) {
         out_str(o, ago[i].name);
         if (at <= 0) out_str(o, "-");
         else out_dec(o, (long long)(now - at));
-        if (ago[i].gauge == MinisDiagGaugePathChangeMs) {
+        if (ago[i].gauge == Mulan2DiagGaugePathChangeMs) {
             out_str(o, " path_f60=");
-            out_dec(o, (long long)atomic_load_explicit(&g_diagGauges[MinisDiagGaugePathFlips60], memory_order_relaxed));
+            out_dec(o, (long long)atomic_load_explicit(&g_diagGauges[Mulan2DiagGaugePathFlips60], memory_order_relaxed));
         }
     }
     out_str(o, "\n");
@@ -1547,14 +1547,14 @@ static int ctx_fd(void) {
     return -1;
 }
 
-NSString *_Nullable minis_canary_check_report(int64_t minIntervalMs) {
+NSString *_Nullable mulan2_canary_check_report(int64_t minIntervalMs) {
     char buf[2048];
     size_t n = canary_check_text(minIntervalMs, buf, sizeof(buf));
     if (n == 0) return nil;
     return [[NSString alloc] initWithBytes:buf length:n encoding:NSUTF8StringEncoding];
 }
 
-NSString *minis_canary_describe(void) {
+NSString *mulan2_canary_describe(void) {
     char buf[2048];
     DiagOut o = { -1, buf, sizeof(buf), 0 };
     buf[0] = '\0';
@@ -1564,12 +1564,12 @@ NSString *minis_canary_describe(void) {
     return [[NSString alloc] initWithBytes:buf length:o.len encoding:NSUTF8StringEncoding] ?: @"";
 }
 
-MINIS_DIAG_CANARIES(crashsig, 1, 2)
+MULAN2_DIAG_CANARIES(crashsig, 1, 2)
 
 // [FEAT-261107-04] One guard page in a section of its own, placed by the
 // linker next to __mcanary (below Go's __noptrdata, i.e. below the TLV
 // descriptors). The others are in ISHKernel.m (__data and __bss).
-MINIS_DIAG_GUARD_PAGE(sect, "__DATA,__mguard")
+MULAN2_DIAG_GUARD_PAGE(sect, "__DATA,__mguard")
 static NSInteger g_guardPagesArmed;
 /// [INV-261110-02] diag_thread_altstack_install's result for the main thread (-1: not run).
 static NSInteger g_mainAltstack = -1;
@@ -1583,7 +1583,7 @@ static char g_guardHitsPath[1024];
 /// buffer, write() only); the next launch puts it in the crash report with the
 /// context.
 static void write_ish_diag(int fd, int tlvDamaged) {
-#if MINIS_ISH_DIAG
+#if MULAN2_ISH_DIAG
     // [FIX-261107-06] iSH's probe reads its thread-locals (`current`, the
     // thread marker). With a zeroed TLV thunk that read jumps to PC 0 inside
     // this handler, where the signal is blocked, and the kernel ends the app
@@ -1606,7 +1606,7 @@ static void write_crash_record(int sig, siginfo_t *info, void *ucontext, const c
     int fd = ctx_fd();
     if (fd >= 0 && g_ctxFdRestored) write_str(fd, "[diag] ctx_fd=restored (the static copy read <= 2)\n");
     write_diag_early(fd, info, ucontext);
-    int tlvDamaged = minis_tlv_state() == 0;
+    int tlvDamaged = mulan2_tlv_state() == 0;
     if (fd >= 0 && tlvDamaged) write_str(fd, "[diag] tlv_damaged=1: iSH probes skipped (they read thread-locals)\n");
     write_ish_diag(fd, tlvDamaged);
     write_diag_late(fd, info, ucontext);
@@ -1619,7 +1619,7 @@ static void crash_signal_handler(int sig, siginfo_t *info, void *ucontext) {
     // Re-entrancy guard — only prevents recursive signal-in-signal (a crash
     // inside this handler). Skip the work and end the same way.
     if (__sync_val_compare_and_swap(&g_handlingSignal, 0, 1) != 0) {
-        minis_signal_finish(sig, info, ucontext);
+        mulan2_signal_finish(sig, info, ucontext);
         return;
     }
 
@@ -1631,22 +1631,22 @@ static void crash_signal_handler(int sig, siginfo_t *info, void *ucontext) {
     // re-raise only a sent signal (abort(), kill). The old unconditional
     // re-raise turned every fault into `EXC_CRASH` with codes 0 / far 0.
     // ReportCrash and MetricKit still see the crash either way.
-    minis_signal_finish(sig, info, ucontext);
+    mulan2_signal_finish(sig, info, ucontext);
 }
 
 /// [T-crash-signal-refault] Entry point for a handler installed on top of this
 /// one (iSH's JIT recovery handler) to hand over a signal from a thread it does
 /// not own. Records the same context, marked with the caller; does NOT end the
-/// signal - the caller does, with minis_signal_finish().
-void minis_crash_signal_record(int sig, siginfo_t *info, void *ucontext, const char *via) {
+/// signal - the caller does, with mulan2_signal_finish().
+void mulan2_crash_signal_record(int sig, siginfo_t *info, void *ucontext, const char *via) {
     if (__sync_val_compare_and_swap(&g_handlingSignal, 0, 1) != 0) return;
     write_crash_record(sig, info, ucontext, via);
 }
 
 #pragma mark - iSH diagnostic probes  [FEAT-261027-15]
 
-NSString *_Nullable minis_ish_diag_counters(void) {
-#if MINIS_ISH_DIAG
+NSString *_Nullable mulan2_ish_diag_counters(void) {
+#if MULAN2_ISH_DIAG
     char text[2048];
     size_t n = ish_diag_describe(text, sizeof(text));
     return [[NSString alloc] initWithBytes:text length:n encoding:NSUTF8StringEncoding];
@@ -1655,14 +1655,14 @@ NSString *_Nullable minis_ish_diag_counters(void) {
 #endif
 }
 
-void minis_ish_diag_borrow_begin(void) {
-#if MINIS_ISH_DIAG
+void mulan2_ish_diag_borrow_begin(void) {
+#if MULAN2_ISH_DIAG
     ish_diag_borrow_begin();
 #endif
 }
 
-void minis_ish_diag_borrow_end(void) {
-#if MINIS_ISH_DIAG
+void mulan2_ish_diag_borrow_end(void) {
+#if MULAN2_ISH_DIAG
     ish_diag_borrow_end();
 #endif
 }
@@ -1683,7 +1683,7 @@ static void record_exception(NSException *exception, NSString *via) {
     // a log the user can export immediately — the crash file is only surfaced on
     // the NEXT launch, and only if one happens. (2) On macOS the App Store crash
     // report strips `Application Specific Information`, which is exactly where
-    // the NSException reason would otherwise appear: the report for OpenMinis'
+    // the NSException reason would otherwise appear: the report for Mulan2'
     // Mac crashes showed only `_crashOnException:` with no reason at all. This
     // line is the one that makes the next occurrence diagnosable.
     //
@@ -1770,7 +1770,7 @@ static void uncaught_exception_handler(NSException *exception) {
 /// exception, reason and the throw-site stack are available.
 static IMP g_origReportException = NULL;
 
-static void minis_reportException(id self, SEL _cmd, NSException *exception) {
+static void mulan2_reportException(id self, SEL _cmd, NSException *exception) {
     if (exception != nil && exception == g_rethrownByAppKitHook) {
         // Second pass, from the uncaught handler: already recorded.
     } else if (__sync_val_compare_and_swap(&g_handlingException, 0, 1) == 0) {
@@ -1800,7 +1800,7 @@ static void minis_reportException(id self, SEL _cmd, NSException *exception) {
 /// would only log never gets here, so that path is unchanged.
 static IMP g_origCrashOnException = NULL;
 
-static void minis_crashOnException(id self, SEL _cmd, NSException *exception) {
+static void mulan2_crashOnException(id self, SEL _cmd, NSException *exception) {
     if (exception != nil && exception != g_rethrownByAppKitHook && [NSThread isMainThread]) {
         NSLog(@"🛑 [UncaughtException] rethrowing so the crash report keeps the throw stack");
         g_rethrownByAppKitHook = exception;
@@ -1813,10 +1813,10 @@ static void install_appkit_exception_hook(void) {
     Class app = NSClassFromString(@"NSApplication");  // nil on iPhone / iPad
     if (!app) return;
     Method m = class_getInstanceMethod(app, NSSelectorFromString(@"reportException:"));
-    if (m) g_origReportException = method_setImplementation(m, (IMP)minis_reportException);
+    if (m) g_origReportException = method_setImplementation(m, (IMP)mulan2_reportException);
     // Private and may disappear; without it the recording above still works.
     Method c = class_getClassMethod(app, NSSelectorFromString(@"_crashOnException:"));
-    if (c) g_origCrashOnException = method_setImplementation(c, (IMP)minis_crashOnException);
+    if (c) g_origCrashOnException = method_setImplementation(c, (IMP)mulan2_crashOnException);
 }
 
 #pragma mark - Install
@@ -1825,7 +1825,7 @@ static void install_appkit_exception_hook(void) {
 
 + (void)install {
     // [T-ios-mac-uncaught-nsexception] Idempotent. `install` is now called from
-    // MinisApp.init() as well as CrashReporter.onAppLaunch(), and re-installing
+    // Mulan2App.init() as well as CrashReporter.onAppLaunch(), and re-installing
     // would set g_prevExceptionHandler to OUR OWN handler — every uncaught
     // exception would then recurse into itself instead of reaching Apple's
     // reporter. The guard is deliberately not a dispatch_once: a failed first
@@ -1834,7 +1834,7 @@ static void install_appkit_exception_hook(void) {
     if (installed) return;
 
     // Compute path once
-    NSArray<NSString *> *dirs = @[MinisApplicationSupportDirectory()];
+    NSArray<NSString *> *dirs = @[Mulan2ApplicationSupportDirectory()];
     if (dirs.count == 0) return;
     installed = YES;
     NSString *path = [dirs[0] stringByAppendingPathComponent:@"last_crash_stack.txt"];
@@ -1879,8 +1879,8 @@ static void install_appkit_exception_hook(void) {
     char report[192] = "";
     if (autoReason) guard_report_text(report, sizeof(report), autoReason, recentHits, &hits);
     g_guardMode = guardsOff ? 1 : (autoReason ? 2 : 0);
-    minis_diag_gauge_set(MinisDiagGaugeGuardMode, g_guardMode);
-    minis_diag_gauge_set(MinisDiagGaugeGuardHits24h, recentHits);
+    mulan2_diag_gauge_set(Mulan2DiagGaugeGuardMode, g_guardMode);
+    mulan2_diag_gauge_set(Mulan2DiagGaugeGuardHits24h, recentHits);
     if (autoReason) {
         g_guardAutoReport = [NSString stringWithUTF8String:report];
         NSLog(@"[DiagCore] ⚠️ guard pages switched off for this build: %@", g_guardAutoReport);
@@ -1891,15 +1891,15 @@ static void install_appkit_exception_hook(void) {
     mach_timebase_info_data_t tb;
     mach_timebase_info(&tb);
     NSLog(@"[DiagCore] sealed in %llu us: %@", (unsigned long long)(sealTicks * tb.numer / tb.denom / 1000),
-          [minis_canary_describe() stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet]);
+          [mulan2_canary_describe() stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet]);
 
     // Install signal handlers. We don't save previous handlers: ours always
-    // ends with minis_signal_finish() (SIG_DFL, then re-fault or re-raise),
+    // ends with mulan2_signal_finish() (SIG_DFL, then re-fault or re-raise),
     // which lets ReportCrash (Mach exception port) capture the crash normally.
     // iSH's JIT handler is installed later on top of these and chains back
-    // through minis_crash_signal_record() for threads it does not own.
+    // through mulan2_crash_signal_record() for threads it does not own.
     // [INV-261110-02] The main thread's own altstack (install runs first
-    // thing in MinisApp.init, on the main thread), and SA_ONSTACK so a
+    // thing in Mulan2App.init, on the main thread), and SA_ONSTACK so a
     // handler runs on it when the main stack is exhausted. On a thread with
     // no altstack SA_ONSTACK changes nothing. SIGSTKSZ (128 KB) is what iSH
     // gives its threads; a full crash record was written within it on vphone
@@ -1935,7 +1935,7 @@ static void install_appkit_exception_hook(void) {
 // (A __DATA,__crash_info annotation was tried first: the crash reporter
 // ignored it for non-Apple images on macOS 27 and iOS 26 - see the
 // INV-261110-02 report.) Names are at most 63 bytes, so each field is short:
-// "Minis pg=chat:1a2b3c4d lay=split pl=chat:e8123t45 top=AnimationKey ..."
+// "Mulan2 pg=chat:1a2b3c4d lay=split pl=chat:e8123t45 top=AnimationKey ..."
 // In order of importance: what does not fit is cut from the end.
 enum { kCrashInfoFields = 6, kCrashInfoFieldLen = 24, kCrashInfoNameLen = 64 };
 static const char *const kCrashInfoKeys[kCrashInfoFields] = { "page", "layout", "plist", "top", "sheet", "txn" };
@@ -1948,7 +1948,7 @@ static dispatch_semaphore_t g_crashInfoWake;
 
 static void *crash_info_thread(void *arg) {
     (void)arg;
-    pthread_setname_np("Minis");
+    pthread_setname_np("Mulan2");
     for (;;) {
         dispatch_semaphore_wait(g_crashInfoWake, DISPATCH_TIME_FOREVER);
         char name[kCrashInfoNameLen];
@@ -1960,7 +1960,7 @@ static void *crash_info_thread(void *arg) {
     return NULL;
 }
 
-void minis_crash_info_set_field(const char *key, const char *value) {
+void mulan2_crash_info_set_field(const char *key, const char *value) {
     if (!key) return;
     int idx = -1;
     for (int i = 0; i < kCrashInfoFields; i++) if (strcmp(key, kCrashInfoKeys[i]) == 0) idx = i;
@@ -1984,7 +1984,7 @@ void minis_crash_info_set_field(const char *key, const char *value) {
         field[n++] = (c > 0x20 && c < 0x7f) ? (char)c : '_';
     }
     field[n] = '\0';
-    size_t len = (size_t)snprintf(g_crashInfoName, kCrashInfoNameLen, "Minis");
+    size_t len = (size_t)snprintf(g_crashInfoName, kCrashInfoNameLen, "Mulan2");
     for (int i = 0; i < kCrashInfoFields && len < kCrashInfoNameLen - 1; i++) {
         if (g_crashInfoFields[i][0] == '\0') continue;
         int w = snprintf(g_crashInfoName + len, kCrashInfoNameLen - len, " %s=%s", kCrashInfoShort[i], g_crashInfoFields[i]);
@@ -2046,7 +2046,7 @@ __attribute__((noinline)) static int debug_overflow_recurse(volatile char *prev,
 }
 
 + (NSString *)previousCrashContextPath {
-    NSArray<NSString *> *dirs = @[MinisApplicationSupportDirectory()];
+    NSArray<NSString *> *dirs = @[Mulan2ApplicationSupportDirectory()];
     if (dirs.count == 0) return @"";
     return [dirs[0] stringByAppendingPathComponent:@"last_crash_context.prev.txt"];
 }

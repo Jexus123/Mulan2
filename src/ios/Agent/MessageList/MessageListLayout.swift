@@ -1156,7 +1156,7 @@ final class CrossLoadHeightMemo {
     #endif
 }
 
-// Kept byte-identical with MinisTests/Standalone/ToggleAnchorMathTests.swift.
+// Kept byte-identical with Mulan2Tests/Standalone/ToggleAnchorMathTests.swift.
 // BEGIN ToggleAnchorMath
 /// [T-user-ask-toggle-drift] Geometry for expanding / collapsing a cell in
 /// place on a user tap: its top stays where it was on screen and only the
@@ -1240,7 +1240,7 @@ final class ToggleRequest {
 }
 // END ToggleAnchorMath
 
-// Kept compilable on its own for MinisTests/Standalone/MarkdownHeightEstimateTests.swift
+// Kept compilable on its own for Mulan2Tests/Standalone/MarkdownHeightEstimateTests.swift
 // (the test extracts this block together with TableColumnPlanner).
 // BEGIN MarkdownHeightEstimate
 /// [T-scroll-estimate-fidelity] Height estimate for a markdown text block that

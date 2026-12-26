@@ -1,6 +1,6 @@
 //
 //  ChatStore+SyncDirty.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, iCloud sync dirty tracking: marking records dirty (v1 / v2
 //  record types), re-upload staging, the historical backlog scan, loading /
@@ -1069,7 +1069,7 @@ extension ChatStore {
     func scanAndMarkSessionFiles(sessionId: String, priority: Int = 0, onlyChanged: Bool = false) -> Int {
         let fm = FileManager.default
         let library = AppDirectories.library
-        let sessionDir = library.appendingPathComponent("MinisChat/minis/\(sessionId)")
+        let sessionDir = library.appendingPathComponent("Mulan2Chat/mulan2/\(sessionId)")
         guard fm.fileExists(atPath: sessionDir.path) else { return 0 }
 
         let scan = SessionFileScan.enumerate(sessionDir: sessionDir,
@@ -1199,7 +1199,7 @@ enum SessionFileScan {
                 if fileSize > maxFileSize { result.skippedOversize += 1; continue }
                 // The enumerator hands back URLs built under `sessionDir`, so the
                 // plain path normally already starts with it. Standardizing every
-                // file was ~2/3 of this scan's CPU (Minis-1.16-1.trace); keep it
+                // file was ~2/3 of this scan's CPU (Mulan2-1.16-1.trace); keep it
                 // only as the fallback for a path spelled differently
                 // (/private/var vs /var).
                 let relativePath: String

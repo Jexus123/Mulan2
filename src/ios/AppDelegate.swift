@@ -1,6 +1,6 @@
 //
 //  AppDelegate.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Minimal UIApplicationDelegate stub mounted via
 //  `@UIApplicationDelegateAdaptor` so we can receive
@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         // [FIX-261105-06] Record keyboard frames from launch, so a toast raised
         // while the keyboard is already up can sit above it.
-        MinisToast.startKeyboardTracking()
+        Mulan2Toast.startKeyboardTracking()
         if #available(iOS 17.0, *), !BackgroundKeepAliveManager.debugAutoRetractDisabled {
             CLBackgroundActivitySession().invalidate()
         }
@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // delegate must be in place BEFORE didFinishLaunching returns, or iOS
         // never delivers a cold-launch notification tap to didReceive — the
         // app then falls through to the Launch Session preference and opens
-        // the wrong (new) session. The .onAppear registration in MinisApp
+        // the wrong (new) session. The .onAppear registration in Mulan2App
         // remains as an idempotent backstop.
         ShortcutNotificationDelegate.shared.register()
         // [T-net-ios-phase2] Settings > Network: start the embedded Tailscale
@@ -163,7 +163,7 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
         }
         // [T-ios-ipad-airdrop-provider-json-no-import] Cold-launch URL
         // delivery. When the app is NOT already running and the user AirDrops
-        // (or "Open in Minis") a file, the file:// URL arrives here in
+        // (or "Open in Mulan2") a file, the file:// URL arrives here in
         // `connectionOptions.urlContexts`. On the iPad AirDrop path it arrived
         // ONLY here, so without forwarding it the Provider-JSON import prompt
         // never appeared. On iOS 26 `.onOpenURL` receives the same URL too
@@ -186,19 +186,19 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     }
 
     // [T-ios-ipad-airdrop-provider-json-no-import] Warm URL delivery. When the
-    // app is ALREADY running, AirDrop / "Open in Minis" delivers the file URL
+    // app is ALREADY running, AirDrop / "Open in Mulan2" delivers the file URL
     // here. A custom scene delegate must implement this or the URL is dropped
     // (SwiftUI's `.onOpenURL` no longer auto-receives it). Same pipeline as the
-    // cold-launch path above and as MinisApp's `.onOpenURL`.
+    // cold-launch path above and as Mulan2App's `.onOpenURL`.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         Self.handleURLContexts(URLContexts, phase: "openURLContexts")
     }
 
-    /// Hand each opened URL to `IncomingURLRouter`, the same entry MinisApp's
+    /// Hand each opened URL to `IncomingURLRouter`, the same entry Mulan2App's
     /// `.onOpenURL` uses.
     ///
     /// [T-deeplink-dedupe-lock] On iOS 26 SwiftUI still delivers these URLs to
-    /// `.onOpenURL` as well, so routing them here directly ran every minis://
+    /// `.onOpenURL` as well, so routing them here directly ran every mulan2://
     /// link twice (seen on vphone, iOS 26.6, cold and warm), and the cold
     /// path skipped the app-lock hold that `.onOpenURL` had. The scene path
     /// stays because some launches reached only it (5f1f6eb28: iPad AirDrop);

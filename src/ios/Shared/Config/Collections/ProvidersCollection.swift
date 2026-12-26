@@ -2,7 +2,7 @@ import Foundation
 
 /// Exposes ProviderInstance fields under `providers.<id>.…`.
 ///
-/// [T-minis-config-provider-add] Write is open, secret READ stays shut.
+/// [T-mulan2-config-provider-add] Write is open, secret READ stays shut.
 /// The agent CAN now create a provider (`add`) and write its credential
 /// (`apiKey`, literal or `$$ENV` reference) and other settings — every write
 /// goes through the confirmation sheet + revertable audit, and the user
@@ -45,7 +45,7 @@ struct ProvidersCollection: ConfigCollection {
             imageEndpointMode(for: id),
             responseIdleTimeout(for: id),
             networkRoute(for: id),
-            // [T-minis-config-provider-add] API key is now WRITABLE (literal or
+            // [T-mulan2-config-provider-add] API key is now WRITABLE (literal or
             // `$$ENV`) but reading it still returns permission_denied — the
             // secret only ever moves INTO Keychain, never back out.
             apiKeyField(for: id),
@@ -55,7 +55,7 @@ struct ProvidersCollection: ConfigCollection {
                 path: "providers.\(id).oauthToken",
                 displayName: "OAuth Token",
                 description: "Hidden — managed by the in-app OAuth login flow.",
-                reason: "OAuth tokens are never exposed to minis-config"
+                reason: "OAuth tokens are never exposed to mulan2-config"
             ),
         ]
     }
@@ -231,13 +231,13 @@ struct ProvidersCollection: ConfigCollection {
     /// `$$ENV` reference (resolved to the real value, then stored in Keychain);
     /// reading always returns permission_denied. The bridge masks the value in
     /// the audit/confirm surfaces (ConfigValue.secretObjectKeys).
-    /// [T-minis-config-provider-add]
+    /// [T-mulan2-config-provider-add]
     private func apiKeyField(for id: String) -> ConfigField {
         WriteOnlySecretField(
             path: "providers.\(id).apiKey",
             displayName: "API Key",
             description: "Write a literal API key or a `$$ENV_VAR` reference (resolved at write time). Cannot be read back.",
-            readDenyReason: "API keys are never exposed to minis-config",
+            readDenyReason: "API keys are never exposed to mulan2-config",
             writer: { v in
                 guard case .string(let raw) = v else {
                     throw ConfigError.typeMismatch(expected: "string")
@@ -306,7 +306,7 @@ struct ProvidersCollection: ConfigCollection {
         ClosureField(
             path: "providers.\(id).networkRoute",
             displayName: "Network",
-            description: "How this provider's requests connect: default (follow network.defaultRoute), direct, tailscale, or proxy:<id or name> (see `minis-config get proxies`). Kept on this device only. Needs iOS 17; earlier versions always connect directly.",
+            description: "How this provider's requests connect: default (follow network.defaultRoute), direct, tailscale, or proxy:<id or name> (see `mulan2-config get proxies`). Kept on this device only. Needs iOS 17; earlier versions always connect directly.",
             valueSchema: .string(maxLength: 128),
             risk: .sensitive, revertable: true,
             readable: ConfigReadable(.custom(NetworkConfigRoute.phrase)),
@@ -394,7 +394,7 @@ struct ProvidersCollection: ConfigCollection {
         )
     }
 
-    /// [T-minis-config-coverage] The provider page's "Response idle timeout"
+    /// [T-mulan2-config-coverage] The provider page's "Response idle timeout"
     /// (T-sse-idle-timeout). Same store the page writes: per device, keyed by
     /// instance id, where "default" means "nothing stored".
     private func responseIdleTimeout(for id: String) -> ConfigField {

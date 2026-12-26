@@ -3,46 +3,46 @@ import Foundation
 private let deepLinkLog = AppLogger(category: "DeepLink")
 
 extension Notification.Name {
-    /// Posted by `DeepLinkRouter` when `minis://open?session=…&path=…` lands
-    /// from the openminis.app launcher. `userInfo["shortcut"]` is a
+    /// Posted by `DeepLinkRouter` when `mulan2://open?session=…&path=…` lands
+    /// from the mulan2.app launcher. `userInfo["shortcut"]` is a
     /// `WebAppShortcut` reconstructed from the deep-link params; not
     /// necessarily persisted. (Relocated here from the removed
     /// OpenWebAppIntent.swift — T-ios-remove-open-webapp-shortcut-intent.)
     static let openWebAppDeepLink = Notification.Name("openWebAppDeepLink")
 }
 
-/// Parses `minis://` URLs into navigation actions and dispatches them
+/// Parses `mulan2://` URLs into navigation actions and dispatches them
 /// to the relevant coordinator. Mirrors the Android `DeepLinkHandler`
 /// route table at `src/android/.../deeplink/DeepLinkHandler.kt`.
 ///
 /// Supported URLs (all aliases match the Android side):
-///   minis://share
-///   minis://views/alarm
-///   minis://open_terminal[?init_command=…]
-///   minis://open?session=<sid>&path=<scope-prefixed-path>  (openminis.app launcher round-trip)
-///   minis://session/<id>      (legacy singular alias)
-///   minis://sessions/<id>     (canonical — matches minis-sessions-cli)
-///   minis://action/new_chat | voice_chat | camera_chat   (= app-icon Quick Actions)
-///   minis://settings
-///   minis://settings/providers[/<instanceId>]
-///   minis://settings/model-groups[/<groupId>]   (alias: model_groups)
-///   minis://settings/usage                      (alias: usage-stats, usage_stats)
-///   minis://settings/skills
-///   minis://settings/memory
-///   minis://settings/storage
-///   minis://settings/mount-external             (alias: mount_external, mounts, mounted-folders, mounted_folders)
-///   minis://settings/shared-folders             (alias: shared_folders)
-///   minis://settings/logs
-///   minis://settings/appearance
-///   minis://settings/background
-///   minis://settings/about
-///   minis://settings/permissions
-///   minis://settings/environments[?create_key=…&create_value=…&create_note=…]
-///   minis://settings/rootfs                     (alias: mirrors, rootfs-management, rootfs_management)
-///   minis://settings/network                    (Network Routing: master switch, Diagnose, Default Route, Used By)
-///   minis://settings/tailscale
-///   minis://settings/proxy[?id=…]               (alias: proxies; id opens that proxy's editor)
-///   minis://settings/dns                        (Shell Container DNS; alias: container-dns, container_dns)
+///   mulan2://share
+///   mulan2://views/alarm
+///   mulan2://open_terminal[?init_command=…]
+///   mulan2://open?session=<sid>&path=<scope-prefixed-path>  (mulan2.app launcher round-trip)
+///   mulan2://session/<id>      (legacy singular alias)
+///   mulan2://sessions/<id>     (canonical — matches mulan2-sessions-cli)
+///   mulan2://action/new_chat | voice_chat | camera_chat   (= app-icon Quick Actions)
+///   mulan2://settings
+///   mulan2://settings/providers[/<instanceId>]
+///   mulan2://settings/model-groups[/<groupId>]   (alias: model_groups)
+///   mulan2://settings/usage                      (alias: usage-stats, usage_stats)
+///   mulan2://settings/skills
+///   mulan2://settings/memory
+///   mulan2://settings/storage
+///   mulan2://settings/mount-external             (alias: mount_external, mounts, mounted-folders, mounted_folders)
+///   mulan2://settings/shared-folders             (alias: shared_folders)
+///   mulan2://settings/logs
+///   mulan2://settings/appearance
+///   mulan2://settings/background
+///   mulan2://settings/about
+///   mulan2://settings/permissions
+///   mulan2://settings/environments[?create_key=…&create_value=…&create_note=…]
+///   mulan2://settings/rootfs                     (alias: mirrors, rootfs-management, rootfs_management)
+///   mulan2://settings/network                    (Network Routing: master switch, Diagnose, Default Route, Used By)
+///   mulan2://settings/tailscale
+///   mulan2://settings/proxy[?id=…]               (alias: proxies; id opens that proxy's editor)
+///   mulan2://settings/dns                        (Shell Container DNS; alias: container-dns, container_dns)
 ///
 /// Unknown settings paths fall back to the Settings home rather than
 /// failing — same as Android — so an LLM-generated link can never
@@ -51,8 +51,8 @@ enum DeepLinkRouter {
 
     @MainActor
     static func handle(url: URL, shareCoordinator: ShareCoordinator) {
-        guard url.scheme == "minis", let host = url.host else {
-            deepLinkLog.info("ignored — non-minis or missing host: \(url.absoluteString)")
+        guard url.scheme == "mulan2", let host = url.host else {
+            deepLinkLog.info("ignored — non-mulan2 or missing host: \(url.absoluteString)")
             return
         }
         let coord = DeepLinkCoordinator.shared
@@ -80,7 +80,7 @@ enum DeepLinkRouter {
 
         case "session", "sessions":
             // `session/<id>` (legacy singular) and `sessions/<id>` (canonical,
-            // matches minis-sessions-cli) both route to the same place. Post
+            // matches mulan2-sessions-cli) both route to the same place. Post
             // `.openSessionFromIntent` so we reuse the same code path the
             // App Intents flow uses — which already pops the navigation
             // stack back to root before opening the target session.
@@ -99,12 +99,12 @@ enum DeepLinkRouter {
             handleSettings(url: url, coord: coord)
 
         case "action":
-            // [T-deeplink-quick-action] OpenMinis#446: the app-icon Quick
+            // [T-deeplink-quick-action] Mulan2#446: the app-icon Quick
             // Actions as URLs, for Shortcuts' "Open URL" and other apps. Same
             // flow as the long-press menu, including its cold-launch state
             // machine. Locked app: onOpenURL already parked the URL and replays
             // it here after unlock.
-            guard let action = MinisQuickAction.fromActionPath(url.path) else {
+            guard let action = Mulan2QuickAction.fromActionPath(url.path) else {
                 deepLinkLog.info("unknown action '\(url.path)': \(url.absoluteString)")
                 return
             }
@@ -123,7 +123,7 @@ enum DeepLinkRouter {
             .split(separator: "/", omittingEmptySubsequences: true)
             .map { String($0) }
         guard let head = segments.first else {
-            // bare `minis://settings`
+            // bare `mulan2://settings`
             coord.pendingSettingsTarget = .home
             return
         }
@@ -149,7 +149,7 @@ enum DeepLinkRouter {
 
         // [T-ios-assistant-header-open-soul] Previously fell through to the
         // `default` branch and landed on Settings home, even though the Soul
-        // screen exists — so a `minis://settings/soul` link (or the agent
+        // screen exists — so a `mulan2://settings/soul` link (or the agent
         // generating one) quietly under-delivered.
         case "soul":
             coord.pendingSettingsTarget = .soul
@@ -157,9 +157,9 @@ enum DeepLinkRouter {
         case "tools":
             coord.pendingSettingsTarget = .tools
 
-        // [T-mcp-oauth-deeplink] minis://settings/mcp-servers/<serverId> —
+        // [T-mcp-oauth-deeplink] mulan2://settings/mcp-servers/<serverId> —
         // jump straight to the server's edit form (Authorize button). The
-        // AUTH_REQUIRED error from minis-mcp-cli embeds this link. Server
+        // AUTH_REQUIRED error from mulan2-mcp-cli embeds this link. Server
         // names may be percent-encoded; url.path already decodes them.
         case "mcp-servers", "mcp_servers", "mcp":
             coord.pendingSettingsTarget = (arg?.isEmpty == false)
@@ -251,10 +251,10 @@ enum DeepLinkRouter {
         }
     }
 
-    // MARK: - openminis.app launcher round-trip
+    // MARK: - mulan2.app launcher round-trip
 
-    /// Parses a `minis://open?session=…&path=…` URL fired by the
-    /// openminis.app launcher when the pinned home-screen tile is
+    /// Parses a `mulan2://open?session=…&path=…` URL fired by the
+    /// mulan2.app launcher when the pinned home-screen tile is
     /// launched in standalone mode. The `path` query is scope-prefixed
     /// so we can recover `(scope, scopeContext, htmlPath)` without
     /// looking anything up:
@@ -273,7 +273,7 @@ enum DeepLinkRouter {
         let session = components?.queryItems?.first(where: { $0.name == "session" })?.value
         guard let rawPath = components?.queryItems?.first(where: { $0.name == "path" })?.value,
               !rawPath.isEmpty else {
-            deepLinkLog.warning("minis://open missing path")
+            deepLinkLog.warning("mulan2://open missing path")
             return
         }
 
@@ -283,7 +283,7 @@ enum DeepLinkRouter {
 
         if rawPath.hasPrefix("attachments/") {
             guard let sid = session, !sid.isEmpty else {
-                deepLinkLog.warning("minis://open path=attachments/… missing session")
+                deepLinkLog.warning("mulan2://open path=attachments/… missing session")
                 return
             }
             scope = .sessionAttachment
@@ -291,7 +291,7 @@ enum DeepLinkRouter {
             htmlPath = String(rawPath.dropFirst("attachments/".count))
         } else if rawPath.hasPrefix("workspace/") {
             guard let sid = session, !sid.isEmpty else {
-                deepLinkLog.warning("minis://open path=workspace/… missing session")
+                deepLinkLog.warning("mulan2://open path=workspace/… missing session")
                 return
             }
             scope = .sessionWorkspace
@@ -305,14 +305,14 @@ enum DeepLinkRouter {
             // mount:<uuid>/<rest>
             let rest = rawPath.dropFirst("mount:".count)
             guard let slash = rest.firstIndex(of: "/") else {
-                deepLinkLog.warning("minis://open path=mount:… missing /<rest>")
+                deepLinkLog.warning("mulan2://open path=mount:… missing /<rest>")
                 return
             }
             scope = .mount
             ctx = String(rest[..<slash])
             htmlPath = String(rest[rest.index(after: slash)...])
         } else {
-            deepLinkLog.warning("minis://open unknown path prefix in \(rawPath)")
+            deepLinkLog.warning("mulan2://open unknown path prefix in \(rawPath)")
             return
         }
 
@@ -329,7 +329,7 @@ enum DeepLinkRouter {
             sourceSessionId: (scope == .sessionAttachment || scope == .sessionWorkspace) ? ctx : nil
         )
 
-        deepLinkLog.info("minis://open scope=\(scope.rawValue) ctx=\(ctx ?? "nil") htmlPath=\(htmlPath)")
+        deepLinkLog.info("mulan2://open scope=\(scope.rawValue) ctx=\(ctx ?? "nil") htmlPath=\(htmlPath)")
         // Dismiss any leftover fullScreenCover (image gallery, in-chat
         // web preview, camera, etc.) BEFORE attempting to present the
         // WebApp. iOS only allows one fullScreenCover per host view at a
@@ -416,7 +416,7 @@ struct IncomingURLGate {
 
 /// The single entry for URLs opened into the app, from both delivery paths.
 /// Owns de-duplication and the app-lock hold, then routes exactly as
-/// `.onOpenURL` always did: a .minisbak to restore, a file to the importer,
+/// `.onOpenURL` always did: a .mulan2bak to restore, a file to the importer,
 /// everything else to `DeepLinkRouter`.
 @MainActor
 final class IncomingURLRouter {
@@ -445,7 +445,7 @@ final class IncomingURLRouter {
 
     private func dispatch(_ url: URL) {
         let coordinator = ShareCoordinator.shared
-        // A .minisbak must reach the restore flow, not the attachment pipeline —
+        // A .mulan2bak must reach the restore flow, not the attachment pipeline —
         // canIngest() accepts any file URL, so it is checked first.
         if BackupOpenRouter.handle(url) {
             return

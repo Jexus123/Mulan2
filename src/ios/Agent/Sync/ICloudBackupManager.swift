@@ -15,7 +15,7 @@ final class ICloudBackupManager: ObservableObject {
     static let shared = ICloudBackupManager()
 
     enum BackupCategory: String, CaseIterable, Identifiable {
-        case sessions           // minis.db + media/ + minis/
+        case sessions           // mulan2.db + media/ + mulan2/
         case skillsAndMemories  // skills.db + skills/ + memory/
         case full               // all
 
@@ -81,7 +81,7 @@ final class ICloudBackupManager: ObservableObject {
     @Published var availableBackups: [BackupEntry] = []
 
     private let fm = FileManager.default
-    private let containerID = "iCloud.com.openminis.app"
+    private let containerID = "iCloud.com.mulan2.app"
 
     // MARK: - iCloud Container
 
@@ -115,17 +115,17 @@ final class ICloudBackupManager: ObservableObject {
 
     // MARK: - Local Paths
 
-    private var minisBaseURL: URL {
+    private var mulan2BaseURL: URL {
         let lib = AppDirectories.library
-        return lib.appendingPathComponent("MinisChat", isDirectory: true)
+        return lib.appendingPathComponent("Mulan2Chat", isDirectory: true)
     }
 
-    private var minisDBURL: URL { minisBaseURL.appendingPathComponent("minis.db") }
-    private var skillsDBURL: URL { minisBaseURL.appendingPathComponent("skills.db") }
-    private var mediaURL: URL { minisBaseURL.appendingPathComponent("media", isDirectory: true) }
-    private var sessionMinisURL: URL { minisBaseURL.appendingPathComponent("minis", isDirectory: true) }
-    private var skillsURL: URL { minisBaseURL.appendingPathComponent("skills", isDirectory: true) }
-    private var memoryURL: URL { minisBaseURL.appendingPathComponent("memory", isDirectory: true) }
+    private var mulan2DBURL: URL { mulan2BaseURL.appendingPathComponent("mulan2.db") }
+    private var skillsDBURL: URL { mulan2BaseURL.appendingPathComponent("skills.db") }
+    private var mediaURL: URL { mulan2BaseURL.appendingPathComponent("media", isDirectory: true) }
+    private var sessionMulan2URL: URL { mulan2BaseURL.appendingPathComponent("mulan2", isDirectory: true) }
+    private var skillsURL: URL { mulan2BaseURL.appendingPathComponent("skills", isDirectory: true) }
+    private var memoryURL: URL { mulan2BaseURL.appendingPathComponent("memory", isDirectory: true) }
 
     // MARK: - Backup
 
@@ -201,13 +201,13 @@ final class ICloudBackupManager: ObservableObject {
     // MARK: - Stage Files
 
     private func stageSessionFiles(to dir: URL) async throws {
-        // WAL checkpoint minis.db before copying
-        try walCheckpoint(dbPath: minisDBURL.path)
+        // WAL checkpoint mulan2.db before copying
+        try walCheckpoint(dbPath: mulan2DBURL.path)
 
-        // Copy minis.db
-        let dbDest = dir.appendingPathComponent("minis.db")
-        if fm.fileExists(atPath: minisDBURL.path) {
-            try fm.copyItem(at: minisDBURL, to: dbDest)
+        // Copy mulan2.db
+        let dbDest = dir.appendingPathComponent("mulan2.db")
+        if fm.fileExists(atPath: mulan2DBURL.path) {
+            try fm.copyItem(at: mulan2DBURL, to: dbDest)
         }
 
         // Copy media/
@@ -215,9 +215,9 @@ final class ICloudBackupManager: ObservableObject {
             try fm.copyItem(at: mediaURL, to: dir.appendingPathComponent("media"))
         }
 
-        // Copy minis/ (session workspace files)
-        if fm.fileExists(atPath: sessionMinisURL.path) {
-            try fm.copyItem(at: sessionMinisURL, to: dir.appendingPathComponent("minis"))
+        // Copy mulan2/ (session workspace files)
+        if fm.fileExists(atPath: sessionMulan2URL.path) {
+            try fm.copyItem(at: sessionMulan2URL, to: dir.appendingPathComponent("mulan2"))
         }
     }
 
@@ -550,21 +550,21 @@ final class ICloudBackupManager: ObservableObject {
     }
 
     private func restoreSessionFiles(from dir: URL) async throws {
-        let dbSrc = dir.appendingPathComponent("minis.db")
+        let dbSrc = dir.appendingPathComponent("mulan2.db")
         if fm.fileExists(atPath: dbSrc.path) {
             // Close existing DB connection before replacing
             await ChatStore.shared.closeDatabase()
 
-            if fm.fileExists(atPath: minisDBURL.path) {
-                try fm.removeItem(at: minisDBURL)
+            if fm.fileExists(atPath: mulan2DBURL.path) {
+                try fm.removeItem(at: mulan2DBURL)
             }
             // Also remove WAL and SHM files
-            let walPath = minisDBURL.path + "-wal"
-            let shmPath = minisDBURL.path + "-shm"
+            let walPath = mulan2DBURL.path + "-wal"
+            let shmPath = mulan2DBURL.path + "-shm"
             try? fm.removeItem(atPath: walPath)
             try? fm.removeItem(atPath: shmPath)
 
-            try fm.copyItem(at: dbSrc, to: minisDBURL)
+            try fm.copyItem(at: dbSrc, to: mulan2DBURL)
         }
 
         let mediaSrc = dir.appendingPathComponent("media")
@@ -575,12 +575,12 @@ final class ICloudBackupManager: ObservableObject {
             try fm.copyItem(at: mediaSrc, to: mediaURL)
         }
 
-        let minisSrc = dir.appendingPathComponent("minis")
-        if fm.fileExists(atPath: minisSrc.path) {
-            if fm.fileExists(atPath: sessionMinisURL.path) {
-                try fm.removeItem(at: sessionMinisURL)
+        let mulan2Src = dir.appendingPathComponent("mulan2")
+        if fm.fileExists(atPath: mulan2Src.path) {
+            if fm.fileExists(atPath: sessionMulan2URL.path) {
+                try fm.removeItem(at: sessionMulan2URL)
             }
-            try fm.copyItem(at: minisSrc, to: sessionMinisURL)
+            try fm.copyItem(at: mulan2Src, to: sessionMulan2URL)
         }
     }
 

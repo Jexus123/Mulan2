@@ -6,7 +6,7 @@ import Foundation
 /// of the iOS one (PLATFORM_DIFFS M-1, M-25, M-28).
 ///
 /// The iOS row reproduces the iOS prompt byte for byte
-/// (MinisTests/Standalone/PlatformPromptTests pins it). ISHKernel.m keeps its
+/// (Mulan2Tests/Standalone/PlatformPromptTests pins it). ISHKernel.m keeps its
 /// own `noff_register_unavailable` list for the Mac; the same test checks it
 /// against `macOS`'s `.unavailable` tools.
 struct PlatformCapabilities: Equatable {
@@ -26,7 +26,7 @@ struct PlatformCapabilities: Equatable {
 
     /// Where the agent runs, as the identity sentence and the helper
     /// preamble say it: "running <environment>." / "inside an app called
-    /// Minis, <environment>.". The Mac's names the native macOS app outright:
+    /// Mulan2, <environment>.". The Mac's names the native macOS app outright:
     /// "iSH" alone reads as the iOS app of that name, and models answered
     /// "an iOS app on your iPhone/iPad" from it.
     var environment: String
@@ -82,12 +82,12 @@ enum PlatformPrompt {
     /// The first line of a helper (sub-agent) run's preamble
     /// (`HelperRunner.helperIdentitySection`): the environment, not an identity.
     static func helperEnvironment(_ p: PlatformCapabilities = .current) -> String {
-        "You are running as a helper (sub-agent) inside an app called Minis, \(p.environment). This is the calling environment, not your identity — keep your own model identity unchanged."
+        "You are running as a helper (sub-agent) inside an app called Mulan2, \(p.environment). This is the calling environment, not your identity — keep your own model identity unchanged."
     }
 
-    /// The `/var/minis/mounts/` line of the shared-directory list.
+    /// The `/var/mulan2/mounts/` line of the shared-directory list.
     static func mountsLine(_ p: PlatformCapabilities = .current) -> String {
-        "  /var/minis/mounts/<name>/ — User-mounted external folders from \(p.mountSource) (e.g. an Obsidian vault, Downloads, another app's iCloud container). Presence and names vary per user. Check this directory first when the task references external/user files. Some mounts may be read-only; write tools will reject writes with a clear error.\n"
+        "  /var/mulan2/mounts/<name>/ — User-mounted external folders from \(p.mountSource) (e.g. an Obsidian vault, Downloads, another app's iCloud container). Presence and names vary per user. Check this directory first when the task references external/user files. Some mounts may be read-only; write tools will reject writes with a clear error.\n"
     }
 
     /// "Native Apple framework commands": the commands the platform lists,
@@ -114,19 +114,19 @@ enum PlatformPrompt {
             s += "apple-homekit controls HomeKit smart home devices. Use progressive disclosure: list (compact overview) → search --query/--type/--room (filter) → get --name (full detail with characteristics). set --name --characteristic --value to control devices. scenes lists scenes, trigger --name executes one.\n"
         }
         if p.lists("alarm") {
-            s += "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the Minis home screen (alarm icon in the top-right toolbar) or by opening minis://views/alarm. "
-                + "After setting an alarm, tell the user it is visible on the Minis home screen and they can tap the alarm icon or open minis://views/alarm to manage it.\n"
+            s += "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the Mulan2 home screen (alarm icon in the top-right toolbar) or by opening mulan2://views/alarm. "
+                + "After setting an alarm, tell the user it is visible on the Mulan2 home screen and they can tap the alarm icon or mulan2://views/alarm to manage it.\n"
         }
         if p.lists("vision") {
             s += "apple-vision provides image analysis via the Vision framework. Subcommands: ocr (text recognition, --lang, --level fast/accurate), barcode (QR/barcode detection), classify (image classification), detect (rectangle detection), faces (face detection), analyze (combined ocr+classify+barcode+faces), "
                 + "similarity <img1> <img2> [img3...] (feature-print based image similarity comparison with --threshold 0.0-1.0, returns pairwise distance/similarity scores and duplicate groups), "
                 + "overlap <img1> <img2> [img3...] (detect vertical overlapping regions between consecutive image pairs — uses anchor row scan + multi-row verification to find exact stitch points; returns overlap_px, confidence, and region coordinates). Both similarity and overlap accept --threshold 0.0-1.0 (default 0.9). overlap also accepts --skip-top <px> and --skip-bottom <px> to exclude fixed UI (status bar, tab bar) that would cause false matches. "
-                + "document <image-or-pdf> (\(p.systemName) 26+) extracts a document's structure from an image or a PDF - scanned, digital or mixed, e.g. a PDF attachment in /var/minis/attachments/uploads/: title, paragraphs, lists and tables (rows, columns, merged cells) per page with coordinates; --format text gives plain text with Markdown tables, --pages 1-3 picks pages.\n"
+                + "document <image-or-pdf> (\(p.systemName) 26+) extracts a document's structure from an image or a PDF - scanned, digital or mixed, e.g. a PDF attachment in /var/mulan2/attachments/uploads/: title, paragraphs, lists and tables (rows, columns, merged cells) per page with coordinates; --format text gives plain text with Markdown tables, --pages 1-3 picks pages.\n"
         }
         return s
     }
 
-    /// Where the host commands' section comes from: set by MinisMac's
+    /// Where the host commands' section comes from: set by Mulan2Mac's
     /// Developer ID build (`HostCommandStore.promptSection()`); nil
     /// everywhere else.
     nonisolated(unsafe) static var hostCommandsSource: (() -> String?)?

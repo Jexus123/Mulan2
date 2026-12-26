@@ -220,7 +220,7 @@ final class SessionForkManager {
     /// messages reference, not a WebView profile (the browser uses the default
     /// data store). Best effort per file: a failure is logged and skipped.
     static func copySessionFiles(from oldId: String, to newId: String,
-                                 base: URL = AIChatViewModel.minisPersistentBase) async -> Int {
+                                 base: URL = AIChatViewModel.mulan2PersistentBase) async -> Int {
         // A non-UUID id could name a global bucket (memory, shared...).
         guard UUID(uuidString: oldId) != nil, UUID(uuidString: newId) != nil else { return 0 }
         return await Task.detached(priority: .userInitiated) {
@@ -294,7 +294,7 @@ final class SessionForkManager {
             return false
         }
 
-        let memoryDir = AIChatViewModel.minisMemoryPersistentDir
+        let memoryDir = AIChatViewModel.mulan2MemoryPersistentDir
         try? FileManager.default.createDirectory(at: memoryDir, withIntermediateDirectories: true)
 
         let destURL = memoryDir.appendingPathComponent(memory.fileName)

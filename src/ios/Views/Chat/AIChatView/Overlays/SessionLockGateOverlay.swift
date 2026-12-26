@@ -1,6 +1,6 @@
 //
 //  SessionLockGateOverlay.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Face ID gate for locked sessions: its state, overlay and lifecycle observers
 //  in one self-contained view, so AIChatView.body references a single type.

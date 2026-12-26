@@ -9,7 +9,7 @@ import Foundation
 // iOS 27.3 - SSL_free -> bssl::SSL_HANDSHAKE::~SSL_HANDSHAKE -> free:
 // POINTER_BEING_FREED_WAS_NOT_ALLOCATED, on a Network.framework thread
 // (nw_endpoint_flow_failed_with_error -> nw_protocol_remove_input_handler),
-// no Minis frame. Users were running sub-agent tasks or had the app in the
+// no Mulan2 frame. Users were running sub-agent tasks or had the app in the
 // background. Nothing here changes when or how anything is cancelled.
 //
 // Lines go to the app log (category NetCancel), the always-on diagnostic log

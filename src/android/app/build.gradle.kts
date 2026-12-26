@@ -14,7 +14,7 @@ plugins {
 
 // Build-time customization values that must NOT ship in the public
 // open-source mirror. `provider-customization.properties` is tracked in the PRIVATE
-// MinisApp repo (with real values) and listed under `private:` in
+// Mulan2App repo (with real values) and listed under `private:` in
 // PUBLISH_MANIFEST.yml so it is never synced; the public repo ships only
 // `provider-customization.properties.example` (empty values). A build without a
 // configured value compiles fine but fails at runtime the first time the
@@ -30,13 +30,13 @@ fun customizationValue(key: String): String =
 // endpoint and this version's signing key come from the Gradle property or the
 // environment variable of the same name, and both default to "". With either
 // one empty the statistics client does nothing at all (see
-// com.openminis.app.stats.StatsSettings). Neither value is ever in the source.
+// com.mulan2.app.stats.StatsSettings). Neither value is ever in the source.
 fun statsBuildValue(name: String): String =
     ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
         .trim().replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
-    namespace = "com.openminis.app"
+    namespace = "com.mulan2.app"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
     // Live Updates APIs — Notification.ProgressStyle, FLAG_PROMOTED_ONGOING,
     // NotificationManager.canPostPromotedNotifications(), setShortCriticalText —
@@ -46,7 +46,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.openminis.app"
+        applicationId = "com.mulan2.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 48
@@ -57,7 +57,7 @@ android {
         // DEV_TOOLS gates the on-device developer tooling (127.0.0.1:5321
         // debug server, LLM request log, StreamJitterProbe markers). It is
         // true for `debug` and, by default, the `perf` build type below;
-        // `perf` can opt out with -Pminis.perfDevTools=false. False for
+        // `perf` can opt out with -Pmulan2.perfDevTools=false. False for
         // `release`. Kept separate from BuildConfig.DEBUG so a non-debuggable
         // build can still carry the tooling.
         buildConfigField("boolean", "DEV_TOOLS", "false")
@@ -77,19 +77,19 @@ android {
         // prerelease flag and cut a tag at its first '-') see them as version
         // 0 and never offer them. UPDATE_CHANNEL is the channel a fresh
         // install starts on; the user can switch to beta in About.
-        buildConfigField("String", "RELEASE_REPO", "\"OpenMinis/OpenMinis\"")
+        buildConfigField("String", "RELEASE_REPO", "\"cedrickfavour2000-source/Mulan2\"")
         buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
 
         // [FEAT-261115-06] Usage statistics; empty unless the build injects them.
-        buildConfigField("String", "STATS_ENDPOINT", "\"${statsBuildValue("MINIS_STATS_ENDPOINT")}\"")
-        buildConfigField("String", "STATS_VERSION_KEY", "\"${statsBuildValue("MINIS_STATS_VERSION_KEY")}\"")
+        buildConfigField("String", "STATS_ENDPOINT", "\"${statsBuildValue("MULAN2_STATS_ENDPOINT")}\"")
+        buildConfigField("String", "STATS_VERSION_KEY", "\"${statsBuildValue("MULAN2_STATS_VERSION_KEY")}\"")
         // [FEAT-261115-11] The privacy policy page "Learn more" links to (https
         // only); empty shows a "link to come" line instead.
         // [FEAT-261115-12] Dev builds only: a shorter round interval in seconds
         // for verification (min 60). Ignored unless the channel is dev, and
         // forced empty for release builds below.
-        buildConfigField("String", "STATS_NEXT_AFTER", "\"${statsBuildValue("MINIS_STATS_NEXT_AFTER")}\"")
-        buildConfigField("String", "STATS_PRIVACY_URL", "\"${statsBuildValue("MINIS_STATS_PRIVACY_URL")}\"")
+        buildConfigField("String", "STATS_NEXT_AFTER", "\"${statsBuildValue("MULAN2_STATS_NEXT_AFTER")}\"")
+        buildConfigField("String", "STATS_PRIVACY_URL", "\"${statsBuildValue("MULAN2_STATS_PRIVACY_URL")}\"")
         // The channel the statistics report: dev for debug / perf, release or
         // beta (a -beta versionName) for release builds; set per build type below.
         buildConfigField("String", "STATS_CHANNEL", "\"dev\"")
@@ -123,20 +123,20 @@ android {
     // otherwise `release` and `perf` keep the debug config, so a machine
     // without the keystore builds as before. A missing variable never fails
     // the configuration phase.
-    val minisKeystorePath = System.getenv("MINIS_KEYSTORE_PATH").orEmpty()
-    val minisKeystorePassword = System.getenv("MINIS_KEYSTORE_PASSWORD").orEmpty()
-    val minisSigning = minisKeystorePath.isNotEmpty() && minisKeystorePassword.isNotEmpty()
+    val mulan2KeystorePath = System.getenv("MULAN2_KEYSTORE_PATH").orEmpty()
+    val mulan2KeystorePassword = System.getenv("MULAN2_KEYSTORE_PASSWORD").orEmpty()
+    val mulan2Signing = mulan2KeystorePath.isNotEmpty() && mulan2KeystorePassword.isNotEmpty()
     signingConfigs {
-        if (minisSigning) {
-            create("minis") {
-                storeFile = file(minisKeystorePath)
-                storePassword = minisKeystorePassword
-                keyAlias = System.getenv("MINIS_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "minis"
-                keyPassword = minisKeystorePassword
+        if (mulan2Signing) {
+            create("mulan2") {
+                storeFile = file(mulan2KeystorePath)
+                storePassword = mulan2KeystorePassword
+                keyAlias = System.getenv("MULAN2_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "mulan2"
+                keyPassword = mulan2KeystorePassword
             }
         }
     }
-    val releaseSigning = signingConfigs.getByName(if (minisSigning) "minis" else "debug")
+    val releaseSigning = signingConfigs.getByName(if (mulan2Signing) "mulan2" else "debug")
     // `debug` signs with the same keystore when it is available, so a debug
     // build made on the maintainer's machine no longer depends on the
     // per-machine ~/.android/debug.keystore. Stricter than release on
@@ -144,13 +144,13 @@ android {
     // Android default debug signing instead of failing a debug build.
     // Without the variables nothing is assigned and `debug` is exactly the
     // Android default, which is what an outside contributor gets.
-    val minisDebugSigning = minisSigning && file(minisKeystorePath).isFile
+    val mulan2DebugSigning = mulan2Signing && file(mulan2KeystorePath).isFile
 
     buildTypes {
         getByName("debug") {
             buildConfigField("boolean", "DEV_TOOLS", "true")
-            if (minisDebugSigning) {
-                signingConfig = signingConfigs.getByName("minis")
+            if (mulan2DebugSigning) {
+                signingConfig = signingConfigs.getByName("mulan2")
             }
         }
         // `perf`: the debug variant minus android:debuggable. ART refuses to
@@ -161,7 +161,7 @@ android {
         // on `debug` therefore do not represent what users run. `perf` keeps
         // the debug server and probes (DEV_TOOLS) so the measurement harness
         // works, but is profileable/AOT-compilable like a release build.
-        // -Pminis.perfDevTools=false removes developer instrumentation while
+        // -Pmulan2.perfDevTools=false removes developer instrumentation while
         // retaining a profileable build for measuring ordinary app work.
         // Same signing config as release, so it installs in place.
         create("perf") {
@@ -169,13 +169,13 @@ android {
             isDebuggable = false
             isProfileable = true
             matchingFallbacks += listOf("debug")
-            val perfDevTools = providers.gradleProperty("minis.perfDevTools")
+            val perfDevTools = providers.gradleProperty("mulan2.perfDevTools")
                 .map { it.toBooleanStrict() }.getOrElse(true)
             buildConfigField("boolean", "DEV_TOOLS", perfDevTools.toString())
             signingConfig = releaseSigning
         }
         release {
-            // [OpenMinis#363] Produce native-debug-symbols.zip alongside the
+            // [Mulan2#363] Produce native-debug-symbols.zip alongside the
             // APK so a stripped release .so can still be symbolicated after
             // the fact (`ndk-stack -sym`, or upload to Play Console). Without
             // it every native frame in a field report is a bare PC and the
@@ -290,7 +290,7 @@ android {
 // :app:installDebug, :app:testDebugUnitTest --tests '…' and
 // app/build/outputs/apk/debug/app-debug.apk.
 // - The store flavor only ships as a release AAB, so its debug and perf
-//   variants are off unless -Pminis.storeDev=true (to try the store
+//   variants are off unless -Pmulan2.storeDev=true (to try the store
 //   behaviour on a device with installStoreDebug). That keeps the
 //   aggregate assembleDebug / assemblePerf building ONE variant, not two.
 // - assembleRelease is narrowed to the github APK (bundleStoreRelease builds
@@ -303,7 +303,7 @@ android {
 // - The github APKs are also copied to their pre-flavor paths
 //   (outputs/apk/<type>/app-<type>.apk); the flavored originals stay at
 //   outputs/apk/github/<type>/app-github-<type>.apk.
-val storeDevVariants = providers.gradleProperty("minis.storeDev").map { it.toBoolean() }.getOrElse(false)
+val storeDevVariants = providers.gradleProperty("mulan2.storeDev").map { it.toBoolean() }.getOrElse(false)
 androidComponents {
     beforeVariants(selector().withFlavor("distribution" to "store")) { variant ->
         if (variant.buildType != "release" && !storeDevVariants) variant.enable = false
@@ -426,18 +426,18 @@ abstract class WriteBuildInfoTask : DefaultTask() {
         outputDir.file("build_info/commit.txt").get().asFile.writeText(if (dirty) "$head-dirty" else head)
     }
 }
-// [FEAT-261103-02] Pack the Minis manual into the minis-manual.zip asset that
-// MinisManual unpacks to /var/minis/docs. [DOC-261106-03] The source is the
+// [FEAT-261103-02] Pack the Mulan2 manual into the mulan2-manual.zip asset that
+// Mulan2Manual unpacks to /var/mulan2/docs. [DOC-261106-03] The source is the
 // Android cut in src/android/manual, which scripts/manual/gen_manual.py writes
 // and checks (like the Windows cut and the iOS payload), not the shared
 // union in src/shared/manual: that also holds the apple-*/windows-* pages and
 // <!--@platform--> passages for other platforms, which the model then read.
 // Its VERSION is replaced by a stamp of the manual version, the app version and a content hash, also written to
-// minis-manual.version; the app reinstalls the manual whenever the stamp it
+// mulan2-manual.version; the app reinstalls the manual whenever the stamp it
 // finds on disk differs. Entries are sorted with a fixed timestamp, so an
 // unchanged manual packs to the same bytes. No source directory: no assets,
 // and the app leaves an installed manual alone.
-abstract class PackMinisManualTask : DefaultTask() {
+abstract class PackMulan2ManualTask : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
@@ -458,7 +458,7 @@ abstract class PackMinisManualTask : DefaultTask() {
         out.mkdirs()
         val root = sourceRoot.get().asFile
         if (!root.isDirectory) {
-            logger.warn("Minis manual: ${root.path} not found, the APK carries no manual")
+            logger.warn("Mulan2 manual: ${root.path} not found, the APK carries no manual")
             return
         }
         // Dot-files (.DS_Store, editor droppings) are not manual pages.
@@ -481,7 +481,7 @@ abstract class PackMinisManualTask : DefaultTask() {
         // The zip epoch, as a local DOS time so the bytes do not depend on the
         // build machine's time zone.
         val fixedTime = LocalDateTime.of(1980, 1, 1, 0, 0)
-        ZipOutputStream(File(out, "minis-manual.zip").outputStream().buffered()).use { zip ->
+        ZipOutputStream(File(out, "mulan2-manual.zip").outputStream().buffered()).use { zip ->
             fun put(name: String, bytes: ByteArray) {
                 zip.putNextEntry(ZipEntry(name).apply { timeLocal = fixedTime })
                 zip.write(bytes)
@@ -490,7 +490,7 @@ abstract class PackMinisManualTask : DefaultTask() {
             for ((path, f) in files) if (path != "VERSION") put(path, f.readBytes())
             put("VERSION", (stamp + "\n").toByteArray())
         }
-        File(out, "minis-manual.version").writeText(stamp + "\n")
+        File(out, "mulan2-manual.version").writeText(stamp + "\n")
     }
 }
 
@@ -503,14 +503,14 @@ androidComponents {
         }
         variant.sources.assets?.addGeneratedSourceDirectory(task, WriteBuildInfoTask::outputDir)
         // -PminisManualDir=<dir> packs another directory (a trial manual) instead.
-        val manualRoot = (findProperty("minisManualDir") as String?)?.let { layout.projectDirectory.dir(it) }
+        val manualRoot = (findProperty("mulan2ManualDir") as String?)?.let { layout.projectDirectory.dir(it) }
             ?: rootProject.layout.projectDirectory.dir("manual")
-        val manualTask = tasks.register<PackMinisManualTask>("pack${cap}MinisManual") {
+        val manualTask = tasks.register<PackMulan2ManualTask>("pack${cap}Mulan2Manual") {
             sourceRoot.set(manualRoot)
             sources.from(fileTree(manualRoot))
             appVersion.set("${android.defaultConfig.versionName}(${android.defaultConfig.versionCode})")
         }
-        variant.sources.assets?.addGeneratedSourceDirectory(manualTask, PackMinisManualTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(manualTask, PackMulan2ManualTask::outputDir)
     }
 }
 
@@ -659,32 +659,32 @@ dependencies {
 }
 
 // [CHORE-261115-04] Signing-key rotation (APK Signature Scheme v3), OFF by
-// default. With MINIS_SIGNING_ROTATION=1 every assemble*Release APK is
+// default. With MULAN2_SIGNING_ROTATION=1 every assemble*Release APK is
 // re-signed after the build:
-//   - v1 + v2 with the original key (MINIS_KEYSTORE_PATH / _PASSWORD /
-//     MINIS_KEY_ALIAS): what Android 8.x (API 26-27) verifies, and the key
+//   - v1 + v2 with the original key (MULAN2_KEYSTORE_PATH / _PASSWORD /
+//     MULAN2_KEY_ALIAS): what Android 8.x (API 26-27) verifies, and the key
 //     every published build so far carries;
-//   - v3 with the new key (MINIS_KEYSTORE_V2_PATH / _PASSWORD /
-//     MINIS_KEY_V2_ALIAS) and the proof-of-rotation MINIS_SIGNING_LINEAGE
+//   - v3 with the new key (MULAN2_KEYSTORE_V2_PATH / _PASSWORD /
+//     MULAN2_KEY_V2_ALIAS) and the proof-of-rotation MULAN2_SIGNING_LINEAGE
 //     (old -> new), used from API 28 (--rotation-min-sdk-version 28).
 // AGP's signingConfig has no lineage support, hence apksigner. Rotation is
 // one way: a device that installed a rotated build refuses later builds
 // signed with the old key alone. Without the variable nothing here runs and
 // the build is exactly as before (open-source builds never set it); with it
 // set but incomplete the build fails instead of silently signing old-only.
-if (System.getenv("MINIS_SIGNING_ROTATION") == "1") {
+if (System.getenv("MULAN2_SIGNING_ROTATION") == "1") {
     val env = { name: String -> System.getenv(name).orEmpty() }
     val required = listOf(
-        "MINIS_KEYSTORE_PATH", "MINIS_KEYSTORE_PASSWORD",
-        "MINIS_KEYSTORE_V2_PATH", "MINIS_KEYSTORE_V2_PASSWORD", "MINIS_SIGNING_LINEAGE",
+        "MULAN2_KEYSTORE_PATH", "MULAN2_KEYSTORE_PASSWORD",
+        "MULAN2_KEYSTORE_V2_PATH", "MULAN2_KEYSTORE_V2_PASSWORD", "MULAN2_SIGNING_LINEAGE",
     )
     val missing = required.filter { env(it).isEmpty() }
-    if (missing.isNotEmpty()) throw GradleException("MINIS_SIGNING_ROTATION=1 but not set: $missing")
-    listOf("MINIS_KEYSTORE_PATH", "MINIS_KEYSTORE_V2_PATH", "MINIS_SIGNING_LINEAGE").forEach {
-        if (!file(env(it)).isFile) throw GradleException("MINIS_SIGNING_ROTATION=1 but $it is not a file")
+    if (missing.isNotEmpty()) throw GradleException("MULAN2_SIGNING_ROTATION=1 but not set: $missing")
+    listOf("MULAN2_KEYSTORE_PATH", "MULAN2_KEYSTORE_V2_PATH", "MULAN2_SIGNING_LINEAGE").forEach {
+        if (!file(env(it)).isFile) throw GradleException("MULAN2_SIGNING_ROTATION=1 but $it is not a file")
     }
-    val oldAlias = env("MINIS_KEY_ALIAS").ifEmpty { "minis" }
-    val newAlias = env("MINIS_KEY_V2_ALIAS").ifEmpty { "minis" }
+    val oldAlias = env("MULAN2_KEY_ALIAS").ifEmpty { "mulan2" }
+    val newAlias = env("MULAN2_KEY_V2_ALIAS").ifEmpty { "mulan2" }
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     val apkRoot = layout.buildDirectory.dir("outputs/apk")
     tasks.matching { Regex("assemble\\w*Release").matches(it.name) }.configureEach {
@@ -704,10 +704,10 @@ if (System.getenv("MINIS_SIGNING_ROTATION") == "1") {
                     "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
                     "--v4-signing-enabled", "false",
                     "--rotation-min-sdk-version", "28",
-                    "--lineage", env("MINIS_SIGNING_LINEAGE"),
-                    "--ks", env("MINIS_KEYSTORE_PATH"), "--ks-key-alias", oldAlias, "--ks-pass", "env:MINIS_KEYSTORE_PASSWORD",
+                    "--lineage", env("MULAN2_SIGNING_LINEAGE"),
+                    "--ks", env("MULAN2_KEYSTORE_PATH"), "--ks-key-alias", oldAlias, "--ks-pass", "env:MULAN2_KEYSTORE_PASSWORD",
                     "--next-signer",
-                    "--ks", env("MINIS_KEYSTORE_V2_PATH"), "--ks-key-alias", newAlias, "--ks-pass", "env:MINIS_KEYSTORE_V2_PASSWORD",
+                    "--ks", env("MULAN2_KEYSTORE_V2_PATH"), "--ks-key-alias", newAlias, "--ks-pass", "env:MULAN2_KEYSTORE_V2_PASSWORD",
                 )
                 val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
                 val log = p.inputStream.bufferedReader().readText()

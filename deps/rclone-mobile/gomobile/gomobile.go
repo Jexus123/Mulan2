@@ -10,7 +10,7 @@
 package gomobile
 
 import (
-	_ "github.com/OpenMinis/minis-rclone/backends"
+	_ "github.com/cedrickfavour2000-source/mulan2-rclone/backends"
 	"github.com/rclone/rclone/librclone/librclone"
 )
 

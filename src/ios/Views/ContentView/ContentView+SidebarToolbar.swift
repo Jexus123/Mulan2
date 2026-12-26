@@ -1,6 +1,6 @@
 //
 //  ContentView+SidebarToolbar.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, sidebar toolbar: toolbar items (new chat, tools, settings,
 //  terminal, alarms), the navigation-title sync indicator and the migration /
@@ -87,7 +87,7 @@ extension ContentView {
                 if migrationSubtitle != next { migrationSubtitle = next }
             } else {
                 // No active sync work — hide the subtitle entirely so the
-                // "Minis" title sits at its normal size.
+                // "Mulan2" title sits at its normal size.
                 if migrationSubtitle != nil { migrationSubtitle = nil }
             }
         }
@@ -116,7 +116,7 @@ extension ContentView {
             .map { (label: $0.0, count: $0.1) }
     }
 
-    /// Tiny indicator next to the "Minis" title showing the sync state.
+    /// Tiny indicator next to the "Mulan2" title showing the sync state.
     @ViewBuilder
     private func titleSyncIndicator(for state: SyncSubtitleState?) -> some View {
         switch state {
@@ -266,7 +266,7 @@ extension ContentView {
                     if #available(iOS 17.0, *) { return SyncV2Bootstrap.isEnabled }
                     return false
                 }()
-                // Title text comes from SOUL.md (falls back to "Minis").
+                // Title text comes from SOUL.md (falls back to "Mulan2").
                 // [FEAT-261020-10] The sync indicator used to float as a
                 // zero-width overlay hung off the name's leading edge, so the
                 // name was centred but the "[indicator] name" the eye reads was
@@ -369,7 +369,7 @@ extension ContentView {
                 }
             }
         }
-        .minisVisibilityPriority(.high)
+        .mulan2VisibilityPriority(.high)
         ToolbarItem(placement: .topBarTrailing) {
             if isSelecting {
                 Button(selectedIds.count == sessions.count ? "Deselect All" : "Select All") {
@@ -387,7 +387,7 @@ extension ContentView {
                 }
             }
         }
-        .minisVisibilityPriority(.low)
+        .mulan2VisibilityPriority(.low)
         ToolbarItem(placement: .topBarTrailing) {
             if !isSelecting {
                 Menu {
@@ -446,7 +446,7 @@ extension ContentView {
                 }
             }
         }
-        .minisVisibilityPriority(.standard)
+        .mulan2VisibilityPriority(.standard)
         // [UI-261025-02] Search and new chat as bottom-bar items, search
         // first: in iPhone Duo's vertical bar the system stacks them at the
         // bottom of the column (search above new chat, as Messages), on a
@@ -470,6 +470,6 @@ extension ContentView {
                 homeNewChatToolbarButton
             }
         }
-        .minisVisibilityPriority(.highest)
+        .mulan2VisibilityPriority(.highest)
     }
 }

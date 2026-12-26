@@ -1,6 +1,6 @@
 //
 //  TableLayoutPlanning.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Attachments / Table - pure layout policy.
 //
@@ -9,7 +9,7 @@
 //    reused at another width.
 //
 //  The `// BEGIN ...` / `// END ...` marker comments are load-bearing:
-//  MinisTests/Standalone/TableColumnPlannerTests and TableLayoutWidthTests
+//  Mulan2Tests/Standalone/TableColumnPlannerTests and TableLayoutWidthTests
 //  compile the code between them on its own. Keep these blocks free of UIKit
 //  and app types (CoreGraphics only).
 //
@@ -52,7 +52,7 @@ import UIKit
 /// Invariant (tested): within a table, n_i ≥ n_j ⇒ width_i ≥ width_j, except
 /// where a long Latin word forces a minimum.
 ///
-/// Pure (CoreGraphics only) so MinisTests/Standalone/TableColumnPlannerTests
+/// Pure (CoreGraphics only) so Mulan2Tests/Standalone/TableColumnPlannerTests
 /// compiles this block by itself.
 enum TableColumnPlanner {
     struct Column: Equatable {
@@ -188,7 +188,7 @@ enum TableColumnPlanner {
 /// small per-table cache, so alternating 370/402 probes stay cheap instead of
 /// re-planning on every pass (the HangFix(2026-05-13) concern).
 ///
-/// Pure (CoreGraphics only) so MinisTests/Standalone/TableLayoutWidthTests
+/// Pure (CoreGraphics only) so Mulan2Tests/Standalone/TableLayoutWidthTests
 /// compiles this block by itself.
 enum TableLayoutReuse {
     /// Widths differing by at most this much share a layout.

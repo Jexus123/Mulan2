@@ -18,10 +18,10 @@ final class SpeechFinishedDelegate: NSObject, AVSpeechSynthesizerDelegate {
     }
 }
 
-// MARK: - Minis URL Capture Broker
+// MARK: - Mulan2 URL Capture Broker
 
 /// Shared broker for URLs captured from shell tool stdout via the OSC
-/// MinisOpenURL marker (emitted by /usr/local/bin/minis-open). Both
+/// Mulan2OpenURL marker (emitted by /usr/local/bin/mulan2-open). Both
 /// `AIChatView` and `ToolLiveSheet` observe `pendingURL`; ToolLiveSheet
 /// wins when presented (it's topmost), otherwise AIChatView wins. Whoever
 /// handles it calls `consume()` which nils out `pendingURL` so the other
@@ -34,17 +34,17 @@ final class SpeechFinishedDelegate: NSObject, AVSpeechSynthesizerDelegate {
 /// up over whichever chat the user is reading. It used to: `pendingURL` was
 /// one global slot and the frontmost subscriber took it.
 @MainActor
-final class MinisOpenURLBroker: ObservableObject {
-    static let shared = MinisOpenURLBroker()
+final class Mulan2OpenURLBroker: ObservableObject {
+    static let shared = Mulan2OpenURLBroker()
     /// The chat whose command emitted `pendingURL`; nil for the terminal.
     /// Set before `pendingURL`, so a subscriber reads the matching value.
     private(set) var pendingOwnerSessionId: String?
-    /// `minis-open --float`: the URL asks for a floating window.
+    /// `mulan2-open --float`: the URL asks for a floating window.
     private(set) var pendingFloat = false
     @Published var pendingURL: URL?
     /// True while `ToolLiveSheet` is on-screen. When set, `AIChatView`
     /// skips auto-presenting *web* URLs so ToolLiveSheet can show the
-    /// preview nested on top of itself instead. `minis://` resource
+    /// preview nested on top of itself instead. `mulan2://` resource
     /// previews are still dispatched by AIChatView because ToolLiveSheet
     /// cannot host image/markdown/QuickLook sheets.
     @Published var toolSheetVisible: Bool = false
@@ -58,14 +58,14 @@ final class MinisOpenURLBroker: ObservableObject {
     private init() {
         NotificationCenter.default.addObserver(forName: .chatSessionDidDelete, object: nil, queue: .main) { note in
             guard let sid = note.object as? String else { return }
-            MainActor.assumeIsolated { MinisOpenURLBroker.shared.deferred[sid] = nil }
+            MainActor.assumeIsolated { Mulan2OpenURLBroker.shared.deferred[sid] = nil }
         }
     }
 
-    typealias Request = MinisOpenRouting.Request
+    typealias Request = Mulan2OpenRouting.Request
 
     /// Requests of chats that were not on screen, by chat (see
-    /// MinisOpenRouting.enqueue for what is kept).
+    /// Mulan2OpenRouting.enqueue for what is kept).
     private(set) var deferred: [String: [Request]] = [:]
 
     /// Takes floating requests of background chats as they arrive (the iOS
@@ -77,7 +77,7 @@ final class MinisOpenURLBroker: ObservableObject {
     /// interactive terminal (no chat), which keeps the old behaviour.
     func offer(_ url: URL, ownerSessionId: String? = nil, float: Bool = false,
                activeSessionId: String? = AIChatViewModel.activeSessionId) {
-        switch MinisOpenRouting.route(owner: ownerSessionId, active: activeSessionId) {
+        switch Mulan2OpenRouting.route(owner: ownerSessionId, active: activeSessionId) {
         case .present:
             pendingOwnerSessionId = ownerSessionId
             pendingFloat = float
@@ -86,8 +86,8 @@ final class MinisOpenURLBroker: ObservableObject {
             guard let owner = ownerSessionId else { return }
             let request = Request(url: url, ownerSessionId: owner, float: float, createdAt: Date())
             if float, let handler = deferredFloatHandler, handler(request) { return }
-            deferred[owner] = MinisOpenRouting.enqueue(request, into: deferred[owner] ?? [])
-            logger.info("[MinisOpen] deferred for session=\(owner.prefix(8)) float=\(float) (active=\(activeSessionId?.prefix(8) ?? "nil"))")
+            deferred[owner] = Mulan2OpenRouting.enqueue(request, into: deferred[owner] ?? [])
+            logger.info("[Mulan2Open] deferred for session=\(owner.prefix(8)) float=\(float) (active=\(activeSessionId?.prefix(8) ?? "nil"))")
         }
     }
 
@@ -101,19 +101,19 @@ final class MinisOpenURLBroker: ObservableObject {
     /// plain URLs are dropped.
     func takeDeferred(for sessionId: String, now: Date = Date()) -> [Request] {
         guard let list = deferred.removeValue(forKey: sessionId) else { return [] }
-        return MinisOpenRouting.live(list, now: now)
+        return Mulan2OpenRouting.live(list, now: now)
     }
 
-    /// Schemes that `minis-open` may emit and that the host knows how to
-    /// route. `http`/`https`/`about` → WKWebView preview, `minis` → built-in
-    /// file preview via `handleMinisURLTap`.
+    /// Schemes that `mulan2-open` may emit and that the host knows how to
+    /// route. `http`/`https`/`about` → WKWebView preview, `mulan2` → built-in
+    /// file preview via `handleMulan2URLTap`.
     nonisolated static func isSupportedScheme(_ scheme: String?) -> Bool {
         guard let s = scheme?.lowercased() else { return false }
-        return s == "http" || s == "https" || s == "about" || s == "minis"
+        return s == "http" || s == "https" || s == "about" || s == "mulan2"
     }
 
     /// True for schemes that render as an in-chat WKWebView (safariURL /
-    /// ToolLiveSheet.linkPreviewURL). `minis://` resources render as
+    /// ToolLiveSheet.linkPreviewURL). `mulan2://` resources render as
     /// full-screen file previews instead and must be dispatched by
     /// AIChatView even when a tool sheet is on top.
     nonisolated static func isWebScheme(_ scheme: String?) -> Bool {
@@ -122,9 +122,9 @@ final class MinisOpenURLBroker: ObservableObject {
     }
 }
 
-// BEGIN MinisOpenRouting
-/// [FEAT-261108-03] Where a minis-open URL goes, by the chat that emitted it.
-enum MinisOpenRouting {
+// BEGIN Mulan2OpenRouting
+/// [FEAT-261108-03] Where a mulan2-open URL goes, by the chat that emitted it.
+enum Mulan2OpenRouting {
     /// A URL waiting for its chat to come on screen.
     struct Request: Equatable {
         let url: URL
@@ -176,24 +176,24 @@ enum MinisOpenRouting {
         list.filter { $0.float || now.timeIntervalSince($0.createdAt) <= deferredLifetime }
     }
 }
-// END MinisOpenRouting
+// END Mulan2OpenRouting
 
-// MARK: - Minis URL Marker Parser
+// MARK: - Mulan2 URL Marker Parser
 
-/// Recognises the OSC 1337 `MinisOpenURL` escape sequence emitted by the
-/// rootfs shim at `/usr/local/bin/minis-open` (see default_mount). The shim
+/// Recognises the OSC 1337 `Mulan2OpenURL` escape sequence emitted by the
+/// rootfs shim at `/usr/local/bin/mulan2-open` (see default_mount). The shim
 /// replaces `xdg-open`, `sensible-browser`, etc. Whenever an in-sandbox
 /// command tries to open a URL, it prints:
 ///
-///     ESC ] 1337 ; MinisOpenURL = <url> BEL
+///     ESC ] 1337 ; Mulan2OpenURL = <url> BEL
 ///
 /// which this parser strips from the displayed shell output and returns
 /// as a list of URLs to present in the in-app WKWebView preview.
-enum MinisURLMarker {
-    /// ESC ] 1337 ; MinisOpenURL = ... BEL
+enum Mulan2URLMarker {
+    /// ESC ] 1337 ; Mulan2OpenURL = ... BEL
     /// Also accepts ST (ESC \) as terminator for robustness.
-    /// [FEAT-261108-03] `minis-open --float` emits the key `MinisOpenFloat`.
-    static let pattern = "\u{1B}\\]1337;MinisOpen(URL|Float)=([^\u{07}\u{1B}]*)(?:\u{07}|\u{1B}\\\\)"
+    /// [FEAT-261108-03] `mulan2-open --float` emits the key `Mulan2OpenFloat`.
+    static let pattern = "\u{1B}\\]1337;Mulan2Open(URL|Float)=([^\u{07}\u{1B}]*)(?:\u{07}|\u{1B}\\\\)"
 
     /// One captured URL and whether it asked for a floating window.
     struct Capture: Equatable {
@@ -210,7 +210,7 @@ enum MinisURLMarker {
     /// Returns (cleaned text with markers removed, captured URLs with their
     /// float flag).
     static func extractCaptures(from text: String) -> (cleaned: String, captures: [Capture]) {
-        guard text.contains("MinisOpenURL=") || text.contains("MinisOpenFloat="),
+        guard text.contains("Mulan2OpenURL=") || text.contains("Mulan2OpenFloat="),
               let regex = try? NSRegularExpression(pattern: pattern) else {
             return (text, [])
         }

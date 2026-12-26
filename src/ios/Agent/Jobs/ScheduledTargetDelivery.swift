@@ -1,11 +1,11 @@
 //
 //  ScheduledTargetDelivery.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-scheduled-default-follow-up] Where a scheduled task's fires land, decided
 //  and announced in one place.
 //
-//  1. Default target. `minis-scheduled create` without `--target` used to mean
+//  1. Default target. `mulan2-scheduled create` without `--target` used to mean
 //     `new`, so a model that asked for "remind me in this chat" and simply left
 //     the flag out got every fire in a separate "Scheduled · …" chat: the
 //     result never came back to the conversation that asked for it. Run from

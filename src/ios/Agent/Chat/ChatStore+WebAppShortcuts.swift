@@ -1,6 +1,6 @@
 //
 //  ChatStore+WebAppShortcuts.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, web-app shortcuts: list / get / save / delete.
 //

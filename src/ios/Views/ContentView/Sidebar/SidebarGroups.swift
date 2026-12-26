@@ -1,6 +1,6 @@
 //
 //  SidebarGroups.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  The sidebar's data model: SidebarGroup (one date bucket or folder section,
 //  ids only so the list diffs cheaply), FolderGlyph, and the memo key / box

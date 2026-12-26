@@ -1,7 +1,7 @@
 // [FIX-261111-14] KaTeX options and the failure test for katex-render.html.
-// A separate file so MinisTests/Standalone/KaTeXMacroCases.js runs exactly
+// A separate file so Mulan2Tests/Standalone/KaTeXMacroCases.js runs exactly
 // this code under node against the bundled katex.min.js + mhchem.min.js; the
-// page and the test cannot drift apart. GH OpenMinis/OpenMinis#558.
+// page and the test cannot drift apart. GH cedrickfavour2000-source/Mulan2#558.
 (function (root) {
   'use strict';
 
@@ -50,9 +50,9 @@
     if (!displayMode) {
       // KaTeX accepts \tag only in display math. Inline, the number follows
       // the formula; display math keeps KaTeX's own right-aligned tag.
-      m['\\tag'] = '\\@ifstar\\minis@tagstar\\minis@tag';
-      m['\\minis@tag'] = '\\quad(#1)';
-      m['\\minis@tagstar'] = '\\quad #1';
+      m['\\tag'] = '\\@ifstar\\mulan2@tagstar\\mulan2@tag';
+      m['\\mulan2@tag'] = '\\quad(#1)';
+      m['\\mulan2@tagstar'] = '\\quad #1';
     }
     return m;
   }
@@ -78,6 +78,6 @@
   }
 
   var api = { options: options, failed: failed, errorColor: ERROR_COLOR };
-  root.minisKatex = api;
+  root.mulan2Katex = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

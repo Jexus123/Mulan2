@@ -20,7 +20,7 @@ import Foundation
 /// and the toggle takes effect immediately without opening the app to foreground.
 enum AudioTogglePlaybackBridge {
     /// Darwin notification name the widget posts and the app observes.
-    static let darwinNotificationName = "com.openminis.app.liveActivity.audioToggle"
+    static let darwinNotificationName = "com.mulan2.app.liveActivity.audioToggle"
 }
 
 /// [T-ios-live-activity-audio-toggle] Live Activity button intent that mutes or
@@ -35,7 +35,7 @@ enum AudioTogglePlaybackBridge {
 @available(macOS, unavailable)  // Live Activities do not exist on macOS (PLATFORM_DIFFS M-21).
 struct AudioTogglePlaybackIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Mute or Unmute Narration"
-    static var description = IntentDescription("Mutes or unmutes Minis read-aloud from the Live Activity, like the speaker button in the app.")
+    static var description = IntentDescription("Mutes or unmutes Mulan2 read-aloud from the Live Activity, like the speaker button in the app.")
     /// Never bring the app to the foreground — the whole point is to control
     /// playback from the Lock Screen / Dynamic Island in place.
     static var openAppWhenRun = false

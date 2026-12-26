@@ -1,6 +1,6 @@
 //
 //  VerticalBarProbe.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261025-03] Whether the system puts this window's bars in its vertical
 //  bar (iPhone Duo), for SwiftUI views.

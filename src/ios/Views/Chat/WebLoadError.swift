@@ -1,6 +1,6 @@
 //
 //  WebLoadError.swift
-//  Minis
+//  Mulan2
 //
 //  [T-ios-webview-error-ui] Shared Safari-style error model + overlay for the
 //  built-in WKWebViews. When a page fails to load (DNS not found, host
@@ -49,13 +49,13 @@ struct WebLoadError: Equatable {
              (NSURLErrorDomain, NSURLErrorDNSLookupFailed):
             title = AppLocalized("Cannot Open Page")
             message = host.map {
-                AppLocalized("Minis can’t open the page because it can’t find the server “\($0)”.")
-            } ?? AppLocalized("Minis can’t open the page because it can’t find the server.")
+                AppLocalized("Mulan2 can’t open the page because it can’t find the server “\($0)”.")
+            } ?? AppLocalized("Mulan2 can’t open the page because it can’t find the server.")
             systemImage = "wifi.exclamationmark"
 
         case (NSURLErrorDomain, NSURLErrorCannotConnectToHost):
             title = AppLocalized("Cannot Open Page")
-            message = AppLocalized("Minis can’t open the page because it can’t connect to the server.")
+            message = AppLocalized("Mulan2 can’t open the page because it can’t connect to the server.")
             systemImage = "wifi.exclamationmark"
 
         case (NSURLErrorDomain, NSURLErrorNotConnectedToInternet),
@@ -82,8 +82,8 @@ struct WebLoadError: Equatable {
              (NSURLErrorDomain, NSURLErrorClientCertificateRequired):
             title = AppLocalized("This Connection Is Not Private")
             message = host.map {
-                AppLocalized("Minis can’t verify the identity of the server “\($0)”.")
-            } ?? AppLocalized("Minis can’t verify the identity of the server.")
+                AppLocalized("Mulan2 can’t verify the identity of the server “\($0)”.")
+            } ?? AppLocalized("Mulan2 can’t verify the identity of the server.")
             systemImage = "lock.slash"
 
         case (NSURLErrorDomain, NSURLErrorUnsupportedURL),

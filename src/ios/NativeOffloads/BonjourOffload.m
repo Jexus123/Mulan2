@@ -1,8 +1,8 @@
 //
 //  BonjourOffload.m
-//  MinisApp
+//  Mulan2App
 //
-//  Native offload handler for `minis-bonjour`.
+//  Native offload handler for `mulan2-bonjour`.
 //  Subcommands: browse, advertise, connect, resolve, list, stop, types
 //
 //  [FEAT-261018-12] Guest programs only have BSD sockets, which iOS keeps off
@@ -15,24 +15,24 @@
 
 #import <Foundation/Foundation.h>
 #import "NativeOffloadUtils.h"
-#import "Minis-Swift.h"
+#import "Mulan2-Swift.h"
 #include "kernel/native_offload.h"
 #include <unistd.h>
 
-static NSString *const TOOL_NAME = @"minis-bonjour";
+static NSString *const TOOL_NAME = @"mulan2-bonjour";
 
 static NSString *const HELP_TEXT =
-    @"minis-bonjour - Find, publish and reach Bonjour services, including AWDL peers\n"
+    @"mulan2-bonjour - Find, publish and reach Bonjour services, including AWDL peers\n"
      "\n"
-     "Programs in this shell cannot use multicast or AWDL on iOS. Minis does the\n"
+     "Programs in this shell cannot use multicast or AWDL on iOS. Mulan2 does the\n"
      "Bonjour work in the app (Network.framework, peer-to-peer enabled) and hands\n"
      "you plain TCP on 127.0.0.1.\n"
      "\n"
      "USAGE:\n"
-     "  minis-bonjour <command> [options]\n"
+     "  mulan2-bonjour <command> [options]\n"
      "\n"
      "COMMANDS:\n"
-     "  types [--category <c>]              Service types Minis may use (an allow-list on\n"
+     "  types [--category <c>]              Service types Mulan2 may use (an allow-list on\n"
      "                                      iOS), with a category and description each\n"
      "  browse <type>                       Services of <type> nearby (Wi-Fi and AWDL)\n"
      "  advertise <type> <name> <port> [key=value ...]\n"
@@ -57,26 +57,26 @@ static NSString *const HELP_TEXT =
      "                      file-sharing, general, remote-control, apple-devices, other)\n"
      "\n"
      "NOTES:\n"
-     "  iOS only allows the types listed in Minis's Info.plist (NSBonjourServices);\n"
-     "  others fail with code not_declared. Run `minis-bonjour types` for the list;\n"
+     "  iOS only allows the types listed in Mulan2's Info.plist (NSBonjourServices);\n"
+     "  others fail with code not_declared. Run `mulan2-bonjour types` for the list;\n"
      "  its \"restricted\": true means exactly that.\n"
      "  The user can turn this off in Settings > Network > Local Discovery; browse,\n"
      "  advertise, connect and resolve then fail with code disabled (types, list and\n"
      "  stop still work).\n"
      "  advertise, connect and resolve are TCP only. The first use may show the iOS\n"
      "  Local Network prompt; if it is denied, commands fail with authorization_denied.\n"
-     "  While iOS suspends Minis nothing is served, and advertisements are\n"
-     "  withdrawn; they are published again when Minis returns to the foreground.\n"
+     "  While iOS suspends Mulan2 nothing is served, and advertisements are\n"
+     "  withdrawn; they are published again when Mulan2 returns to the foreground.\n"
      "  Forwards keep their 127.0.0.1 port (restarted on the same port if needed).\n"
      "  An interface named awdl* in the output means the AWDL peer-to-peer link.\n"
      "\n"
      "EXAMPLES:\n"
-     "  minis-bonjour types --category printing -q\n"
-     "  minis-bonjour browse _ictrl._tcp --timeout 5\n"
-     "  minis-bonjour advertise _ictrl._tcp \"My Shell\" 8080 version=1\n"
-     "  minis-bonjour connect \"My iPad\" --type _ictrl._tcp -q\n"
-     "  minis-bonjour resolve \"My iPad\" --type _ictrl._tcp --p2p-only\n"
-     "  minis-bonjour stop fwd-2\n";
+     "  mulan2-bonjour types --category printing -q\n"
+     "  mulan2-bonjour browse _ictrl._tcp --timeout 5\n"
+     "  mulan2-bonjour advertise _ictrl._tcp \"My Shell\" 8080 version=1\n"
+     "  mulan2-bonjour connect \"My iPad\" --type _ictrl._tcp -q\n"
+     "  mulan2-bonjour resolve \"My iPad\" --type _ictrl._tcp --p2p-only\n"
+     "  mulan2-bonjour stop fwd-2\n";
 
 static int bonjour_handler(int argc, char **argv,
                            int stdin_fd, int stdout_fd, int stderr_fd) {
@@ -124,11 +124,11 @@ static int bonjour_handler(int argc, char **argv,
 }
 
 void bonjour_offload_register(void) {
-    int err = native_offload_add_handler("minis-bonjour", bonjour_handler);
+    int err = native_offload_add_handler("mulan2-bonjour", bonjour_handler);
     if (err == 0) {
-        noff_ensure_guest_stub("/usr/local/bin/minis-bonjour");
-        NSLog(@"NativeOffloads: minis-bonjour handler registered");
+        noff_ensure_guest_stub("/usr/local/bin/mulan2-bonjour");
+        NSLog(@"NativeOffloads: mulan2-bonjour handler registered");
     } else {
-        NSLog(@"NativeOffloads: failed to register minis-bonjour handler (err=%d)", err);
+        NSLog(@"NativeOffloads: failed to register mulan2-bonjour handler (err=%d)", err);
     }
 }

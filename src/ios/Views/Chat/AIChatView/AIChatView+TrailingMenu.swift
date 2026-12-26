@@ -1,6 +1,6 @@
 //
 //  AIChatView+TrailingMenu.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, the navigation bar's "..." menu: builds ChatTrailingMenu with
 //  this page's actions, opens the share picker, starts a New Chat (confirming

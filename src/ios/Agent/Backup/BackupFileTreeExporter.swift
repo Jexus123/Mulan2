@@ -75,7 +75,7 @@ struct BackupFileTreeExporter {
     }
 
     /// True for anything that is itself a backup artifact — a delivered
-    /// `.minisbak` package, or the directory they are delivered into.
+    /// `.mulan2bak` package, or the directory they are delivered into.
     ///
     /// Matched on the leading path component as well as the extension so a
     /// whole `Backups/` tree is skipped in one step rather than file by file.
@@ -417,7 +417,7 @@ enum BackupPath {
 
     /// The first pass, text only: `rel` split on `/` and `\`, `.` segments
     /// dropped, joined with `/`; or why it is refused. A package written by
-    /// any Minis has none of these, so only a hand-edited or hostile one is
+    /// any Mulan2 has none of these, so only a hand-edited or hostile one is
     /// refused.
     static func lexical(_ rel: String) -> Result<String, Rejection> {
         guard !rel.isEmpty else { return .failure(.empty) }

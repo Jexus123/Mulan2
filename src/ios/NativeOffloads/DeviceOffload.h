@@ -1,6 +1,6 @@
 //
 //  DeviceOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-device` — UIDevice + ProcessInfo.
 //

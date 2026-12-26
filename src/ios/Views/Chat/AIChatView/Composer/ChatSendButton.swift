@@ -1,6 +1,6 @@
 //
 //  ChatSendButton.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  The composer's trailing send / stop button. Observes AgentJobRegistry so the
 //  conversation reads as busy while a background sub agent is still running,
@@ -20,7 +20,7 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 
 // MARK: - Composer send / stop button  [T-sub-agents-busy]
 
@@ -127,7 +127,7 @@ struct ChatSendButton: View {
         scopeOpenedWhileProcessing = vm.isProcessing
         scopeEndCount = processingEndCount
         showScopeChoice = true
-        minisLogger.info("[StopScope] asked processing=\(vm.isProcessing) subAgents=\(scopeSnapshot.runningSubAgents) queued=\(scopeSnapshot.queuedSubAgents) scheduled=\(scopeSnapshot.scheduledTasks)")
+        mulan2Logger.info("[StopScope] asked processing=\(vm.isProcessing) subAgents=\(scopeSnapshot.runningSubAgents) queued=\(scopeSnapshot.queuedSubAgents) scheduled=\(scopeSnapshot.scheduledTasks)")
     }
 
     private func chooseScope(turnOnly: Bool) {
@@ -139,10 +139,10 @@ struct ChatSendButton: View {
                                                         endCountNow: processingEndCount,
                                                         isProcessing: vm.isProcessing,
                                                         isBusy: isBusy) else {
-            minisLogger.info("[StopScope] chose=\(turnOnly ? "currentTurn" : "everything") after what it would stop ended; ignored")
+            mulan2Logger.info("[StopScope] chose=\(turnOnly ? "currentTurn" : "everything") after what it would stop ended; ignored")
             return
         }
-        minisLogger.info("[StopScope] chose=\(turnOnly ? "currentTurn" : "everything") subAgents=\(scopeSnapshot.runningSubAgents) queued=\(scopeSnapshot.queuedSubAgents) scheduled=\(scopeSnapshot.scheduledTasks)")
+        mulan2Logger.info("[StopScope] chose=\(turnOnly ? "currentTurn" : "everything") subAgents=\(scopeSnapshot.runningSubAgents) queued=\(scopeSnapshot.queuedSubAgents) scheduled=\(scopeSnapshot.scheduledTasks)")
         vm.stopByUser(scope: turnOnly ? .currentTurn : .everything)
     }
 
@@ -202,7 +202,7 @@ struct ChatSendButton: View {
                     let stopLocked = StopTapGuard.isLocked(now: Date(), until: vm.stopTapLockedUntil)
                     stopModeMenu(primaryAction: {
                         guard !StopTapGuard.isLocked(now: Date(), until: vm.stopTapLockedUntil) else {
-                            minisLogger.info("[StopTapGuard] stop tapped within \(StopTapGuard.window)s of a send; ignored")
+                            mulan2Logger.info("[StopTapGuard] stop tapped within \(StopTapGuard.window)s of a send; ignored")
                             return
                         }
                         // [T-stop-scope] With sub agents or scheduled tasks besides
@@ -259,7 +259,7 @@ struct ChatSendButton: View {
                                                                     endCountAtOpen: stopConfirmEndCount,
                                                                     endCountNow: processingEndCount,
                                                                     isBusy: isBusy) else {
-                            minisLogger.info("[StopConfirm] Stop tapped after the task ended; ignored")
+                            mulan2Logger.info("[StopConfirm] Stop tapped after the task ended; ignored")
                             return
                         }
                         vm.stopByUser()
@@ -432,7 +432,7 @@ struct ChatSendButton: View {
         guard confirm != confirmBeforeStopping else { return }
         confirmBeforeStopping = confirm
         UISelectionFeedbackGenerator().selectionChanged()
-        minisLogger.info("[StopConfirm] set from stop-button menu: \(confirm ? "confirm" : "immediate")")
+        mulan2Logger.info("[StopConfirm] set from stop-button menu: \(confirm ? "confirm" : "immediate")")
     }
 
     private var returnModeBinding: Binding<Int> {
@@ -443,6 +443,6 @@ struct ChatSendButton: View {
         guard mode != returnKeyBehavior else { return }
         returnKeyBehavior = mode
         UISelectionFeedbackGenerator().selectionChanged()
-        minisLogger.info("[ReturnMode] set from send-button menu: \(mode == 1 ? "send" : "newline")")
+        mulan2Logger.info("[ReturnMode] set from send-button menu: \(mode == 1 ? "send" : "newline")")
     }
 }

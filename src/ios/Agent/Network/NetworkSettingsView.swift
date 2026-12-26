@@ -162,7 +162,7 @@ struct NetworkSettingsView: View {
             Section {
                 NetworkFailureNote(event: e)
             } footer: {
-                Text("Turn Tailscale off above to connect directly again, or keep it on and Minis keeps trying.")
+                Text("Turn Tailscale off above to connect directly again, or keep it on and Mulan2 keeps trying.")
             }
         }
     }
@@ -278,7 +278,7 @@ struct NetworkSettingsView: View {
         } header: {
             Text("Tailscale")
         } footer: {
-            Text("Runs inside Minis, without a VPN profile: only Minis's own connections can reach your tailnet, and only while Minis is running. “Use Subnet Routes” lets addresses that other devices share (such as a home network) go through Tailscale.")
+            Text("Runs inside Mulan2, without a VPN profile: only Mulan2's own connections can reach your tailnet, and only while Mulan2 is running. “Use Subnet Routes” lets addresses that other devices share (such as a home network) go through Tailscale.")
         }
     }
 
@@ -808,7 +808,7 @@ final class TailscaleLoginFlow: NSObject, ObservableObject {
     /// How long an open page may wait for the user before it is closed.
     static let pageTimeout: TimeInterval = 10 * 60
     /// Never opened: the login ends on the node's state, not on a redirect.
-    static let callbackScheme = "minis-tailscale-login"
+    static let callbackScheme = "mulan2-tailscale-login"
     /// DEBUG builds only: "safari" opens SFSafariViewController instead, so the
     /// two presenters can be compared on a device.
     static let presenterOverrideKey = "net.ts.loginPresenterOverride"
@@ -1038,7 +1038,7 @@ private struct AuthKeyView: View {
     }
 }
 
-/// [FEAT-261108-01] OpenMinis/OpenMinis#508: the Tailscale coordination
+/// [FEAT-261108-01] cedrickfavour2000-source/Mulan2#508: the Tailscale coordination
 /// server. Empty = Tailscale's own. A change signs out and clears this
 /// device's Tailscale identity, so it asks first.
 private struct TailscaleControlServerView: View {

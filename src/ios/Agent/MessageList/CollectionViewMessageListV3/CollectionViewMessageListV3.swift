@@ -1,6 +1,6 @@
 //
 //  CollectionViewMessageListV3.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Entry point: the UIViewControllerRepresentable the chat screen embeds, plus
 //  the two Notification.Names the list listens for. Holds the SwiftUI-side
@@ -48,7 +48,7 @@
 //      of +<Concern>" seam of the file that uses them.
 //    - Members used across files are internal (no `private`); keep a helper
 //      `private` only if every caller is in its own file.
-//    - The folder is a synchronized group: new files here join the Minis target
+//    - The folder is a synchronized group: new files here join the Mulan2 target
 //      with no project.pbxproj edit. Swift file names must stay unique in the
 //      module, hence the MessageListV3 prefixes.
 //    - Tests read the whole folder (messageListV3Source() in each test).

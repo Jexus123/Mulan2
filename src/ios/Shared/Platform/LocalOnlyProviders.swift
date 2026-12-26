@@ -4,7 +4,7 @@ import Foundation
 /// Provider items that stay on this device: no sync path uploads them and
 /// their API keys never enter the synchronizable (iCloud) keychain.
 ///
-/// MinisMac's DEBUG `--dev-provider` marks the test provider and the group it
+/// Mulan2Mac's DEBUG `--dev-provider` marks the test provider and the group it
 /// makes, so a test key cannot reach the owner's iCloud: once it went up to
 /// CloudKit's Development environment with its 39 model rows and a second
 /// "Default Models" group, and its keychain items were synchronizable.

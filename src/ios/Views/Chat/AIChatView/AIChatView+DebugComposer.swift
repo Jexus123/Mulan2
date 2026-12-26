@@ -1,6 +1,6 @@
 //
 //  AIChatView+DebugComposer.swift
-//  Minis
+//  Mulan2
 //
 //  [FIX-261018-07] debug.composer: read or stage a session's unsent draft
 //  (composer text, staged attachments, edit-in-progress) so a background turn

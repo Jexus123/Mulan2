@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator+PreviewTuck.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  [FEAT-261025-03] With the tool preview thumbnail on the trailing side of
 //  the tool status bar, a last line that ends short of the thumbnail runs
@@ -222,7 +222,7 @@ enum TuckInkExtent {
 
 // MARK: - Typing indicator marker
 
-/// [FEAT-261025-03] Marks the footer's typing indicator ("Minis is
+/// [FEAT-261025-03] Marks the footer's typing indicator ("Mulan2 is
 /// thinking...") as a line the list can measure: SwiftUI text has no UIKit
 /// view of its own, this one takes its frame. Draws nothing, takes no touch.
 /// [FIX-261026-03] Also on the tool capsule and the folded tool row: their

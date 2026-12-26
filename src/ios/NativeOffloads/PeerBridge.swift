@@ -1,12 +1,12 @@
 //
 //  PeerBridge.swift
-//  MinisApp
+//  Mulan2App
 //
-//  [FEAT-261018-12] Bonjour / AWDL bridge behind `minis-bonjour`.
+//  [FEAT-261018-12] Bonjour / AWDL bridge behind `mulan2-bonjour`.
 //
 //  Programs in the iSH guest can only use BSD sockets. On iOS those cannot
 //  send or receive multicast without the managed
-//  `com.apple.developer.networking.multicast` entitlement (Minis does not
+//  `com.apple.developer.networking.multicast` entitlement (Mulan2 does not
 //  have it), and AWDL (awdl0) is a restricted interface that a third-party
 //  app reaches only through Network.framework with `includePeerToPeer`.
 //  So the app does the Bonjour work here and hands the guest plain TCP on
@@ -23,7 +23,7 @@
 //  iOS only lets an app browse or advertise the types listed in Info.plist
 //  NSBonjourServices. That list is read at run time and is the only list:
 //  adding a type means adding one line to Info.plist (and, for a category
-//  and description in `minis-bonjour types`, a row in
+//  and description in `mulan2-bonjour types`, a row in
 //  PeerBridgeRules.typeCatalog; without one the type is listed as "other").
 //
 //  Lifecycle: when iOS suspends the app its listeners and connections fail.
@@ -42,9 +42,9 @@ import UIKit
 #endif
 
 // BEGIN peer-bridge-rules
-/// Pure rules for `minis-bonjour`: argument parsing, service type checks,
+/// Pure rules for `mulan2-bonjour`: argument parsing, service type checks,
 /// TXT records and the item state machine. No Network.framework here, so
-/// MinisTests/Standalone/PeerBridgeRulesTests.swift compiles this block on
+/// Mulan2Tests/Standalone/PeerBridgeRulesTests.swift compiles this block on
 /// the host.
 enum PeerBridgeRules {
     struct Failure: Error, Equatable {
@@ -61,7 +61,7 @@ enum PeerBridgeRules {
     /// [FEAT-261019-10] Settings › Network › Local Discovery is off.
     static let disabled = Failure(
         code: "disabled",
-        message: "Local discovery is turned off in Minis (Settings › Network › Local Discovery, minis://settings/network). Ask the user to turn it on; nothing was browsed, published or connected.",
+        message: "Local discovery is turned off in Mulan2 (Settings › Network › Local Discovery, mulan2://settings/network). Ask the user to turn it on; nothing was browsed, published or connected.",
         exitCode: 3)
 
     /// What still runs while local discovery is off: reading the type list,
@@ -110,7 +110,7 @@ enum PeerBridgeRules {
             let list = declared.isEmpty ? "(none)" : declared.joined(separator: ", ")
             return .failure(Failure(
                 code: "not_declared",
-                message: "iOS only lets Minis use the Bonjour types listed in its Info.plist (NSBonjourServices), and \(t) is not one of them. Declared types: \(list). Run `minis-bonjour types` to see them.",
+                message: "iOS only lets Mulan2 use the Bonjour types listed in its Info.plist (NSBonjourServices), and \(t) is not one of them. Declared types: \(list). Run `mulan2-bonjour types` to see them.",
                 exitCode: 4))
         }
         if tcpOnly && !t.hasSuffix("._tcp") {
@@ -119,9 +119,9 @@ enum PeerBridgeRules {
         return .success(t)
     }
 
-    // ── Type catalog (`minis-bonjour types`) ──
+    // ── Type catalog (`mulan2-bonjour types`) ──
 
-    /// Category and English description of each type Minis declares, for
+    /// Category and English description of each type Mulan2 declares, for
     /// `types`. Info.plist decides what is declared; this table only names
     /// things. A declared type missing here is listed as "other" with an
     /// empty description, never dropped.
@@ -326,7 +326,7 @@ enum PeerBridgeRules {
             return target().flatMap { t in timeout(5).map { .resolve(target: t, timeout: $0, p2pOnly: p2p) } }
         case "stop":
             if flags.contains("--all") { return .success(.stop(id: nil)) }
-            guard rest.count == 1 else { return .failure(invalid("stop needs an id from `minis-bonjour list`, or --all.")) }
+            guard rest.count == 1 else { return .failure(invalid("stop needs an id from `mulan2-bonjour list`, or --all.")) }
             return .success(.stop(id: rest[0]))
         default:
             return .failure(invalid("Unknown command '\(sub)'. Valid commands: browse, advertise, connect, resolve, list, stop, types. Use --help for details."))
@@ -399,7 +399,7 @@ final class PeerBridge {
     static let shared = PeerBridge()
     private static let logger = AppLogger(category: "PeerBridge")
 
-    private let queue = DispatchQueue(label: "minis.peer-bridge")
+    private let queue = DispatchQueue(label: "mulan2.peer-bridge")
     private var adverts: [String: Advert] = [:]
     private var forwards: [String: Forward] = [:]
     private var nextId = 1
@@ -511,12 +511,12 @@ final class PeerBridge {
         if case .dns(let code) = error {
             if code == dnsPolicyDenied {
                 return .init(code: "authorization_denied",
-                             message: "Local network access is off for Minis, or the permission prompt has not been answered yet. If iOS just asked, allow it and run the command again; otherwise turn it on in Settings > Privacy & Security > Local Network > Minis.",
+                             message: "Local network access is off for Mulan2, or the permission prompt has not been answered yet. If iOS just asked, allow it and run the command again; otherwise turn it on in Settings > Privacy & Security > Local Network > Mulan2.",
                              exitCode: 3)
             }
             if code == dnsNoAuth {
                 return .init(code: "not_declared",
-                             message: "iOS refused to \(action): the service type is not in Minis's NSBonjourServices list.",
+                             message: "iOS refused to \(action): the service type is not in Mulan2's NSBonjourServices list.",
                              exitCode: 4)
             }
         }
@@ -563,7 +563,7 @@ final class PeerBridge {
     private func roomForItem() -> PeerBridgeRules.Failure? {
         let live = adverts.values.filter { $0.state != .stopped }.count + forwards.values.filter { $0.state != .stopped }.count
         guard live >= Self.maxItems else { return nil }
-        return .init(code: "not_available", message: "Minis already has \(live) Bonjour advertisements and forwards open. Stop some with `minis-bonjour stop <id>` first.", exitCode: 4)
+        return .init(code: "not_available", message: "Mulan2 already has \(live) Bonjour advertisements and forwards open. Stop some with `mulan2-bonjour stop <id>` first.", exitCode: 4)
     }
 
     // MARK: Browse
@@ -588,7 +588,7 @@ final class PeerBridge {
                 // NWBrowser does not take the DNS-SD type enumeration (measured
                 // on macOS); say so instead of passing the bare error through.
                 finish(.failure(.init(code: "not_available",
-                                      message: "Network.framework cannot browse the DNS-SD type enumeration (_services._dns-sd._udp): BadParam. Browse a specific type instead (see `minis-bonjour types`).",
+                                      message: "Network.framework cannot browse the DNS-SD type enumeration (_services._dns-sd._udp): BadParam. Browse a specific type instead (see `mulan2-bonjour types`).",
                                       exitCode: 4)))
             case .failed(let e): finish(.failure(Self.failure(e, while: "browse \(type)")))
             case .waiting(let e): lastError = e
@@ -744,7 +744,7 @@ final class PeerBridge {
         if p2pOnly {
             guard let i = p2pInterface else {
                 return .failure(.init(code: "not_available",
-                                      message: "No AWDL (peer-to-peer) interface has been seen yet. Run `minis-bonjour browse <type>` first; if no service lists an awdl interface, no AWDL peer is in reach right now.",
+                                      message: "No AWDL (peer-to-peer) interface has been seen yet. Run `mulan2-bonjour browse <type>` first; if no service lists an awdl interface, no AWDL peer is in reach right now.",
                                       exitCode: 4))
             }
             p2p = i
@@ -773,7 +773,7 @@ final class PeerBridge {
                 }
             }
             guard let s = seen[name] else {
-                return .failure(PeerBridgeRules.invalid("No service named '\(name)' was found by an earlier browse. Run `minis-bonjour browse <type>` first, or pass --type."))
+                return .failure(PeerBridgeRules.invalid("No service named '\(name)' was found by an earlier browse. Run `mulan2-bonjour browse <type>` first, or pass --type."))
             }
             if case .failure(let f) = PeerBridgeRules.checkType(s.type, declared: declaredTypes, tcpOnly: true) { return .failure(f) }
             var ep = s.endpoint
@@ -990,7 +990,7 @@ final class PeerBridge {
             else if let f = forwards.removeValue(forKey: i) { transition(f, .stop); stopped.append(i) }
         }
         if let id, stopped.isEmpty {
-            return .failure(PeerBridgeRules.invalid("No advertisement or forward has id '\(id)'. Run `minis-bonjour list`."))
+            return .failure(PeerBridgeRules.invalid("No advertisement or forward has id '\(id)'. Run `mulan2-bonjour list`."))
         }
         return .success(["stopped": stopped.sorted(), "count": stopped.count])
     }
@@ -1127,7 +1127,7 @@ final class PeerBridge {
 // MARK: - ObjC entry point
 
 @objc public final class PeerBridgeOffloadBridge: NSObject {
-    /// Runs `minis-bonjour <args>` and answers with
+    /// Runs `mulan2-bonjour <args>` and answers with
     /// `{ok: true, action, data}` or `{ok: false, action, code, message, exit}`.
     @objc public static func run(args: [String], completion: @escaping (NSDictionary) -> Void) {
         switch PeerBridgeRules.parse(args) {

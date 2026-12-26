@@ -1,6 +1,6 @@
 //
 //  MarkdownContentDirection.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Support - per-paragraph text direction for rendered messages.
 //

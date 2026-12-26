@@ -1,6 +1,6 @@
 //
 //  SidebarDebugProbes.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  DEBUG-only row-height and scroll-phase probes for the session list.
 //

@@ -57,9 +57,9 @@ extension AIChatViewModel {
         )
     }
 
-    /// One snapshot of /var/minis taken around a shell command, for the
-    /// "[minis] New/modified files" list.
-    struct MinisFileSnapshot: Sendable {
+    /// One snapshot of /var/mulan2 taken around a shell command, for the
+    /// "[mulan2] New/modified files" list.
+    struct Mulan2FileSnapshot: Sendable {
         /// Linux path → modification date, regular files only.
         var files: [String: Date] = [:]
         /// Mount scopes this snapshot covered, as resolved Linux paths. The
@@ -76,15 +76,15 @@ extension AIChatViewModel {
     /// [GH #460] Wall-clock budget for one snapshot. A stat on a slow SMB /
     /// iCloud mount cannot be interrupted, so the caller stops waiting at
     /// this point and the scan is abandoned on its worker thread.
-    nonisolated static let minisSnapshotBudget: TimeInterval = 10
+    nonisolated static let mulan2SnapshotBudget: TimeInterval = 10
 
     /// [GH #460] Mounts a shell command names, as Linux paths: each
-    /// `/var/minis/mounts/<name>[/sub/path]` where `<name>` is an existing
+    /// `/var/mulan2/mounts/<name>[/sub/path]` where `<name>` is an existing
     /// mount. Mounts the command does not name are never touched by the
     /// snapshot. Reads the mounts directory itself (local readdir of the
     /// link names), never a mount's target.
     nonisolated static func mountScanScopes(command: String, hostBase: URL) -> [String] {
-        let prefix = minisMountsLinuxDir + "/"
+        let prefix = mulan2MountsLinuxDir + "/"
         guard command.contains(prefix) else { return [] }
         let mountsHost = hostBase.appendingPathComponent("mounts", isDirectory: true)
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: mountsHost.path) else { return [] }
@@ -99,7 +99,7 @@ extension AIChatViewModel {
                 var sub = ""
                 var i = r.upperBound
                 if i < command.endIndex {
-                    // "/var/minis/mounts/Docs" must not match inside ".../Docs 2".
+                    // "/var/mulan2/mounts/Docs" must not match inside ".../Docs 2".
                     guard let u = command[i].unicodeScalars.first, u == "/" || stops.contains(u) else { continue }
                     while i < command.endIndex, let u = command[i].unicodeScalars.first, !stops.contains(u) {
                         sub.append(command[i]); i = command.index(after: i)
@@ -116,42 +116,42 @@ extension AIChatViewModel {
         return scopes.filter { s in !scopes.contains { $0 != s && s.hasPrefix($0 + "/") } }
     }
 
-    /// [GH #460] Snapshot the local /var/minis tree and the given mount
-    /// scopes, off the main thread, in at most `minisSnapshotBudget`.
+    /// [GH #460] Snapshot the local /var/mulan2 tree and the given mount
+    /// scopes, off the main thread, in at most `mulan2SnapshotBudget`.
     ///
     /// Before this, the snapshot ran on the main actor and followed every
-    /// entry of /var/minis/mounts with fileExists / resolvingSymlinksInPath,
+    /// entry of /var/mulan2/mounts with fileExists / resolvingSymlinksInPath,
     /// i.e. a stat on each SMB / iCloud mount's root before and after every
     /// shell command; a slow mount blocked the main thread until the
     /// watchdog killed the app. Now:
     /// - local tree: the enumerator's prefetched keys are used, nothing is
-    ///   re-stat'ed, and /var/minis/mounts is skipped;
+    ///   re-stat'ed, and /var/mulan2/mounts is skipped;
     /// - mounts: only `scopes` (see `mountScanScopes`). With
     ///   `resolveScopes` (the snapshot before the command) each scope is
     ///   narrowed to its deepest existing directory, and the result's
     ///   `mountScopes` is what the snapshot after the command must scan.
-    nonisolated static func takeMinisSnapshot(
+    nonisolated static func takeMulan2Snapshot(
         hostBase: URL, scopes: [String], resolveScopes: Bool
-    ) async -> MinisFileSnapshot {
-        let state = MinisSnapshotState(scopes: scopes)
-        let deadline = Date().addingTimeInterval(minisSnapshotBudget)
-        return await withCheckedContinuation { (cont: CheckedContinuation<MinisFileSnapshot, Never>) in
+    ) async -> Mulan2FileSnapshot {
+        let state = Mulan2SnapshotState(scopes: scopes)
+        let deadline = Date().addingTimeInterval(mulan2SnapshotBudget)
+        return await withCheckedContinuation { (cont: CheckedContinuation<Mulan2FileSnapshot, Never>) in
             state.continuation = cont
             // userInitiated: the tool result waits on this scan.
             DispatchQueue.global(qos: .userInitiated).async {
-                scanMinisSnapshot(hostBase: hostBase, scopes: scopes, resolveScopes: resolveScopes,
+                scanMulan2Snapshot(hostBase: hostBase, scopes: scopes, resolveScopes: resolveScopes,
                                   deadline: deadline, state: state)
                 state.finish()
             }
-            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + minisSnapshotBudget) {
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + mulan2SnapshotBudget) {
                 state.finish()
             }
         }
     }
 
-    /// Worker side of `takeMinisSnapshot`; may outlive the caller's wait.
-    nonisolated private static func scanMinisSnapshot(
-        hostBase: URL, scopes: [String], resolveScopes: Bool, deadline: Date, state: MinisSnapshotState
+    /// Worker side of `takeMulan2Snapshot`; may outlive the caller's wait.
+    nonisolated private static func scanMulan2Snapshot(
+        hostBase: URL, scopes: [String], resolveScopes: Bool, deadline: Date, state: Mulan2SnapshotState
     ) {
         state.setScannedOnMain(pthread_main_np() != 0)
         let fm = FileManager.default
@@ -196,7 +196,7 @@ extension AIChatViewModel {
             return complete
         }
 
-        if walk(hostBase, linuxRoot: minisLinuxBaseDir, skipMounts: true) {
+        if walk(hostBase, linuxRoot: mulan2LinuxBaseDir, skipMounts: true) {
             state.markDone("")
         }
 
@@ -208,15 +208,15 @@ extension AIChatViewModel {
                 // file it is about to create has no node yet, so its parent
                 // directory is what the snapshot after the command compares.
                 var isDir: ObjCBool = false
-                while linuxScope.count > minisMountsLinuxDir.count + 1 {
-                    let host = hostBase.appendingPathComponent(String(linuxScope.dropFirst(minisLinuxBaseDir.count + 1)))
+                while linuxScope.count > mulan2MountsLinuxDir.count + 1 {
+                    let host = hostBase.appendingPathComponent(String(linuxScope.dropFirst(mulan2LinuxBaseDir.count + 1)))
                     if fm.fileExists(atPath: host.path, isDirectory: &isDir), isDir.boolValue { break }
                     linuxScope = (linuxScope as NSString).deletingLastPathComponent
                 }
-                guard linuxScope.count > minisMountsLinuxDir.count + 1 else { state.drop(scope); continue }
+                guard linuxScope.count > mulan2MountsLinuxDir.count + 1 else { state.drop(scope); continue }
                 state.resolve(scope, to: linuxScope)
             }
-            let host = hostBase.appendingPathComponent(String(linuxScope.dropFirst(minisLinuxBaseDir.count + 1)))
+            let host = hostBase.appendingPathComponent(String(linuxScope.dropFirst(mulan2LinuxBaseDir.count + 1)))
                 .resolvingSymlinksInPath()
             if walk(host, linuxRoot: linuxScope, skipMounts: false) {
                 state.markDone(scope)
@@ -224,11 +224,11 @@ extension AIChatViewModel {
         }
     }
 
-    /// Resolve a minis:// URL string to a host filesystem URL.
+    /// Resolve a mulan2:// URL string to a host filesystem URL.
     /// Global dirs (memory/skills/shared) live in the App Group container;
-    /// session dirs live under minisPersistentBase/<sessionId>/<host>/.
-    private func resolveMinisURL(_ urlString: String) -> URL? {
-        guard let url = URL(string: urlString), url.scheme == "minis",
+    /// session dirs live under mulan2PersistentBase/<sessionId>/<host>/.
+    private func resolveMulan2URL(_ urlString: String) -> URL? {
+        guard let url = URL(string: urlString), url.scheme == "mulan2",
               let host = url.host else { return nil }
         // Tolerate double-encoded links. Prefer a variant that exists on disk;
         // otherwise return the first (single-decoded) so the write path still
@@ -236,43 +236,43 @@ extension AIChatViewModel {
         // [T-fix-double-encoding]
         let base: URL
         switch host {
-        case "memory": base = Self.minisMemoryPersistentDir
-        case "skills": base = Self.minisSkillsPersistentDir
-        case "shared": base = Self.minisSharedPersistentDir
-        case "mcp-servers": base = Self.minisMcpServersPersistentDir
+        case "memory": base = Self.mulan2MemoryPersistentDir
+        case "skills": base = Self.mulan2SkillsPersistentDir
+        case "shared": base = Self.mulan2SharedPersistentDir
+        case "mcp-servers": base = Self.mulan2McpServersPersistentDir
         case "docs":  // [DOC-261103-01] readable before the shell has mounted it
-            MinisManual.syncIfNeeded()
-            base = MinisManual.hostDir
+            Mulan2Manual.syncIfNeeded()
+            base = Mulan2Manual.hostDir
         default:
             guard let sid = fsSessionId else { return nil }
-            base = Self.minisPersistentBase
+            base = Self.mulan2PersistentBase
                 .appendingPathComponent(sid, isDirectory: true)
                 .appendingPathComponent(host, isDirectory: true)
         }
-        let subPaths = MinisURLPathDecoding.subPathCandidates(for: url)
+        let subPaths = Mulan2URLPathDecoding.subPathCandidates(for: url)
         let candidates = subPaths.map { base.appendingPathComponent($0) }
         return candidates.first { FileManager.default.fileExists(atPath: $0.path) }
             ?? candidates.first
     }
 
-    /// Convert a Linux path under /var/minis/ to a minis:// URL, or nil if not under /var/minis/.
-    func linuxPathToMinisURL(_ path: String) -> String? {
-        let prefix = "/var/minis/"
+    /// Convert a Linux path under /var/mulan2/ to a mulan2:// URL, or nil if not under /var/mulan2/.
+    func linuxPathToMulan2URL(_ path: String) -> String? {
+        let prefix = "/var/mulan2/"
         guard path.hasPrefix(prefix) else { return nil }
         let rest = String(path.dropFirst(prefix.count))  // "attachments/foo.png"
         guard let slashIdx = rest.firstIndex(of: "/") else { return nil }
         let namespace = String(rest[rest.startIndex..<slashIdx])
         let filename = String(rest[rest.index(after: slashIdx)...])  // "foo.png"
         let encoded = filename.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? filename
-        return "minis://\(namespace)/\(encoded)"
+        return "mulan2://\(namespace)/\(encoded)"
     }
 
     /// Resolve a Linux path for direct file reads (read_image, file_read, file_write).
-    /// For /var/minis/ paths, queries ISHExecutionCoordinator's active bind mount table
+    /// For /var/mulan2/ paths, queries ISHExecutionCoordinator's active bind mount table
     /// to get the actual host URL, avoiding races when mounts switch between concurrent sessions.
-    /// Falls back to resolveHostPath for non-/var/minis/ paths (e.g. /tmp, /root).
+    /// Falls back to resolveHostPath for non-/var/mulan2/ paths (e.g. /tmp, /root).
     func resolvePathForDirectRead(_ linuxPath: String) async -> URL? {
-        if linuxPath.hasPrefix("/var/minis/") || linuxPath == "/var/minis" {
+        if linuxPath.hasPrefix("/var/mulan2/") || linuxPath == "/var/mulan2" {
             // [FIX-261107-23] This loop's own sandbox, not whichever session
             // was mounted last: with sub agents running in parallel the
             // global one belonged to another chat.
@@ -283,20 +283,20 @@ extension AIChatViewModel {
                 // Mount table returned a stale path — fall through to session/rootfs fallbacks
                 logger.notice("📂[RESOLVE] stale mount entry, trying fallbacks…")
             }
-            // Mount table has no entry — fall back to resolveMinisURL with self.sessionId
-            // [T-minisurl-wrong-active-session] This calls the INSTANCE
+            // Mount table has no entry — fall back to resolveMulan2URL with self.sessionId
+            // [T-mulan2url-wrong-active-session] This calls the INSTANCE
             // overload above (String argument), which already scopes session
             // hosts to self.sessionId — do not route it through the static
             // resolver, whose activeSessionId fallback is the frontmost-UI
             // session and wrong for background agent loops.
-            if let minisURL = linuxPathToMinisURL(linuxPath),
-               let resolved = resolveMinisURL(minisURL) {
+            if let mulan2URL = linuxPathToMulan2URL(linuxPath),
+               let resolved = resolveMulan2URL(mulan2URL) {
                 let exists = FileManager.default.fileExists(atPath: resolved.path)
                 logger.notice("📂[RESOLVE-sessionFallback] \(linuxPath) → \(resolved.path) exists=\(exists) sid=\(self.sessionId ?? "nil")")
                 // [FIX-261107-23] A sub agent's files saved before the fix
                 // are in its own folder, not its parent's.
                 if !exists, let own = sessionId, own != fsSessionId,
-                   let legacy = MinisFsRouter.shared.hostURL(forGuest: linuxPath, sid: own),
+                   let legacy = Mulan2FsRouter.shared.hostURL(forGuest: linuxPath, sid: own),
                    FileManager.default.fileExists(atPath: legacy.path) {
                     logger.notice("📂[RESOLVE-childLegacy] \(linuxPath) → \(legacy.path)")
                     return legacy
@@ -310,14 +310,14 @@ extension AIChatViewModel {
         return fallback
     }
 
-    /// Resolve a minis:// URL or /var/minis/ Linux path for direct reads.
+    /// Resolve a mulan2:// URL or /var/mulan2/ Linux path for direct reads.
     /// Unifies both URL schemes into a single async resolution path.
-    func resolveMinisPath(_ pathOrURL: String) async -> URL? {
-        if pathOrURL.hasPrefix("minis://") {
-            // Convert minis:// URL to Linux path, then resolve via mount table
+    func resolveMulan2Path(_ pathOrURL: String) async -> URL? {
+        if pathOrURL.hasPrefix("mulan2://") {
+            // Convert mulan2:// URL to Linux path, then resolve via mount table
             guard let url = URL(string: pathOrURL), let host = url.host else { return nil }
             let subPath = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
-            let linuxPath = "/var/minis/\(host)" + (subPath.isEmpty ? "" : "/\(subPath)")
+            let linuxPath = "/var/mulan2/\(host)" + (subPath.isEmpty ? "" : "/\(subPath)")
             return await resolvePathForDirectRead(linuxPath)
         }
         return await resolvePathForDirectRead(pathOrURL)
@@ -420,7 +420,7 @@ extension AIChatViewModel {
     /// into the guest, not stored in fakefs, so they get no parent rows (as in
     /// the shell snapshot path); their file row is unchanged.
     func registerWrittenFileInMetaDB(_ linuxPath: String) {
-        if !linuxPath.hasPrefix(Self.minisMountsLinuxDir + "/") {
+        if !linuxPath.hasPrefix(Self.mulan2MountsLinuxDir + "/") {
             ensureParentDirsInMetaDB(for: linuxPath)
         }
         ensureFakefsMetadata(for: linuxPath, isDirectory: false)
@@ -624,8 +624,8 @@ extension AIChatViewModel {
         header += "]"
 
         var output = "\(header)\n\(content)"
-        if let minisURL = linuxPathToMinisURL(path) {
-            output += "\nminis_url: \(minisURL)"
+        if let mulan2URL = linuxPathToMulan2URL(path) {
+            output += "\nmulan2_url: \(mulan2URL)"
         }
         return FileToolResult(output: output, success: true)
     }
@@ -656,7 +656,7 @@ extension AIChatViewModel {
             return offloadRefusal
         }
         if let refusal = Self.networkMountWriteRefusal(path: path) { return refusal }  // [T-netmount-p2]
-        if let manual = MinisManual.writeRefusal(path: path) {  // [DOC-261103-01]
+        if let manual = Mulan2Manual.writeRefusal(path: path) {  // [DOC-261103-01]
             return FileToolResult(output: manual, success: false)
         }
 
@@ -671,14 +671,14 @@ extension AIChatViewModel {
             )
         }
 
-        // If the target is under /var/minis/mounts/ (user-mounted external
+        // If the target is under /var/mulan2/mounts/ (user-mounted external
         // folders bind-mounted by iSH), the mount table may not yet be
         // populated for this session — `performMount` only runs lazily when
         // the first shell command executes. Without this prime, `hostURL(for:)`
         // returns nil and we fall back to `resolveHostPath` which writes to
         // the fakefs data/ directory, silently diverging from the real host
         // folder. Force a mount prime here so the lookup hits the real path.
-        if path.hasPrefix("/var/minis/mounts/"), let sid = self.sessionId {
+        if path.hasPrefix("/var/mulan2/mounts/"), let sid = self.sessionId {
             #if DEBUG
             let beforeSnap = await ISHExecutionCoordinator.shared.debugMountSnapshot()
             print("[FileWrite] ensureMounted BEFORE sid=\(sid) mountedSid=\(beforeSnap.sessionId ?? "<nil>") mountedPaths.count=\(beforeSnap.paths.count) keys=\(Array(beforeSnap.paths.keys))")
@@ -693,18 +693,18 @@ extension AIChatViewModel {
             #endif
         } else {
             #if DEBUG
-            if path.hasPrefix("/var/minis/mounts/") {
+            if path.hasPrefix("/var/mulan2/mounts/") {
                 print("[FileWrite] ensureMounted SKIPPED path=\(path) — sessionId is nil")
             }
             #endif
         }
 
-        // Write-specific resolution for /var/minis/mounts/ targets:
+        // Write-specific resolution for /var/mulan2/mounts/ targets:
         // `resolvePathForDirectRead` gates its mount-table result on
         // `fileExists(resolved)` — fine for reads, wrong for writes because a
         // brand-new file doesn't exist yet. That gate silently falls through
-        // to `resolveMinisURL` which returns a per-session fake path
-        // (`minisPersistentBase/<sid>/mounts/...`) that's not inside the
+        // to `resolveMulan2URL` which returns a per-session fake path
+        // (`mulan2PersistentBase/<sid>/mounts/...`) that's not inside the
         // fakefs `data/` dir, so the defense-in-depth check below also misses
         // it and the write "succeeds" to a location nobody sees.
         //
@@ -713,7 +713,7 @@ extension AIChatViewModel {
         // and the file will be created at the real host path (bind-mounted
         // into iSH and visible in iOS Files).
         let hostURL: URL?
-        if path.hasPrefix("/var/minis/mounts/") {
+        if path.hasPrefix("/var/mulan2/mounts/") {
             let mountURL = await ISHExecutionCoordinator.shared.hostURL(for: path)
             #if DEBUG
             print("[FileWrite] hostURL(for:\(path)) → \(mountURL?.path ?? "<nil>")")
@@ -764,18 +764,18 @@ extension AIChatViewModel {
             return FileToolResult(output: "Error: Content is not valid UTF-8", success: false)
         }
 
-        // Defense-in-depth: if the Linux path is under /var/minis/mounts/ but
+        // Defense-in-depth: if the Linux path is under /var/mulan2/mounts/ but
         // the resolved hostURL landed anywhere other than the real external
-        // folder (the fakefs `data/var/minis/mounts/` shadow, or a per-session
-        // `minisPersistentBase/<sid>/mounts/` fallback path), the mount-table
+        // folder (the fakefs `data/var/mulan2/mounts/` shadow, or a per-session
+        // `mulan2PersistentBase/<sid>/mounts/` fallback path), the mount-table
         // lookup missed and we'd be writing to an orphan file invisible to
         // both iSH and the real host folder. Reject rather than silently
         // "succeed".
-        if path.hasPrefix("/var/minis/mounts/") {
+        if path.hasPrefix("/var/mulan2/mounts/") {
             let resolvedPath = hostURL.standardizedFileURL.path
             let fakefsMountsPrefix = RootfsManager.shared.dataPath
-                .appendingPathComponent("var/minis/mounts").standardizedFileURL.path
-            let sessionFallbackPrefix = Self.minisPersistentBase
+                .appendingPathComponent("var/mulan2/mounts").standardizedFileURL.path
+            let sessionFallbackPrefix = Self.mulan2PersistentBase
                 .standardizedFileURL.path
             #if DEBUG
             print("[FileWrite] defenseCheck resolved=\(resolvedPath)")
@@ -822,8 +822,8 @@ extension AIChatViewModel {
         let bytesWritten = contentData.count
         let action = appendMode ? "Appended" : "Wrote"
         var result = "\(action) to \(path) (\(bytesWritten) bytes)"
-        if let minisURL = linuxPathToMinisURL(path) {
-            result += "\nminis_url: \(minisURL)"
+        if let mulan2URL = linuxPathToMulan2URL(path) {
+            result += "\nmulan2_url: \(mulan2URL)"
         }
         return FileToolResult(output: result, success: true)
     }
@@ -846,7 +846,7 @@ extension AIChatViewModel {
             return offloadRefusal
         }
         if let refusal = Self.networkMountWriteRefusal(path: path) { return refusal }  // [T-netmount-p2]
-        if let manual = MinisManual.writeRefusal(path: path) {  // [DOC-261103-01]
+        if let manual = Mulan2Manual.writeRefusal(path: path) {  // [DOC-261103-01]
             return FileToolResult(output: manual, success: false)
         }
 
@@ -914,8 +914,8 @@ extension AIChatViewModel {
         if let note = fuzzyNote {
             result += " — \(note)"
         }
-        if let minisURL = linuxPathToMinisURL(path) {
-            result += "\nminis_url: \(minisURL)"
+        if let mulan2URL = linuxPathToMulan2URL(path) {
+            result += "\nmulan2_url: \(mulan2URL)"
         }
         return FileToolResult(output: result, success: true)
     }
@@ -934,11 +934,11 @@ extension AIChatViewModel {
         case failure(String)
     }
 
-    /// A tool's path argument (guest path or minis:// URL) → network mount.
+    /// A tool's path argument (guest path or mulan2:// URL) → network mount.
     nonisolated static func networkRoute(forToolPath path: String) -> NetworkMountRoute {
         var guest = path
-        if path.hasPrefix("minis://"), let url = URL(string: path), let host = url.host {
-            guest = "/var/minis/\(host)" + url.path
+        if path.hasPrefix("mulan2://"), let url = URL(string: path), let host = url.host {
+            guest = "/var/mulan2/\(host)" + url.path
         }
         return NetworkMountRoute.route(forGuestPath: guest)
     }
@@ -995,7 +995,7 @@ extension AIChatViewModel {
         case .failure(.isDirectory):
             return (nil, "Error: \(toolPath) is a directory. List it in the shell (ls \(toolPath)).")
         case .failure(.tooLarge(let limit)):
-            return (nil, "Error: \(toolPath) is larger than \(limit >> 20) MB. Copy it to /var/minis/workspace/ in the shell first.")
+            return (nil, "Error: \(toolPath) is larger than \(limit >> 20) MB. Copy it to /var/mulan2/workspace/ in the shell first.")
         case .failure(.write(let msg)):
             return (nil, "Error reading \(toolPath): \(msg)")
         }
@@ -1137,7 +1137,7 @@ enum NetworkFileWindow {
 /// [GH #460] Shared by a snapshot's worker and its caller. The first
 /// `finish()` - the worker returning, or the budget running out - answers the
 /// caller with what was collected so far; a later one does nothing.
-final class MinisSnapshotState: @unchecked Sendable {
+final class Mulan2SnapshotState: @unchecked Sendable {
     private let lock = NSLock()
     private let order: [String]
     private var files: [String: Date] = [:]
@@ -1145,7 +1145,7 @@ final class MinisSnapshotState: @unchecked Sendable {
     private var resolved: [String: String] = [:]
     private var dropped: Set<String> = []
     private var scannedOnMain = false
-    var continuation: CheckedContinuation<AIChatViewModel.MinisFileSnapshot, Never>?
+    var continuation: CheckedContinuation<AIChatViewModel.Mulan2FileSnapshot, Never>?
 
     init(scopes: [String]) {
         order = scopes
@@ -1183,7 +1183,7 @@ final class MinisSnapshotState: @unchecked Sendable {
         lock.lock()
         guard let cont = continuation else { lock.unlock(); return }
         continuation = nil
-        var snapshot = AIChatViewModel.MinisFileSnapshot()
+        var snapshot = AIChatViewModel.Mulan2FileSnapshot()
         snapshot.files = files
         snapshot.scannedOnMain = scannedOnMain
         var scopes: [String] = []

@@ -28,7 +28,7 @@ extension AIChatViewModel {
     /// re-issuing its own earlier `file_write` pasted the placeholder back in.
     ///
     /// Mirrors Android `ContextOffload.SYSTEM_NOTICE_TAG`.
-    nonisolated static let offloadedStubNoticeTag = "[Minis System Notice]"
+    nonisolated static let offloadedStubNoticeTag = "[Mulan2 System Notice]"
 
     /// Envelope opener for the current stub format. Kept separate from the tag
     /// so detection can require BOTH (a bare `<system-reminder>` is a legitimate
@@ -38,7 +38,7 @@ extension AIChatViewModel {
     /// True when `value` is an offload placeholder in EITHER format.
     ///
     /// Both are recognised on purpose and neither branch may be dropped:
-    ///   • the `<system-reminder>` + `[Minis System Notice]` form is what the
+    ///   • the `<system-reminder>` + `[Mulan2 System Notice]` form is what the
     ///     offloader writes now;
     ///   • the bare `[CONTEXT OFFLOADED]` form is still present in every
     ///     session persisted before this change, and in iCloud-synced history
@@ -85,7 +85,7 @@ extension AIChatViewModel {
     func offloadContextContent(_ content: String, toolId: String, toolName: String, ext: String = "txt") -> String {
         let fm = FileManager.default
         let sid = fsSessionId ?? sessionId ?? "unknown"   // [FIX-261107-23]
-        let persistDir = Self.minisOffloadsPersistentDir(for: sid)
+        let persistDir = Self.mulan2OffloadsPersistentDir(for: sid)
             .appendingPathComponent("tools", isDirectory: true)
         try? fm.createDirectory(at: persistDir, withIntermediateDirectories: true)
 
@@ -95,7 +95,7 @@ extension AIChatViewModel {
         let persistPath = persistDir.appendingPathComponent(fileName)
         try? content.write(to: persistPath, atomically: true, encoding: .utf8)
 
-        return "\(Self.minisOffloadsLinuxDir)/tools/\(fileName)"
+        return "\(Self.mulan2OffloadsLinuxDir)/tools/\(fileName)"
     }
 
     /// Save context image data to disk for later retrieval.
@@ -103,7 +103,7 @@ extension AIChatViewModel {
     private func offloadContextImage(_ data: Data, toolId: String, mimeType: String) -> String {
         let fm = FileManager.default
         let sid = fsSessionId ?? sessionId ?? "unknown"   // [FIX-261107-23]
-        let persistDir = Self.minisOffloadsPersistentDir(for: sid)
+        let persistDir = Self.mulan2OffloadsPersistentDir(for: sid)
             .appendingPathComponent("tools", isDirectory: true)
         try? fm.createDirectory(at: persistDir, withIntermediateDirectories: true)
 
@@ -121,7 +121,7 @@ extension AIChatViewModel {
         let persistPath = persistDir.appendingPathComponent(fileName)
         try? data.write(to: persistPath)
 
-        return "\(Self.minisOffloadsLinuxDir)/tools/\(fileName)"
+        return "\(Self.mulan2OffloadsLinuxDir)/tools/\(fileName)"
     }
 
     /// Decode the pixel dimensions of an image blob without fully decoding it.
@@ -172,25 +172,25 @@ extension AIChatViewModel {
         }
     }
 
-    /// Decide whether a file path (Linux view) or minis:// URL is backed by
-    /// persistent session storage under `/var/minis/*`. Paths in those
+    /// Decide whether a file path (Linux view) or mulan2:// URL is backed by
+    /// persistent session storage under `/var/mulan2/*`. Paths in those
     /// locations survive shell restarts, session reloads, and cross-day
     /// reopens, so we don't need to write a snapshot copy of the bytes.
     ///
     /// Anything else (`/tmp/*`, absent, unknown prefix) is considered
     /// volatile and must be snapshotted before the original is dropped from
     /// context.
-    private static func isPersistentMinisPath(_ path: String) -> Bool {
-        // Linux view: bind-mounted persistent directories under /var/minis
-        if path.hasPrefix("/var/minis/workspace/") { return true }
-        if path.hasPrefix("/var/minis/browser/") { return true }
-        if path.hasPrefix("/var/minis/attachments/") { return true }
-        if path.hasPrefix("/var/minis/offloads/") { return true }
-        // minis:// URL view maps 1:1 to the directories above
-        if path.hasPrefix("minis://workspace/") { return true }
-        if path.hasPrefix("minis://browser/") { return true }
-        if path.hasPrefix("minis://attachments/") { return true }
-        if path.hasPrefix("minis://offloads/") { return true }
+    private static func isPersistentMulan2Path(_ path: String) -> Bool {
+        // Linux view: bind-mounted persistent directories under /var/mulan2
+        if path.hasPrefix("/var/mulan2/workspace/") { return true }
+        if path.hasPrefix("/var/mulan2/browser/") { return true }
+        if path.hasPrefix("/var/mulan2/attachments/") { return true }
+        if path.hasPrefix("/var/mulan2/offloads/") { return true }
+        // mulan2:// URL view maps 1:1 to the directories above
+        if path.hasPrefix("mulan2://workspace/") { return true }
+        if path.hasPrefix("mulan2://browser/") { return true }
+        if path.hasPrefix("mulan2://attachments/") { return true }
+        if path.hasPrefix("mulan2://offloads/") { return true }
         return false
     }
 
@@ -198,7 +198,7 @@ extension AIChatViewModel {
     /// offload store — i.e. reading it returns content the offloader itself
     /// wrote, not new information from the world.
     ///
-    /// Deliberately narrower than `isPersistentMinisPath`, which also accepts
+    /// Deliberately narrower than `isPersistentMulan2Path`, which also accepts
     /// workspace / browser / attachments. Those are legitimate sources whose
     /// results SHOULD be offloadable when they are large; only the offload
     /// directory creates the read → offload → read cycle.
@@ -207,7 +207,7 @@ extension AIChatViewModel {
     /// a result, off the main actor.
     nonisolated static func isOffloadStorePath(_ path: String) -> Bool {
         let p = path.trimmingCharacters(in: .whitespacesAndNewlines)
-        return p.hasPrefix("/var/minis/offloads/") || p.hasPrefix("minis://offloads/")
+        return p.hasPrefix("/var/mulan2/offloads/") || p.hasPrefix("mulan2://offloads/")
     }
 
     /// Extract the original accessible path of an image produced by a known
@@ -224,7 +224,7 @@ extension AIChatViewModel {
     /// - `input`: the `tool_use` input JSON for this call.
     /// - `content`: the textual `tool_result` body. Used to recover paths
     ///   that only the tool knows at runtime (e.g. browser screenshot URLs
-    ///   emitted as `minis_url: minis://...`).
+    ///   emitted as `mulan2_url: mulan2://...`).
     private static func originalImagePath(
         toolName: String,
         input: [String: Any]?,
@@ -234,11 +234,11 @@ extension AIChatViewModel {
         if toolName == "read_image", let path = input?["path"] as? String, !path.isEmpty {
             return path
         }
-        // browser_use (any action) appends `minis_url: minis://...` to the
+        // browser_use (any action) appends `mulan2_url: mulan2://...` to the
         // result content when it persists a screenshot or fetched file to
-        // /var/minis/browser/. Extract that URL.
+        // /var/mulan2/browser/. Extract that URL.
         if toolName == "browser_use" || toolName.isEmpty {
-            if let urlRange = content.range(of: #"minis://\S+"#, options: .regularExpression) {
+            if let urlRange = content.range(of: #"mulan2://\S+"#, options: .regularExpression) {
                 return String(content[urlRange])
             }
         }
@@ -250,7 +250,7 @@ extension AIChatViewModel {
     /// replaced with a text placeholder.
     ///
     /// Snapshot policy: an image is **not** copied to offloads when its
-    /// original path lives under `/var/minis/*` (workspace, browser,
+    /// original path lives under `/var/mulan2/*` (workspace, browser,
     /// attachments, offloads) — those directories are persistent and the
     /// placeholder's path hint is enough for the model to re-fetch via
     /// `read_image`. Any other origin — volatile (`/tmp/*`), unknown, or a
@@ -316,9 +316,9 @@ extension AIChatViewModel {
                     )
 
                     // Decide whether to snapshot: only skip the copy when the
-                    // original path is under /var/minis/* (persistent).
+                    // original path is under /var/mulan2/* (persistent).
                     let snapshotPath: String?
-                    if let op = originalPath, Self.isPersistentMinisPath(op) {
+                    if let op = originalPath, Self.isPersistentMulan2Path(op) {
                         snapshotPath = nil
                     } else {
                         snapshotPath = offloadContextImage(data, toolId: id, mimeType: mime ?? "image/jpeg")
@@ -851,33 +851,33 @@ extension AIChatViewModel {
             // recency stat'ed and sorted every file in the directory (hundreds
             // in a long chat) on the main thread, on every offload, for a log.
             let sid = sessionId ?? "unknown"
-            let toolsDir = Self.minisOffloadsPersistentDir(for: sid)
+            let toolsDir = Self.mulan2OffloadsPersistentDir(for: sid)
                 .appendingPathComponent("tools", isDirectory: true)
             let fileCount = (try? FileManager.default.contentsOfDirectory(atPath: toolsDir.path).count) ?? 0
-            logger.info("  /var/minis/offloads/tools/ — \(fileCount) files")
+            logger.info("  /var/mulan2/offloads/tools/ — \(fileCount) files")
             logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         }
         let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - offloadStart) * 1000)
         logger.info("[OffloadTiming] \(elapsedMs)ms scanned=\(candidateRange.count) candidates=\(candidates.count) offloaded=\(offloadedCount) budgetStop=\(stoppedByBudget) cacheHits=\(cache.hits) cacheMisses=\(cache.misses) force=\(force)")
     }
 
-    /// Remove persistent minis data for a given session.
-    private func cleanupMinis(for sid: String) {
+    /// Remove persistent mulan2 data for a given session.
+    private func cleanupMulan2(for sid: String) {
         let fm = FileManager.default
-        let persistDir = Self.minisPersistentBase.appendingPathComponent(sid, isDirectory: true)
+        let persistDir = Self.mulan2PersistentBase.appendingPathComponent(sid, isDirectory: true)
         try? fm.removeItem(at: persistDir)
     }
 
-    /// Sync a single minis subdirectory bidirectionally between persistent storage and iSH-visible path.
-    /// One-time migration: moves old `Library/MinisChat/offloads/<sid>/` to
-    /// `Library/MinisChat/minis/<sid>/offloads/`.
+    /// Sync a single mulan2 subdirectory bidirectionally between persistent storage and iSH-visible path.
+    /// One-time migration: moves old `Library/Mulan2Chat/offloads/<sid>/` to
+    /// `Library/Mulan2Chat/mulan2/<sid>/offloads/`.
     func migrateOffloadsIfNeeded(for sid: String) {
         let fm = FileManager.default
         let lib = AppDirectories.library
-        let oldDir = lib.appendingPathComponent("MinisChat/offloads/\(sid)", isDirectory: true)
+        let oldDir = lib.appendingPathComponent("Mulan2Chat/offloads/\(sid)", isDirectory: true)
         guard fm.fileExists(atPath: oldDir.path) else { return }
 
-        let newDir = Self.minisOffloadsPersistentDir(for: sid)
+        let newDir = Self.mulan2OffloadsPersistentDir(for: sid)
         try? fm.createDirectory(at: newDir, withIntermediateDirectories: true)
 
         // Move each file from old location to new
@@ -891,27 +891,27 @@ extension AIChatViewModel {
 
         // Remove old directory
         try? fm.removeItem(at: oldDir)
-        logger.info("Migrated offloads for session \(sid) to new minis path")
+        logger.info("Migrated offloads for session \(sid) to new mulan2 path")
     }
 
-    /// Bind-mount a session's minis directories into iSH-visible /var/minis/.
+    /// Bind-mount a session's mulan2 directories into iSH-visible /var/mulan2/.
     /// Delegates to ISHExecutionCoordinator for serialized mount management.
-    func mountMinis(for sid: String) {
+    func mountMulan2(for sid: String) {
         // [FIX-261107-23] A sub agent runs in its parent's sandbox: mount that,
         // not the child's own folders. Starting three sub agents pointed the
-        // shared /var/minis links at each child in turn, so a file saved
+        // shared /var/mulan2 links at each child in turn, so a file saved
         // through them landed in one child's folder while the file tools
         // looked in the parent's ("No such file" on its own offload).
         let owner = sid == sessionId ? (fsSessionId ?? sid) : sid
         // Always ensure symlinks exist in data/ for the file browser,
         // even when the iSH kernel isn't booted yet.
-        ensureMinisSymlinks(for: owner)
+        ensureMulan2Symlinks(for: owner)
         Task { await ISHExecutionCoordinator.shared.mountForSession(owner) }
     }
 
     /// [T-ish-container-identity GH#99] One-shot per launch: detect an iOS
     /// data-container migration (the UUID rotates on EVERY app update /
-    /// reinstall; contents migrate). All /var/minis symlinks carry absolute
+    /// reinstall; contents migrate). All /var/mulan2 symlinks carry absolute
     /// paths from the previous container, so right after an update — before
     /// the first session mounts and re-points them — the shell sees dangling
     /// links / empty dirs, which users read as data loss. Log the migration
@@ -924,7 +924,7 @@ extension AIChatViewModel {
         let key = "lastKnownDataContainerUUID"
         let previous = UserDefaults.standard.string(forKey: key)
         if let previous, previous != current {
-            AppLogger(category: "MinisSymlink").warning("[MinisSymlink] Data container migrated \(previous.prefix(8))… → \(current.prefix(8))… (normal after an app update; contents were migrated by iOS). Session symlinks will be re-pointed as sessions mount.")
+            AppLogger(category: "Mulan2Symlink").warning("[Mulan2Symlink] Data container migrated \(previous.prefix(8))… → \(current.prefix(8))… (normal after an app update; contents were migrated by iOS). Session symlinks will be re-pointed as sessions mount.")
         }
         if previous != current {
             UserDefaults.standard.set(current, forKey: key)
@@ -932,11 +932,11 @@ extension AIChatViewModel {
     }
 
     /// Create symlinks in the fakefs data/ directory so the file browser
-    /// can access minis directories without requiring the iSH kernel to be booted.
-    /// [T-minis-symlink-placeholder-dir issue #380] Remove a real directory that
+    /// can access mulan2 directories without requiring the iSH kernel to be booted.
+    /// [T-mulan2-symlink-placeholder-dir issue #380] Remove a real directory that
     /// is squatting where a symlink belongs, escalating until it is gone.
     ///
-    /// `/var/minis/mcp-servers` and its siblings are symlinks into the App Group.
+    /// `/var/mulan2/mcp-servers` and its siblings are symlinks into the App Group.
     /// When a guest process wins the race and creates a plain directory there
     /// (the guest CLI used to `mkdir -p` it unconditionally), the host's App Group
     /// becomes unreachable from the sandbox: the app writes an OAuth bridge file
@@ -965,40 +965,40 @@ extension AIChatViewModel {
             for child in contents {
                 do { try fm.removeItem(at: child) } catch {
                     failedChildren += 1
-                    logger.error("[MinisSymlink] \(label): cannot delete \(child.lastPathComponent): \(error.localizedDescription)")
+                    logger.error("[Mulan2Symlink] \(label): cannot delete \(child.lastPathComponent): \(error.localizedDescription)")
                 }
             }
         }
         if rmdir(path.path) == 0 {
-            logger.info("[MinisSymlink] \(label): placeholder dir cleared via rmdir after emptying it")
+            logger.info("[Mulan2Symlink] \(label): placeholder dir cleared via rmdir after emptying it")
             return true
         }
 
         // Still there. Report why, including whether children blocked it.
         var buf = stat()
         if lstat(path.path, &buf) != 0 { return true }   // vanished under us — fine
-        logger.error("[MinisSymlink] \(label): rmdir failed (errno=\(errno), undeletable children=\(failedChildren))")
+        logger.error("[Mulan2Symlink] \(label): rmdir failed (errno=\(errno), undeletable children=\(failedChildren))")
         return false
     }
 
-    private func ensureMinisSymlinks(for sid: String) {
+    private func ensureMulan2Symlinks(for sid: String) {
         let fm = FileManager.default
         let dataPath = RootfsManager.shared.dataPath
         Self.noteContainerMigrationIfNeeded()
 
-        // Ensure /var/minis/ exists in data/
-        let minisDataDir = dataPath.appendingPathComponent("var/minis")
-        try? fm.createDirectory(at: minisDataDir, withIntermediateDirectories: true)
+        // Ensure /var/mulan2/ exists in data/
+        let mulan2DataDir = dataPath.appendingPathComponent("var/mulan2")
+        try? fm.createDirectory(at: mulan2DataDir, withIntermediateDirectories: true)
 
         let mappings: [(persistDir: URL, linuxDir: String)] = [
-            (Self.minisOffloadsPersistentDir(for: sid), Self.minisOffloadsLinuxDir),
-            (Self.minisAttachmentsPersistentDir(for: sid), Self.minisAttachmentsLinuxDir),
-            (Self.minisWorkspacePersistentDir(for: sid), Self.minisWorkspaceLinuxDir),
-            (Self.minisBrowserPersistentDir(for: sid), Self.minisBrowserLinuxDir),
-            (Self.minisMemoryPersistentDir, Self.minisMemoryLinuxDir),
-            (Self.minisSkillsPersistentDir, Self.minisSkillsLinuxDir),
-            (Self.minisSharedPersistentDir, Self.minisSharedLinuxDir),
-            (Self.minisMcpServersPersistentDir, Self.minisMcpServersLinuxDir),
+            (Self.mulan2OffloadsPersistentDir(for: sid), Self.mulan2OffloadsLinuxDir),
+            (Self.mulan2AttachmentsPersistentDir(for: sid), Self.mulan2AttachmentsLinuxDir),
+            (Self.mulan2WorkspacePersistentDir(for: sid), Self.mulan2WorkspaceLinuxDir),
+            (Self.mulan2BrowserPersistentDir(for: sid), Self.mulan2BrowserLinuxDir),
+            (Self.mulan2MemoryPersistentDir, Self.mulan2MemoryLinuxDir),
+            (Self.mulan2SkillsPersistentDir, Self.mulan2SkillsLinuxDir),
+            (Self.mulan2SharedPersistentDir, Self.mulan2SharedLinuxDir),
+            (Self.mulan2McpServersPersistentDir, Self.mulan2McpServersLinuxDir),
         ]
 
         for (persistDir, linuxDir) in mappings {
@@ -1015,7 +1015,7 @@ extension AIChatViewModel {
                 let resolved = hostPath.resolvingSymlinksInPath().standardized.path
                 let expected = persistDir.resolvingSymlinksInPath().standardized.path
                 if resolved == expected { continue }
-                logger.info("[MinisSymlink] \(linuxDir): stale symlink (-> \(resolved), want \(expected)), replacing")
+                logger.info("[Mulan2Symlink] \(linuxDir): stale symlink (-> \(resolved), want \(expected)), replacing")
                 unlink(hostPath.path)
             } else if exists && (lstatBuf.st_mode & S_IFMT) == S_IFDIR {
                 // Real directory found where a symlink should be.
@@ -1032,16 +1032,16 @@ extension AIChatViewModel {
                                 try fm.moveItem(at: item, to: dest)
                                 moved += 1
                             } catch {
-                                logger.error("[MinisSymlink] \(linuxDir): migrate FAILED for \(item.lastPathComponent): \(error.localizedDescription)")
+                                logger.error("[Mulan2Symlink] \(linuxDir): migrate FAILED for \(item.lastPathComponent): \(error.localizedDescription)")
                             }
                         } else {
                             skipped += 1
                         }
                     }
                 }
-                logger.info("[MinisSymlink] \(linuxDir): real dir -> persistDir migration, moved=\(moved) skipped(existing)=\(skipped)")
+                logger.info("[Mulan2Symlink] \(linuxDir): real dir -> persistDir migration, moved=\(moved) skipped(existing)=\(skipped)")
 
-                // [T-minis-symlink-placeholder-dir issue #380] The removal must
+                // [T-mulan2-symlink-placeholder-dir issue #380] The removal must
                 // actually succeed, or the symlink below cannot be created and the
                 // guest keeps reading a local empty directory that shadows the App
                 // Group — which is exactly how #380 presents: the host writes a
@@ -1057,19 +1057,19 @@ extension AIChatViewModel {
                 // rmdir the now-empty directory. Anything left after that is
                 // reported loudly rather than silently degrading.
                 if !Self.forceRemovePlaceholderDirectory(at: hostPath, logger: logger, label: linuxDir) {
-                    logger.error("[MinisSymlink] \(linuxDir): could not clear placeholder dir at \(hostPath.path) — guest will keep seeing a shadowed local dir")
+                    logger.error("[Mulan2Symlink] \(linuxDir): could not clear placeholder dir at \(hostPath.path) — guest will keep seeing a shadowed local dir")
                     continue
                 }
             } else if exists {
                 // Regular file — unexpected, remove
-                logger.info("[MinisSymlink] \(linuxDir): unexpected regular file at \(hostPath.path), removing")
+                logger.info("[Mulan2Symlink] \(linuxDir): unexpected regular file at \(hostPath.path), removing")
                 unlink(hostPath.path)
             }
 
             // Create symlink
             do {
                 try fm.createSymbolicLink(at: hostPath, withDestinationURL: persistDir)
-                logger.info("[MinisSymlink] \(linuxDir): symlink created -> \(persistDir.path)")
+                logger.info("[Mulan2Symlink] \(linuxDir): symlink created -> \(persistDir.path)")
             } catch {
                 // [issue #380] Read back what is actually there. "createSymbolicLink
                 // failed" alone does not say whether the path is now a stale dir, a
@@ -1085,7 +1085,7 @@ extension AIChatViewModel {
                     default: kind = "a regular file"
                     }
                 }
-                logger.error("[MinisSymlink] \(linuxDir): createSymbolicLink FAILED: \(error.localizedDescription) — path now holds \(kind)")
+                logger.error("[Mulan2Symlink] \(linuxDir): createSymbolicLink FAILED: \(error.localizedDescription) — path now holds \(kind)")
             }
         }
 
@@ -1093,11 +1093,11 @@ extension AIChatViewModel {
         Self.refreshMountedFolderSymlinks()
     }
 
-    /// Create/refresh `/var/minis/mounts/<name>` symlinks for every entry in
+    /// Create/refresh `/var/mulan2/mounts/<name>` symlinks for every entry in
     /// `MountedFoldersManager`. Removes stale symlinks whose mounts were deleted.
     ///
     /// Called from:
-    ///   - `ensureMinisSymlinks` on each session mount
+    ///   - `ensureMulan2Symlinks` on each session mount
     ///   - `MountedFoldersManager` after add/rename/remove
     ///   - App launch after `activateAll`
     ///
@@ -1160,14 +1160,14 @@ extension AIChatViewModel {
         }
     }
 
-    /// Reconcile `/var/minis/mounts/<name>` against `snapshot`. Runs entirely
+    /// Reconcile `/var/mulan2/mounts/<name>` against `snapshot`. Runs entirely
     /// off the main thread — see `refreshMountedFolderSymlinks` for why.
     nonisolated private static func performMountedFolderSymlinkRefresh(
         snapshot: [MountedFolderSymlinkSpec]
     ) {
         let fm = FileManager.default
         let dataPath = RootfsManager.shared.dataPath
-        let mountsDir = dataPath.appendingPathComponent("var/minis/mounts", isDirectory: true)
+        let mountsDir = dataPath.appendingPathComponent("var/mulan2/mounts", isDirectory: true)
         try? fm.createDirectory(at: mountsDir, withIntermediateDirectories: true)
 
         let desiredNames = Set(snapshot.map(\.name))
@@ -1192,7 +1192,7 @@ extension AIChatViewModel {
             // "inactive". Unlinking here raced the kernel, which creates this
             // same link when it binds the mount - on a slow launch (after a
             // reboot) this task ran after the bind and deleted every mount
-            // from /var/minis/mounts until the app was killed.
+            // from /var/mulan2/mounts until the app was killed.
             if spec.pending { continue }
             guard let targetPath = spec.targetPath else {
                 // Inactive (stale/denied) — remove any leftover symlink so the
@@ -1229,20 +1229,20 @@ extension AIChatViewModel {
 
     /// Save an attachment (image, media) to the session's persistent attachments directory.
     /// With bind mounts, writing to persistent storage is automatically visible to iSH.
-    /// Returns a `minis://attachments/<filename>` URL string, or nil on failure.
+    /// Returns a `mulan2://attachments/<filename>` URL string, or nil on failure.
     func saveAttachment(_ data: Data, filename: String) -> String? {
         let fm = FileManager.default
         let sid = sessionId ?? "unknown"
 
         // Write to persistent storage (bind-mounted, so iSH sees it automatically)
-        let persistDir = Self.minisAttachmentsPersistentDir(for: sid)
+        let persistDir = Self.mulan2AttachmentsPersistentDir(for: sid)
         try? fm.createDirectory(at: persistDir, withIntermediateDirectories: true)
 
         let persistPath = persistDir.appendingPathComponent(filename)
         guard (try? data.write(to: persistPath)) != nil else { return nil }
 
         let encoded = filename.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? filename
-        return "minis://attachments/\(encoded)"
+        return "mulan2://attachments/\(encoded)"
     }
 
 }

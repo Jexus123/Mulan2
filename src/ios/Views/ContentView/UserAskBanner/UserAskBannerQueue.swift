@@ -1,10 +1,10 @@
 //
 //  UserAskBannerQueue.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FEAT-261030-08] The in-app ask banner's rules, as one pure state machine:
 //  which user_ask waiting for an answer is bannered, when, for how long, and
-//  what comes next. No SwiftUI, no stores: MinisTests/Standalone/
+//  what comes next. No SwiftUI, no stores: Mulan2Tests/Standalone/
 //  UserAskBannerQueueTests.swift compiles the block below as it ships.
 //  The view and the wiring are UserAskBannerCenter / UserAskBannerView.
 //

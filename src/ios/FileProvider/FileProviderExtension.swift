@@ -2,21 +2,21 @@ import FileProvider
 import UniformTypeIdentifiers
 import os.log
 
-/// Replicated File Provider extension that exposes MinisFileProvider/ to the system Files app.
-/// Structure: Minis → { memory, skills, shared }
+/// Replicated File Provider extension that exposes Mulan2FileProvider/ to the system Files app.
+/// Structure: Mulan2 → { memory, skills, shared }
 /// Uses the modern NSFileProviderReplicatedExtension protocol (iOS 16+).
 final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
 
     let domain: NSFileProviderDomain
 
-    private static let log = OSLog(subsystem: "com.openminis.app.FileProvider", category: "Extension")
+    private static let log = OSLog(subsystem: "com.mulan2.app.FileProvider", category: "Extension")
 
     /// Root directory for all FileProvider-visible files in the App Group container.
     static var providerRoot: URL {
         let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.com.openminis.app"
+            forSecurityApplicationGroupIdentifier: "group.com.mulan2.app"
         )!
-        let url = container.appendingPathComponent("MinisFileProvider", isDirectory: true)
+        let url = container.appendingPathComponent("Mulan2FileProvider", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -68,7 +68,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         // circuit breaker. Reaching this line means the appex bootstrapped —
         // dyld bound the entry stub and our code is running, which is exactly
         // what the pre-main SIGILL launches never achieve. The breaker in
-        // MinisApp arms a pending marker when it registers the domain and
+        // Mulan2App arms a pending marker when it registers the domain and
         // clears it when it sees this heartbeat; registrations that never get
         // one are what trip it. Written for the CURRENT executable generation
         // so a new build always starts from a clean slate.
@@ -83,7 +83,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
     /// Two historical locations exist:
     ///   1. `<providerRoot>/logs/` — original buggy location (leaked
     ///      into iOS Files).
-    ///   2. `<App Group>/MinisConfig/logs/` — second iteration; private
+    ///   2. `<App Group>/Mulan2Config/logs/` — second iteration; private
     ///      to the app, but still grew unbounded with one log file
     ///      written per FileProvider invocation.
     /// Both are now dead — the extension no longer writes any file
@@ -98,9 +98,9 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
             try? fm.removeItem(at: inProvider)
         }
 
-        // Location 2: under MinisConfig (private but still pure cruft).
-        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.openminis.app") {
-            let inConfig = container.appendingPathComponent("MinisConfig/logs", isDirectory: true)
+        // Location 2: under Mulan2Config (private but still pure cruft).
+        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.mulan2.app") {
+            let inConfig = container.appendingPathComponent("Mulan2Config/logs", isDirectory: true)
             if fm.fileExists(atPath: inConfig.path, isDirectory: &isDir), isDir.boolValue {
                 try? fm.removeItem(at: inConfig)
             }
@@ -108,7 +108,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
     }
 
     /// Delete a residual `mounted-folders.json` file that the main app
-    /// already migrated to `MinisConfig/`. If both copies exist the main
+    /// already migrated to `Mulan2Config/`. If both copies exist the main
     /// app prefers the current-location one and drops the legacy one,
     /// but if migration didn't run (e.g. extension launched first on a
     /// cold boot) we should still not expose the stale copy to Files.
@@ -116,10 +116,10 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         let fm = FileManager.default
         let legacy = root.appendingPathComponent("mounted-folders.json")
         guard fm.fileExists(atPath: legacy.path) else { return }
-        // Only delete if the canonical copy already exists under MinisConfig —
+        // Only delete if the canonical copy already exists under Mulan2Config —
         // otherwise we'd lose the data.
-        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.openminis.app") else { return }
-        let canonical = container.appendingPathComponent("MinisConfig/mounted-folders.json")
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.mulan2.app") else { return }
+        let canonical = container.appendingPathComponent("Mulan2Config/mounted-folders.json")
         if fm.fileExists(atPath: canonical.path) {
             try? fm.removeItem(at: legacy)
         }

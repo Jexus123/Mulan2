@@ -1,6 +1,6 @@
 //
 //  AlarmOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-alarm` — AlarmKit (iOS 26+).
 //

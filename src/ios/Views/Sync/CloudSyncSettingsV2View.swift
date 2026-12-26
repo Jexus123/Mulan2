@@ -11,7 +11,7 @@ import SwiftUI
 struct CloudSyncSettingsV2View: View {
     @State private var v2Enabled: Bool = false
     /// [FIX-261107-24] Observe-only mirror of the v2 flag, so a change made
-    /// elsewhere (`minis-config set sync.enabled`) refreshes the toggle at once
+    /// elsewhere (`mulan2-config set sync.enabled`) refreshes the toggle at once
     /// instead of on the next 5 s tick / page reopen. Never written from here:
     /// `SyncV2Bootstrap.isEnabled` answers false before the first unlock, and
     /// writing that back would persist "off" over the user's choice
@@ -189,7 +189,7 @@ struct CloudSyncSettingsV2View: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Friendly name shown to your other Minis devices.")
+            Text("Friendly name shown to your other Mulan2 devices.")
         }
     }
 

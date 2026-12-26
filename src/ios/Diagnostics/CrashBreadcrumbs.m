@@ -1,5 +1,5 @@
 #import "CrashBreadcrumbs.h"
-#import "MinisAppDirectories.h"
+#import "Mulan2AppDirectories.h"
 
 #import <fcntl.h>
 #import <os/lock.h>
@@ -9,7 +9,7 @@
 #import "CrashSignalHandler.h"
 
 // [FEAT-261107-03] Canaries in this file's __data and __bss (DiagCore).
-MINIS_DIAG_CANARIES(crumbs, 7, 8)
+MULAN2_DIAG_CANARIES(crumbs, 7, 8)
 
 // [T-crash-breadcrumbs] File layout (all little-endian, fixed size):
 //   header   64 bytes   magic, version, pid, launch time, next sequence
@@ -94,7 +94,7 @@ static void copy_cstr(uint8_t *dst, size_t cap, const char *s) {
 @implementation CrashBreadcrumbs
 
 + (NSString *)directory {
-    NSString *support = MinisApplicationSupportDirectory()
+    NSString *support = Mulan2ApplicationSupportDirectory()
         ?: NSTemporaryDirectory();
     return [support stringByAppendingPathComponent:@"Crumbs"];
 }
@@ -183,7 +183,7 @@ static void copy_cstr(uint8_t *dst, size_t cap, const char *s) {
     os_unfair_lock_unlock(&gLock);
     // [INV-261110-02] The page / sheet slot also goes into the crash
     // annotation, so the system crash log names the screen.
-    minis_crash_info_set_field(slot.UTF8String, value.UTF8String);
+    mulan2_crash_info_set_field(slot.UTF8String, value.UTF8String);
 }
 
 + (NSString *)hash8:(NSString *)value {

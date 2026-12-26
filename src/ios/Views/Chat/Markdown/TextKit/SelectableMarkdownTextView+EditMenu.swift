@@ -1,12 +1,12 @@
 //
 //  SelectableMarkdownTextView+EditMenu.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: TextKit - SelectableMarkdownTextView, edit menu.
 //
 //  canPerformAction filtering, the menu actions (Copy Markdown, rich text,
 //  full text, Share, Add to Chat Input, Read Aloud / Read Selection) and
-//  buildMenu, which swaps the system speech items for the Minis TTS ones.
+//  buildMenu, which swaps the system speech items for the Mulan2 TTS ones.
 //  The read-aloud closures are stored in the core file.
 //
 //  Module map and conventions: Bridge/SelectableMarkdownView.swift.
@@ -146,7 +146,7 @@ extension SelectableMarkdownTextView {
         callback?(prefill)
     }
 
-    // MARK: - [T-selection-menu-minis-tts] Minis TTS menu actions
+    // MARK: - [T-selection-menu-mulan2-tts] Mulan2 TTS menu actions
 
     @objc func readReplyFromMenu(_ sender: Any?) {
         onReadAloud?()
@@ -221,8 +221,8 @@ extension SelectableMarkdownTextView {
 
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
-        // [T-selection-menu-minis-tts] Remove the SYSTEM speech menu ("Speak…"
-        // / "Spell") — it reads with the OS voice, bypassing the Minis TTS
+        // [T-selection-menu-mulan2-tts] Remove the SYSTEM speech menu ("Speak…"
+        // / "Spell") — it reads with the OS voice, bypassing the Mulan2 TTS
         // stack (provider voices, sanitizer, fail-over). Replaced below with
         // our own Read Selection / Read Reply entries.
         builder.remove(menu: .speech)
@@ -262,7 +262,7 @@ extension SelectableMarkdownTextView {
             ]
         )
         var extras: [UIMenuElement] = [copyFull]
-        // [T-selection-menu-minis-tts] Minis-owned read-aloud entries. "Read
+        // [T-selection-menu-mulan2-tts] Mulan2-owned read-aloud entries. "Read
         // Selection" speaks just the selected range; "Read from Start" replays
         // the whole reply — both through the in-app TTS stack.
         // Matching speaker glyph family so the two read-aloud entries read as

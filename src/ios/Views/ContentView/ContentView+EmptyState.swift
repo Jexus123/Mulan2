@@ -1,6 +1,6 @@
 //
 //  ContentView+EmptyState.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, empty state: the first-run checklist (add a provider, select
 //  models, or restore a backup). Its sheet flags and the provider store are
@@ -43,7 +43,7 @@ extension ContentView {
                 .padding(.bottom, 4)
 
             VStack(spacing: 8) {
-                Text("Welcome to Minis")
+                Text("Welcome to Mulan2")
                     .font(.title2.bold())
                 Text("Your first On-Device Agent is almost ready.")
                     .font(.subheadline)
@@ -134,7 +134,7 @@ extension ContentView {
             }
         }
         .sheet(isPresented: $showRestoreBackup) {
-            // Same presentation as opening a .minisbak from Files: straight to
+            // Same presentation as opening a .mulan2bak from Files: straight to
             // the Restore tab. Not auto-dismissed on success — the result
             // report is worth reading; the steps above refresh on their own
             // (restore reloads ProviderConfigStore and the session list).

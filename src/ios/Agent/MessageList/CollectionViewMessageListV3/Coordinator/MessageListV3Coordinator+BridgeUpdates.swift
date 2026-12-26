@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator+BridgeUpdates.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Refreshes a message's CellStateBridgeV2 (active / streaming flags,
 //  callbacks, usage) and tracks the footer height shape so a changed footer
@@ -8,7 +8,7 @@
 //
 //  Seam: one `extension CollectionViewMessageListV3.Coordinator`. Members keep
 //  the 8-space indent of the class body they came from, so text searches and
-//  the source-pinning tests in MinisTests/Standalone still match. Stored state
+//  the source-pinning tests in Mulan2Tests/Standalone still match. Stored state
 //  is declared in MessageListV3Coordinator.swift (search "Stored state of
 //  +BridgeUpdates" there, or the prelude at the top of the class).
 //
@@ -91,8 +91,8 @@ extension CollectionViewMessageListV3.Coordinator {
             bridge.onReadAloud = (message.role == .assistant)
                 ? { [weak vm] in vm?.readReplyFromStart(message) }
                 : nil
-            // [T-selection-menu-minis-tts] "Read Selection" from the text
-            // selection menu — speaks the selected snippet via the Minis TTS
+            // [T-selection-menu-mulan2-tts] "Read Selection" from the text
+            // selection menu — speaks the selected snippet via the Mulan2 TTS
             // stack (sanitizer + provider voices + fail-over).
             bridge.onSpeakText = { [weak vm] text in vm?.speakText(text) }
             // [T-multi-select-share] Replaces "Copy Screenshot" (which stitched a

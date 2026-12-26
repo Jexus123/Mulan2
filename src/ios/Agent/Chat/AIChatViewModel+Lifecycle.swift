@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+Lifecycle.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, lifecycle outside init / deinit: marking long-running
 //  background browser tasks on foreground return, invalidating attributed

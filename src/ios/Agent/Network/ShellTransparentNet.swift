@@ -15,7 +15,7 @@ private let xnetLogger = AppLogger(category: "Network")
 ///   proxy variables come from; reconfigured whenever it changes (a restart
 ///   after the health check finds the entry dead gives a new port), and
 ///   unconfigured when there is no entry (routing off, nothing enabled).
-/// - the route snapshot: nethub.HookRoutes (MinisNetHookRoutes) computes it
+/// - the route snapshot: nethub.HookRoutes (Mulan2NetHookRoutes) computes it
 ///   in Go from the same state Decide uses, so the two cannot drift. Tailnet
 ///   prefixes are hooked for every route, Direct included: Decide sends
 ///   tailnet destinations through the tailnet whatever the route, and a
@@ -52,7 +52,7 @@ final class ShellTransparentNet: @unchecked Sendable {
         var override: Bool?
     }
 
-    private let queue = DispatchQueue(label: "com.openminis.network.xnet")
+    private let queue = DispatchQueue(label: "com.mulan2.network.xnet")
     // Queue-confined.
     private var state = State()
     private var entryKey = ""

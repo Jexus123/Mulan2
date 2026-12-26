@@ -1,6 +1,6 @@
 //
 //  ContentView+Search.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, search: debounced session search (titles, then message
 //  content), dismissing it, and focusing the field (Cmd-F).

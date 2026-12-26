@@ -2,7 +2,7 @@ import Foundation
 
 private let logger = AppLogger(category: "AIChatVM")
 
-// MARK: - Kernel Boot + Prompt Queue + Minis paths + Dynamic Max Tokens
+// MARK: - Kernel Boot + Prompt Queue + Mulan2 paths + Dynamic Max Tokens
 
 extension AIChatViewModel {
 
@@ -47,8 +47,8 @@ extension AIChatViewModel {
 
                     // Install per-session path-translate hook. Must run
                     // before any session task is spawned so the first
-                    // /var/minis/* access already routes correctly.
-                    MinisFsRouter.shared.installHook()
+                    // /var/mulan2/* access already routes correctly.
+                    Mulan2FsRouter.shared.installHook()
                 }
                 RootfsManager.shared.applyDefaultMountOverlay()
                 // [T-netmount-p2] Network mounts attach after boot; no network
@@ -139,51 +139,51 @@ extension AIChatViewModel {
         logger.info("Withdrew queued message, queue size=\(self.promptQueue.count)")
     }
 
-    // MARK: - /var/minis/ Shared Directory
+    // MARK: - /var/mulan2/ Shared Directory
     //
     // Unified bidirectional file area between iOS and iSH:
-    //   /var/minis/attachments/  — screenshots, images, media
-    //   /var/minis/offloads/     — large tool outputs (migrated from /var/offloads/)
-    //   /var/minis/workspace/    — general session working area
+    //   /var/mulan2/attachments/  — screenshots, images, media
+    //   /var/mulan2/offloads/     — large tool outputs (migrated from /var/offloads/)
+    //   /var/mulan2/workspace/    — general session working area
     //
-    // Persistent storage: Library/MinisChat/minis/<sessionId>/{attachments,offloads,workspace}/
-    // iSH-visible path:   /var/minis/{attachments,offloads,workspace}/  (session-unaware)
+    // Persistent storage: Library/Mulan2Chat/mulan2/<sessionId>/{attachments,offloads,workspace}/
+    // iSH-visible path:   /var/mulan2/{attachments,offloads,workspace}/  (session-unaware)
     //
     // On session load/switch, the current session's files are synced into the
-    // iSH-visible directory so the model and shell commands always see /var/minis/.
+    // iSH-visible directory so the model and shell commands always see /var/mulan2/.
 
-    nonisolated static let minisLinuxBaseDir = "/var/minis"
-    nonisolated static let minisAttachmentsLinuxDir = "/var/minis/attachments"
-    nonisolated static let minisOffloadsLinuxDir = "/var/minis/offloads"
-    nonisolated static let minisWorkspaceLinuxDir = "/var/minis/workspace"
-    nonisolated static let minisBrowserLinuxDir = "/var/minis/browser"
-    nonisolated static let minisMemoryLinuxDir = "/var/minis/memory"
-    nonisolated static let minisSkillsLinuxDir = "/var/minis/skills"
-    nonisolated static let minisSharedLinuxDir = "/var/minis/shared"
-    nonisolated static let minisMcpServersLinuxDir = "/var/minis/mcp-servers"
-    nonisolated static let minisMountsLinuxDir = "/var/minis/mounts"
+    nonisolated static let mulan2LinuxBaseDir = "/var/mulan2"
+    nonisolated static let mulan2AttachmentsLinuxDir = "/var/mulan2/attachments"
+    nonisolated static let mulan2OffloadsLinuxDir = "/var/mulan2/offloads"
+    nonisolated static let mulan2WorkspaceLinuxDir = "/var/mulan2/workspace"
+    nonisolated static let mulan2BrowserLinuxDir = "/var/mulan2/browser"
+    nonisolated static let mulan2MemoryLinuxDir = "/var/mulan2/memory"
+    nonisolated static let mulan2SkillsLinuxDir = "/var/mulan2/skills"
+    nonisolated static let mulan2SharedLinuxDir = "/var/mulan2/shared"
+    nonisolated static let mulan2McpServersLinuxDir = "/var/mulan2/mcp-servers"
+    nonisolated static let mulan2MountsLinuxDir = "/var/mulan2/mounts"
 
-    /// iOS persistent base for all minis data (Library/MinisChat/minis/).
-    nonisolated static var minisPersistentBase: URL {
+    /// iOS persistent base for all mulan2 data (Library/Mulan2Chat/mulan2/).
+    nonisolated static var mulan2PersistentBase: URL {
         let lib = AppDirectories.library
-        return lib.appendingPathComponent("MinisChat/minis", isDirectory: true)
+        return lib.appendingPathComponent("Mulan2Chat/mulan2", isDirectory: true)
     }
 
     /// Persistent storage directory for a specific session's offloads.
-    nonisolated static func minisOffloadsPersistentDir(for sid: String) -> URL {
-        minisPersistentBase.appendingPathComponent(sid, isDirectory: true)
+    nonisolated static func mulan2OffloadsPersistentDir(for sid: String) -> URL {
+        mulan2PersistentBase.appendingPathComponent(sid, isDirectory: true)
             .appendingPathComponent("offloads", isDirectory: true)
     }
 
     /// Persistent storage directory for a specific session's attachments.
-    nonisolated static func minisAttachmentsPersistentDir(for sid: String) -> URL {
-        minisPersistentBase.appendingPathComponent(sid, isDirectory: true)
+    nonisolated static func mulan2AttachmentsPersistentDir(for sid: String) -> URL {
+        mulan2PersistentBase.appendingPathComponent(sid, isDirectory: true)
             .appendingPathComponent("attachments", isDirectory: true)
     }
 
     /// Persistent storage directory for a specific session's uploaded attachments.
-    static func minisUploadsDir(for sid: String) -> URL {
-        minisAttachmentsPersistentDir(for: sid)
+    static func mulan2UploadsDir(for sid: String) -> URL {
+        mulan2AttachmentsPersistentDir(for: sid)
             .appendingPathComponent("uploads", isDirectory: true)
     }
 

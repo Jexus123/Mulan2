@@ -1,13 +1,13 @@
 //
 //  MessageListV3Coordinator+Setup.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  attach(to:vm:): wires the collection view, diffable data source, cell
 //  registrations, layout callbacks and the sheet presenters overlay.
 //
 //  Seam: one `extension CollectionViewMessageListV3.Coordinator`. Members keep
 //  the 8-space indent of the class body they came from, so text searches and
-//  the source-pinning tests in MinisTests/Standalone still match. Stored state
+//  the source-pinning tests in Mulan2Tests/Standalone still match. Stored state
 //  is declared in MessageListV3Coordinator.swift (search "Stored state of
 //  +Setup" there, or the prelude at the top of the class).
 //

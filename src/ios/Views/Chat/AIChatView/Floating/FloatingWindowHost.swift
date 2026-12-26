@@ -1,6 +1,6 @@
 //
 //  FloatingWindowHost.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] The UIWindow the floating windows are drawn in.
 //

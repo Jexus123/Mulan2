@@ -1,8 +1,8 @@
 //
 //  ScheduledOffload.h
-//  MinisApp
+//  Mulan2App
 //
-//  Native offload handler for `minis-scheduled` (T-p2-minis-scheduled).
+//  Native offload handler for `mulan2-scheduled` (T-p2-mulan2-scheduled).
 //
 
 #import <Foundation/Foundation.h>

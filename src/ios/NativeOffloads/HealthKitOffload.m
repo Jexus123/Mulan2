@@ -1,6 +1,6 @@
 //
 //  HealthKitOffload.m
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-healthkit`.
 //  Subcommands: steps, heart-rate, resting-heart-rate, vo2-max, sleep,
@@ -82,7 +82,7 @@ static NSString *const HELP_TEXT =
      "                a correlation; isolated systolic/diastolic writes via `log`\n"
      "                save successfully but never appear in the Blood Pressure card.\n"
      "  delete        Delete samples written by this app (by UUID or date range)\n"
-     "  audit-category-samples  READ ONLY. List category samples Minis wrote (last\n"
+     "  audit-category-samples  READ ONLY. List category samples Mulan2 wrote (last\n"
      "                --days, default 180; --type <name> for one type) that may hold\n"
      "                an old list-position value instead of the HealthKit value\n"
      "                (builds before FIX-261030-13). Marks suspects with a reason;\n"
@@ -152,7 +152,7 @@ static NSString *const HELP_TEXT =
      "\n"
      "PERMISSIONS:\n"
      "  Each type needs its own permission: iPhone Settings > Health > Data Access &\n"
-     "  Devices > Minis (or Health app > profile > Apps > Minis), turn the type on.\n"
+     "  Devices > Mulan2 (or Health app > profile > Apps > Mulan2), turn the type on.\n"
      "  Writes without permission fail with authorization_denied. Reads without it\n"
      "  return no samples rather than an error (HealthKit hides read permission).\n"
      "  \"Protected health data is inaccessible\" (HKError code 6) means the Health\n"
@@ -294,7 +294,7 @@ static NSOperationQueue *authQueue(void) {
     dispatch_once(&onceToken, ^{
         q = [[NSOperationQueue alloc] init];
         q.maxConcurrentOperationCount = 1;
-        q.name = @"com.openminis.healthkit.auth";
+        q.name = @"com.mulan2.healthkit.auth";
     });
     return q;
 }
@@ -483,7 +483,7 @@ static NoffHKAuthResult requestHealthKitAccessResult(NSSet<HKObjectType *> *read
     if (!granted && outError) {
         NSString *reason = authError.localizedDescription ?: @"HealthKit access not granted";
         *outError = [NSString stringWithFormat:
-            @"%@. To grant access, open Settings > Health > Data Access & Devices > Minis "
+            @"%@. To grant access, open Settings > Health > Data Access & Devices > Mulan2 "
              "and enable the required categories.", reason];
     }
     return granted ? NoffHKAuthGranted : NoffHKAuthDenied;
@@ -596,7 +596,7 @@ static BOOL saveWithAuthRetry(HKObject *sample,
 // than an error the store actively returned.
 
 // Error domain for conditions this file synthesizes rather than receives.
-static NSString *const kHKOffloadErrorDomain = @"MinisHealthKitOffload";
+static NSString *const kHKOffloadErrorDomain = @"Mulan2HealthKitOffload";
 typedef NS_ENUM(NSInteger, HKOffloadErrorCode) {
     HKOffloadErrorQueryTimeout = 1,
     // The query itself was not acceptable (bad date range, or HealthKit
@@ -2842,7 +2842,7 @@ static BOOL resolveCategoryValue(NSDictionary *info, NSString *valueStr, NSInteg
 // END HKCategoryValues
 
 // BEGIN HKCategoryAudit
-// [FEAT-261030-06] `audit-category-samples`: which category samples Minis
+// [FEAT-261030-06] `audit-category-samples`: which category samples Mulan2
 // wrote may carry the list-position value of FIX-261030-13. Until that fix
 // `log` stored a named value as its POSITION in the type's `values` list
 // (index 0, 1, 2...), not the HealthKit enum. So a stored value N, if an older
@@ -2918,7 +2918,7 @@ static NSDictionary *hk_category_audit_verdict(NSString *catId, NSString *typeLa
     }
     r[@"suggestion"] = [NSString stringWithFormat:
         @"If you logged '%@': in the Health app open Browse, find %@, tap Show All Data, check this entry, "
-        @"delete it there and log it again with the current Minis.", legacy, typeLabel];
+        @"delete it there and log it again with the current Mulan2.", legacy, typeLabel];
     return r;
 }
 // The human-readable report of `audit-category-samples` (its default output;
@@ -2926,7 +2926,7 @@ static NSDictionary *hk_category_audit_verdict(NSString *catId, NSString *typeLa
 static NSString *hk_category_audit_render_text(NSDictionary *data) {
     NSDictionary *sum = data[@"summary"];
     NSMutableString *t = [NSMutableString string];
-    [t appendFormat:@"apple-healthkit audit-category-samples - last %@ days, category samples written by Minis (read only)\n",
+    [t appendFormat:@"apple-healthkit audit-category-samples - last %@ days, category samples written by Mulan2 (read only)\n",
      data[@"days"]];
     [t appendFormat:@"Checked %lu types: %@ samples - %@ suspect, %@ consistent, %@ cannot verify\n",
      (unsigned long)[data[@"types_checked"] count], sum[@"total"], sum[@"suspect"], sum[@"consistent"], sum[@"cannot_verify"]];
@@ -2951,7 +2951,7 @@ static NSString *hk_category_audit_render_text(NSDictionary *data) {
     if ([sum[@"suspect"] integerValue] > 0) {
         [t appendString:@"\nTo check or fix a suspect: Health app > Browse > the type > Show All Data. "
                         @"Compare the entry with what you logged; if it is wrong, delete it there and log it again "
-                        @"with the current Minis.\n"];
+                        @"with the current Mulan2.\n"];
     }
     [t appendString:@"Nothing was changed: this command only reads.\n"];
     return t;
@@ -3066,7 +3066,7 @@ static int cmd_log_blood_pressure(int argc, char **argv, int stdout_fd, BOOL com
         NSString *msg = saveErr.localizedDescription ?: @"Failed to save blood-pressure correlation";
         if (authDenied) {
             msg = [NSString stringWithFormat:
-                @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                @"%@. Open Settings > Health > Data Access & Devices > Mulan2 "
                  "and enable write access for 'Blood Pressure', then retry.", msg];
         }
         noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log-blood-pressure",
@@ -3116,7 +3116,7 @@ static NSDictionary *hkMetadataJSON(NSDictionary<NSString *, id> *metadata) {
 
 // BEGIN HKLogArgs
 // Argument parsing for `apple-healthkit log`. Foundation + dlsym only, so the
-// standalone test (MinisTests/Standalone/HealthKitLogArgsTests.swift) compiles
+// standalone test (Mulan2Tests/Standalone/HealthKitLogArgsTests.swift) compiles
 // this exact block.
 //
 // FIX-261030-13: HealthKit requires metadata on some samples (menstrual flow
@@ -3427,7 +3427,7 @@ static int cmd_log(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL com
             NSString *msg = saveErr.localizedDescription ?: @"Failed to save sample";
             if (authDenied) {
                 msg = [NSString stringWithFormat:
-                    @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                    @"%@. Open Settings > Health > Data Access & Devices > Mulan2 "
                      "and enable write access for '%@', then retry.", msg, typeName];
             }
             noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log",
@@ -3512,7 +3512,7 @@ static int cmd_log(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL com
             NSString *msg = saveErr.localizedDescription ?: @"Failed to save category sample";
             if (authDenied) {
                 msg = [NSString stringWithFormat:
-                    @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                    @"%@. Open Settings > Health > Data Access & Devices > Mulan2 "
                      "and enable write access for '%@', then retry.", msg, typeName];
             }
             noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log",
@@ -3708,7 +3708,7 @@ static int cmd_delete(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL 
         NSString *msg = deleteErr.localizedDescription ?: @"Failed to delete samples";
         if (authDenied) {
             msg = [NSString stringWithFormat:
-                @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                @"%@. Open Settings > Health > Data Access & Devices > Mulan2 "
                  "and enable write access for '%@', then retry.", msg, typeName];
         }
         noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"delete",
@@ -4674,7 +4674,7 @@ static int cmd_batch(int argc, char **argv, int stdout_fd, BOOL compact, BOOL qu
 
 #pragma mark - audit-category-samples
 
-// [FEAT-261030-06] Read-only: lists the category samples Minis wrote in the
+// [FEAT-261030-06] Read-only: lists the category samples Mulan2 wrote in the
 // last --days (default 180) with each one's verdict (HKCategoryAudit). Only
 // types with named values (the ones FIX-261030-13 affected); --type narrows to
 // one. Never writes or deletes anything.
@@ -4753,7 +4753,7 @@ static int cmd_audit_category_samples(int argc, char **argv, int stdout_fd, BOOL
                       @"cannot_verify": @(unverifiable)},
         @"read_only": @YES,
         @"how_to_check": @"Health app > Browse > the type > Show All Data: compare each suspect with what you logged; "
-                         @"delete a wrong one there and log it again with the current Minis.",
+                         @"delete a wrong one there and log it again with the current Mulan2.",
     };
     if (compact || quiet || json) {
         noff_emit_json(stdout_fd, noff_json_envelope(TOOL_NAME, @"audit-category-samples", data), compact, quiet);

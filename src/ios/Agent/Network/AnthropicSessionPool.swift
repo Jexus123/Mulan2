@@ -195,7 +195,7 @@ final class AnthropicSessionPool {
     private var retiring: [Int: AnthPoolEntry] = [:]
     private var nextId = 1
     private var sweepScheduled = false
-    private let sweepQueue = DispatchQueue(label: "minis.anth-session-pool", qos: .utility)
+    private let sweepQueue = DispatchQueue(label: "mulan2.anth-session-pool", qos: .utility)
 
     // Counters for the hourly summary (since the last one).
     private var hourStart: TimeInterval
@@ -541,10 +541,10 @@ extension AnthropicSessionPool {
             now: { ProcessInfo.processInfo.systemUptime },
             generation: { NetworkRuntime.shared.snapshot.generation },
             reuseEnabled: { !AnthropicSessionPool.reuseDisabled },
-            gauges: { minis_diag_gauge_set(.anthPoolSessions, Int64($0)) }
+            gauges: { mulan2_diag_gauge_set(.anthPoolSessions, Int64($0)) }
         )
         let pool = AnthropicSessionPool(env: env)
-        minis_diag_gauge_set(.anthReuseOff, reuseDisabled ? 1 : 0)
+        mulan2_diag_gauge_set(.anthReuseOff, reuseDisabled ? 1 : 0)
         if reuseDisabled { logger.info("[AnthPool] session reuse is OFF (\(reuseDisabledKey)): one session per request") }
         memoryObserver = NotificationCenter.default.addObserver(forName: AppLifecycle.didReceiveMemoryWarning, object: nil,
                                                                 queue: nil) { _ in pool.evictIdle(reason: "memory") }

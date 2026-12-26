@@ -1,6 +1,6 @@
 //
 //  WebPreviewSheet.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Safari-style full-screen web preview + half-sheet link preview,
 //  plus the shared WKWebView holder that is re-parented between the
@@ -65,10 +65,10 @@ final class WebViewHolder: NSObject, ObservableObject {
         config.websiteDataStore = .default()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
         config.preferences.isElementFullscreenEnabled = true
-        config.setURLSchemeHandler(BrowserUseManager.sharedMinisSchemeHandler, forURLScheme: "minis")
+        config.setURLSchemeHandler(BrowserUseManager.sharedMulan2SchemeHandler, forURLScheme: "mulan2")
 
         // Bridge JS window.print() to the native print dialog, matching
-        // BrowserUseManager so minis:// HTML opened from chat (which routes
+        // BrowserUseManager so mulan2:// HTML opened from chat (which routes
         // through this holder, not the agent browser) can print too.
         config.userContentController.addUserScript(BrowserUseManager.printBridgeScript())
         config.userContentController.addUserScript(
@@ -166,7 +166,7 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// every 50ms, up to ~2s) until `webView.window != nil`.
     ///
     /// Rationale: when the preview is presented via `.sheet(item:)` from
-    /// inside a `.fullScreenCover` (the iSH terminal → `minis-open` flow
+    /// inside a `.fullScreenCover` (the iSH terminal → `mulan2-open` flow
     /// on Mac Catalyst), SwiftUI attaches the webview to a superview
     /// before attaching it to a window. A WKWebView that calls `load()`
     /// while detached from a window enters a pathological state: WebKit
@@ -320,12 +320,12 @@ extension WebViewHolder: WKScriptMessageHandler {
 /// `touch-action: none` the browser takes the drag from it anyway, and buttons
 /// use them. The claim is per page: a new navigation starts unclaimed.
 enum WebPreviewPageScript {
-    static let handlerName = "minisPreviewPage"
+    static let handlerName = "mulan2PreviewPage"
     static let source = #"""
 (function () {
-    var handler = window.webkit && webkit.messageHandlers && webkit.messageHandlers.minisPreviewPage;
-    if (!handler || window.__minisPreviewPage) { return; }
-    window.__minisPreviewPage = true;
+    var handler = window.webkit && webkit.messageHandlers && webkit.messageHandlers.mulan2PreviewPage;
+    if (!handler || window.__mulan2PreviewPage) { return; }
+    window.__mulan2PreviewPage = true;
     function post(m) { try { handler.postMessage(m); } catch (e) {} }
 
     var logged = 0;
@@ -427,7 +427,7 @@ struct WebPreviewMoreMenu: View {
     /// Inverse of `onExpand` — fullscreen preview wires it up to return to
     /// the sheet presentation. Sheet preview passes nil.
     var onCollapse: (() -> Void)? = nil
-    /// Only the minis:// HTML preview wires this up — it triggers the
+    /// Only the mulan2:// HTML preview wires this up — it triggers the
     /// existing `WebAppAddToHomeSheet` flow. http(s) previews pass nil so
     /// the entry is hidden (Safari shortcut sheets aren't reachable from
     /// inside our app anyway).
@@ -935,7 +935,7 @@ struct WebViewDismissArbiterGate: UIViewRepresentable {
 /// swiping down from the top edge; the host swaps back to the sheet
 /// preview via `onCollapse` so all the menu actions (share, reload,
 /// desktop-mode, …) are reachable again.
-struct MinisSafariView: View {
+struct Mulan2SafariView: View {
     @StateObject private var holder: WebViewHolder
     let shareURL: URL
     let isLocalFile: Bool
@@ -991,7 +991,7 @@ struct MinisSafariView: View {
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
         .sheet(isPresented: $showShareSheet) {
-            MinisShareSheet(url: shareURL)
+            Mulan2ShareSheet(url: shareURL)
         }
     }
 
@@ -1090,7 +1090,7 @@ struct MinisSafariView: View {
 
 // MARK: - Sheet Link Preview
 
-struct MinisLinkPreviewView: View {
+struct Mulan2LinkPreviewView: View {
     let url: URL
     let browserPool: BrowserTabPool?
     var onExpand: ((WebViewHolder) -> Void)? = nil
@@ -1192,7 +1192,7 @@ struct MinisLinkPreviewView: View {
         // and leaving dismiss enabled preserves nav-bar pull-down + xmark.
         .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
         .sheet(isPresented: $showShareSheet) {
-            MinisShareSheet(url: url)
+            Mulan2ShareSheet(url: url)
         }
     }
 

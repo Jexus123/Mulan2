@@ -1,6 +1,6 @@
 //
 //  SpeechLanguagePickerSheet.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Picker for the speech recognition language, opened from the composer's
 //  language badge.

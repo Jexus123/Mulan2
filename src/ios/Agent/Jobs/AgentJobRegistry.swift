@@ -3,7 +3,7 @@ import Foundation
 // [T-p0-agent-job-registry] Component B of the sub-agent / scheduled-task
 // design (docs: subagent_design_v4 §8.1–8.2): the single in-process registry
 // for every job that can inject a prompt into a session later — a
-// `minis-scheduled` timer, a `delegate_task` helper run, a completion hook.
+// `mulan2-scheduled` timer, a `delegate_task` helper run, a completion hook.
 //
 // Deliberately NOT persisted. The app being killed empties it; that is the
 // documented "best effort within the session's lifetime" boundary. Anything
@@ -18,13 +18,13 @@ import Foundation
 // P0 ships the data model, lifecycle (register / start / finish / cancel),
 // the loop-end observer that closes running jobs, and the `.followUpParent`
 // hook wired to component A. Nothing registers a job yet — P1's
-// `delegate_task` and P2's `minis-scheduled` are the producers.
+// `delegate_task` and P2's `mulan2-scheduled` are the producers.
 
 /// Who created the job.
 enum AgentJobOrigin: String {
     /// The model called a tool (`delegate_task`).
     case tool
-    /// The sandbox CLI (`minis-scheduled`).
+    /// The sandbox CLI (`mulan2-scheduled`).
     case cli
     /// An App Intent.
     case shortcut
@@ -32,7 +32,7 @@ enum AgentJobOrigin: String {
 
 /// When the job fires.
 enum AgentJobTrigger: Equatable {
-    /// Run now (helper runs; `minis-scheduled run --id`).
+    /// Run now (helper runs; `mulan2-scheduled run --id`).
     case immediate
     /// Once, after a delay from registration.
     case once(after: TimeInterval)
@@ -163,8 +163,8 @@ final class AgentJob: Identifiable {
     /// job. Seeded by the producer at start, merged with the child's live
     /// `lastEffectiveModel` while it runs and once more at finish.
     var modelIdentity: HelperModelIdentity?
-    // [T-p2-minis-scheduled] Scheduler state.
-    /// `minis-scheduled disable`: an armed job that must not fire.
+    // [T-p2-mulan2-scheduled] Scheduler state.
+    /// `mulan2-scheduled disable`: an armed job that must not fire.
     var isEnabled = true
     /// Next planned fire for timer triggers; nil for event triggers.
     /// [T-sched-persist] Every move is persisted (debounced), so a restart
@@ -364,7 +364,7 @@ final class AgentJob: Identifiable {
                        immediate: trigger == .immediate)
     }
 
-    // Kept byte-identical with MinisTests/Standalone/ScheduledChildLoopTests.swift.
+    // Kept byte-identical with Mulan2Tests/Standalone/ScheduledChildLoopTests.swift.
     // BEGIN isWorking
     nonisolated static func isWorking(running: Bool, pending: Bool, immediate: Bool) -> Bool {
         running || (pending && immediate)
@@ -591,7 +591,7 @@ final class AgentJobRegistry: ObservableObject {
         logger.info("[Jobs] FIRED \(job.logLabel) session=\(sessionId?.prefix(8) ?? "nil") ok=\(ok) fired=\(job.firedCount) remaining=\(job.remaining.map(String.init) ?? "∞")")
     }
 
-    /// `minis-scheduled enable|disable` — re-arms or disarms the trigger.
+    /// `mulan2-scheduled enable|disable` — re-arms or disarms the trigger.
     func setEnabled(jobId: String, enabled: Bool) {
         guard let job = jobs[jobId] else { return }
         job.isEnabled = enabled
@@ -641,7 +641,7 @@ final class AgentJobRegistry: ObservableObject {
         // [T-scheduled-thinking-level] Only when set, so `list` output for an
         // existing job is unchanged.
         if let lvl = job.thinkingLevel { d["thinking"] = lvl.rawValue }
-        // [OpenMinis#445] In the form `--model` and `minis-config` take; key
+        // [Mulan2#445] In the form `--model` and `mulan2-config` take; key
         // shared with Android's `list` output.
         if let entryId = job.modelEntryId { d["model"] = "entry:\(entryId)" }
         // [T-scheduled-session-ownership] So `list` shows which conversation
@@ -814,7 +814,7 @@ final class AgentJobRegistry: ObservableObject {
         logger.info("[Jobs] FINISH \(job.logLabel) elapsed=\(Int(job.elapsed ?? 0))s result=\(result?.count ?? 0)ch")
         // [T-browser-agent-isolation] Give the agent's browser tabs back to
         // the shared pool the moment its job ends, whatever produced it
-        // (delegate_task wait/background, minis-scheduled child-of-current).
+        // (delegate_task wait/background, mulan2-scheduled child-of-current).
         if job.target.isChildOfCurrent, let sid = job.runSessionId,
            let vm = ViewModelCache.shared.get(for: sid) {
             vm.browserTabPool.releaseTabs(owner: sid)
@@ -1264,7 +1264,7 @@ final class AgentJobRegistry: ObservableObject {
     // of an earlier fire is still running when the last fire comes, and its
     // end must not close the job under the later one (whose result was then
     // dropped), nor may the later one's end leave it behind.
-    // Kept byte-identical with MinisTests/Standalone/ScheduledChildLoopTests.swift.
+    // Kept byte-identical with Mulan2Tests/Standalone/ScheduledChildLoopTests.swift.
     // BEGIN runEndKeepsJobOpen
     nonisolated static func runEndKeepsJobOpen(isLoop: Bool, isCron: Bool, remaining: Int?,
                                                cancelled: Bool, closesWhenRunEnds: Bool,
@@ -1565,7 +1565,7 @@ final class AgentJobRegistry: ObservableObject {
 
 extension AgentJobRegistry {
     /// [T-agent-terminology] The one place that spells the child-session
-    /// title prefix. delegate_task and `minis-scheduled --target
+    /// title prefix. delegate_task and `mulan2-scheduled --target
     /// child-of-current` both go through here so the session list never
     /// shows two different words for the same thing, and the prefix is the
     /// localized "Agent" noun (代理任务 / エージェント …), not a bare English

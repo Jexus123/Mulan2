@@ -187,7 +187,7 @@ final class GeminiAgentProvider: AgentProvider {
         // spread further — an older unsigned turn must not drag down a later
         // fully-signed one, which would discard reasoning context that replays
         // perfectly well.
-        // [OpenMinis#470] Gemini 3 and later by major version, not "gemini-3" only.
+        // [Mulan2#470] Gemini 3 and later by major version, not "gemini-3" only.
         let requiresSig = GeminiThinkingFamily.usesThinkingLevel(model.id)
         var unsignedToolCallIds: Set<String> = []
         if requiresSig {

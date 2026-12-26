@@ -26,7 +26,7 @@ final class AlibabaVoiceProvider: VoiceProvider {
     override func defaultVoiceOutputModel() -> String { "cosyvoice-v2" }
     override func defaultVoiceOutputVoice() -> String { "longxiaochun" }
 
-    /// [FIX-261022-06, OpenMinis#469] The compatible mode has no
+    /// [FIX-261022-06, Mulan2#469] The compatible mode has no
     /// /audio/transcriptions (404); its ASR is qwen3-asr-flash on
     /// /chat/completions with the clip in an `input_audio` part. The old
     /// default, paraformer-realtime-v2, is WebSocket-only.
@@ -44,7 +44,7 @@ final class AlibabaVoiceProvider: VoiceProvider {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         applyVoiceAuth(&urlRequest)
         let model = CloudASRProtocols.bailianModel(request.model)
-        // [OpenMinis#545] A Qwen-Omni model the user picked is used, not
+        // [Mulan2#545] A Qwen-Omni model the user picked is used, not
         // swapped for qwen3-asr-flash: its own request (data URL + format,
         // the transcription instruction, streamed), read back whole.
         if CloudASRProtocols.isBailianOmni(model) {
@@ -391,7 +391,7 @@ final class DoubaoVoiceProvider: VoiceProvider {
         return urlRequest
     }
 
-    /// [FIX-261022-06, OpenMinis#468] The service answers in the
+    /// [FIX-261022-06, Mulan2#468] The service answers in the
     /// X-Api-Status-Code / X-Api-Message headers (20000000 = OK) and may send
     /// an empty body on failure, so those are read here instead of reporting
     /// every failure as an unexpected response format.
@@ -590,7 +590,7 @@ final class XunfeiVoiceProvider: VoiceProvider {
         return wav
     }
 
-    /// [FIX-261022-06, OpenMinis#469] Dictation is the v2 WebSocket API
+    /// [FIX-261022-06, Mulan2#469] Dictation is the v2 WebSocket API
     /// (wss://iat-api.xfyun.cn/v2/iat): 16 kHz mono PCM in frames paced like a
     /// live microphone, then `{"data":{"status":2}}`. The clip was POSTed as one
     /// HTTP JSON in another API's shape, with the VAD's WAV (at the microphone
@@ -676,7 +676,7 @@ final class XunfeiVoiceProvider: VoiceProvider {
             return "\(head). " + AppLocalized("The licence has expired. Renew it in the iFlytek console.",
                                               comment: "iFlytek dictation error 11203")
         case .appBug:
-            return "\(head). " + AppLocalized("This is a problem in Minis, not in your settings. Please report it.",
+            return "\(head). " + AppLocalized("This is a problem in Mulan2, not in your settings. Please report it.",
                                               comment: "iFlytek dictation error caused by the app (10114, 10165, 10200, 10160, 10161, 10163)")
         case .engineLicense:
             return "\(head). " + AppLocalized("The engine licence is insufficient. Open a ticket in the iFlytek console.",
@@ -1107,7 +1107,7 @@ private extension String {
 
 // MARK: - OpenRouter — dedicated voice endpoints + chat-audio
 
-/// OpenRouter voice (OpenMinis#280 for the catalog roles; Android
+/// OpenRouter voice (Mulan2#280 for the catalog roles; Android
 /// `OpenRouterVoiceProvider` must be kept in step).
 ///
 /// OpenRouter serves voice on three routes, each taking a DISJOINT model set:
@@ -1207,7 +1207,7 @@ final class OpenRouterVoiceProvider: VoiceProvider {
     }
 
     /// FALLBACK ONLY, for models with no catalog tag (custom entries, models
-    /// saved before OpenMinis#280): ids that look like transcription models.
+    /// saved before Mulan2#280): ids that look like transcription models.
     ///
     /// Deepgram is matched VENDOR-qualified, never by the bare engine name:
     /// `nova-2`/`nova-3` alone also matches `amazon/nova-2-lite-v1`, a chat
@@ -1233,7 +1233,7 @@ final class OpenRouterVoiceProvider: VoiceProvider {
         return authFailurePhrases.contains { text.contains($0) }
     }
 
-    /// [T-openrouter-voice-catalog] OpenMinis#280. A 401 on OpenRouter is not
+    /// [T-openrouter-voice-catalog] Mulan2#280. A 401 on OpenRouter is not
     /// always about the key: sending a model to a route it is not served on
     /// also came back 401, and reporting that as "check the API key" sent users
     /// hunting for a credential problem that did not exist. Only a body that
@@ -1246,8 +1246,8 @@ final class OpenRouterVoiceProvider: VoiceProvider {
     /// Same attribution headers the models request already sends.
     override func applyVoiceAuth(_ request: inout URLRequest) {
         super.applyVoiceAuth(&request)
-        request.setValue("https://github.com/OpenMinis/OpenMinis", forHTTPHeaderField: "HTTP-Referer")
-        request.setValue("Minis App", forHTTPHeaderField: "X-Title")
+        request.setValue("https://github.com/cedrickfavour2000-source/Mulan2", forHTTPHeaderField: "HTTP-Referer")
+        request.setValue("Mulan2 App", forHTTPHeaderField: "X-Title")
     }
 
     // MARK: - TTS
@@ -1546,7 +1546,7 @@ final class FishAudioVoiceProvider: VoiceProvider {
 // the choice follows the official example or demo and is listed in the
 // FEAT-261104-04 report for verification against a live account.
 //
-// Foundation + CryptoKit only: MinisTests/Standalone/CustomVoiceIdTests.swift
+// Foundation + CryptoKit only: Mulan2Tests/Standalone/CustomVoiceIdTests.swift
 // compiles this block as is.
 enum CustomVoiceProtocols {
 

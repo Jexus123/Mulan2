@@ -1,12 +1,12 @@
 //
 //  NativeOffloadUtils.m
-//  MinisApp
+//  Mulan2App
 //
 //  Shared utilities for native offload CLI tools.
 //
 
 #import "NativeOffloadUtils.h"
-#import "MinisAppDirectories.h"
+#import "Mulan2AppDirectories.h"
 #include "kernel/native_offload.h"
 #import <CoreLocation/CoreLocation.h>
 #if TARGET_OS_IOS
@@ -87,7 +87,7 @@ NSArray<NSString *> *noff_positional_args(int argc, char **argv) {
 // without it. Each tool now lists what it reads and checks argv once.
 NSArray<NSString *> *noff_common_options(void) {
     // --json: the CLI spec (§2.3) documents it on every tool; output is JSON
-    // already, so it is accepted and does nothing (minis-browser-use reads its
+    // already, so it is accepted and does nothing (mulan2-browser-use reads its
     // own `--json <payload>`, which wins: a listed value option is checked first).
     return @[@"--help", @"-h", @"--compact", @"--quiet", @"-q", @"--json"];
 }
@@ -433,7 +433,7 @@ NSString *_Nullable noff_resolve_host_path(NSString *guestPath) {
     }
 
     // Documents/alpine-rootfs/data/ is the fakefs data root
-    NSString *documents = MinisDocumentsDirectory();
+    NSString *documents = Mulan2DocumentsDirectory();
     NSString *dataRoot = [documents stringByAppendingPathComponent:@"alpine-rootfs/data"];
 
     // Strip leading "/" from guest path and append to host data root

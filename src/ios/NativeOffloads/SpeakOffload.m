@@ -1,6 +1,6 @@
 //
 //  SpeakOffload.m
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-speak`.
 //  Subcommands: speak, voices, stop
@@ -116,7 +116,7 @@ static dispatch_queue_t speak_session_queue(void) {
     static dispatch_queue_t q = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        q = dispatch_queue_create("com.openminis.speakoffload.session",
+        q = dispatch_queue_create("com.mulan2.speakoffload.session",
                                   DISPATCH_QUEUE_SERIAL);
     });
     return q;
@@ -153,7 +153,7 @@ static NSLock *speakLock(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         lock = [[NSLock alloc] init];
-        lock.name = @"com.openminis.speak.utterance";
+        lock.name = @"com.mulan2.speak.utterance";
     });
     return lock;
 }

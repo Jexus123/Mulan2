@@ -1,12 +1,12 @@
 //
 //  ScheduledTaskDetailView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-scheduled-task-detail] The page a scheduled-task card opens.
 //
 //  A scheduled fire lands in a chat as an orange card ("Scheduled task ·
 //  <name> / Run 2 · 28 left · Next in 30 s · loop(60s×30)"). Tapping it used
-//  to open the generic agent sheet: purple "Minis Computer" frame, the status
+//  to open the generic agent sheet: purple "Mulan2 Computer" frame, the status
 //  "Interrupted" (the envelope's `status="running"` read as a lost agent run),
 //  and the raw envelope text as the "result". Nothing showed what the task
 //  actually is or what it has done.
@@ -573,7 +573,7 @@ final class ScheduledBannerDismissals: ObservableObject {
 // [T-sched-pill-align] BEGIN scheduled-pill-face
 /// The pill's look, given plain values: the banner below supplies them and
 /// owns every action. Kept apart (SwiftUI only) so a standalone snapshot can
-/// render it — MinisTests/Standalone/ScheduledPillSnapshot.swift.
+/// render it — Mulan2Tests/Standalone/ScheduledPillSnapshot.swift.
 struct ScheduledPillFace: View {
     /// Share of the wait elapsed, 0...1.
     let ringFraction: Double

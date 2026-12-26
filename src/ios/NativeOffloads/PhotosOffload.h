@@ -1,6 +1,6 @@
 //
 //  PhotosOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-photos` — PhotoKit framework.
 //

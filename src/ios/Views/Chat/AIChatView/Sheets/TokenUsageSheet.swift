@@ -1,6 +1,6 @@
 //
 //  TokenUsageSheet.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Token usage of this session (input / output / cache) and its StatRow.
 //

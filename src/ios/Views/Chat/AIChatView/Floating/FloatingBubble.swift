@@ -1,6 +1,6 @@
 //
 //  FloatingBubble.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03 G7] The icon of a collapsed floating window, and its
 //  long-press preview.

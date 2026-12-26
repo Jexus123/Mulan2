@@ -1,6 +1,6 @@
 //
 //  LLMProviderError.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  LLMProviderError - the provider credential error. It sat at the end of
 //  AIChatViewModel.swift before that file was split.

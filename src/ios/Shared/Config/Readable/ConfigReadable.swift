@@ -1,6 +1,6 @@
 import Foundation
 
-// [T-config-readable] Human-readable descriptions of minis-config changes.
+// [T-config-readable] Human-readable descriptions of mulan2-config changes.
 //
 // The confirmation sheet and Logs → Config Changes used to show only the raw
 // path and JSON old/new values — for a model group's `entries` that is a list
@@ -16,7 +16,7 @@ import Foundation
 // `auditEntryDict`).
 //
 // This file is Foundation-only on purpose: standalone tests compile it
-// together with ConfigField.swift (see MinisTests/Standalone).
+// together with ConfigField.swift (see Mulan2Tests/Standalone).
 
 // MARK: - Declaration (per field)
 
@@ -49,7 +49,7 @@ struct ConfigReadable {
     }
 
     /// For fields that never reach the write path (read-only / hidden).
-    static let notWritable = ConfigReadable.generic(reason: "not writable through minis-config")
+    static let notWritable = ConfigReadable.generic(reason: "not writable through mulan2-config")
 
     var isGeneric: Bool { genericReason != nil }
 }

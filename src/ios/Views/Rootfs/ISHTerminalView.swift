@@ -1,6 +1,6 @@
 //
 //  ISHTerminalView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Terminal view for iSH shell interaction
 //
@@ -26,8 +26,8 @@ struct ISHTerminalView: View {
     @State private var softwareKeyboardVisible = false
     /// [T-terminal-copy-all] The self-dismissing "Copied" capsule.
     @State private var copiedToast = false
-    /// URL captured from an OSC `MinisOpenURL` marker emitted by
-    /// /usr/local/bin/minis-open — presented in an in-app WKWebView sheet.
+    /// URL captured from an OSC `Mulan2OpenURL` marker emitted by
+    /// /usr/local/bin/mulan2-open — presented in an in-app WKWebView sheet.
     @State private var linkPreviewURL: URL?
     /// Track whether a sheet is presented so we can resign first responder
     /// and stop fighting with text fields inside the sheet.
@@ -129,7 +129,7 @@ struct ISHTerminalView: View {
         }
         .animation(.spring(response: 0.3), value: copiedToast)
         .background(Color.black)
-        .navigationTitle("Minis Shell")
+        .navigationTitle("Mulan2 Shell")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showCloseButton {
@@ -155,10 +155,10 @@ struct ISHTerminalView: View {
             // fullScreenCover is up, SwiftUI dismisses the terminal to make
             // room for the sheet, and the user sees "terminal closes,
             // browser opens, loading forever". Cleared in .onDisappear.
-            MinisOpenURLBroker.shared.terminalVisible = true
+            Mulan2OpenURLBroker.shared.terminalVisible = true
         }
         .onDisappear {
-            MinisOpenURLBroker.shared.terminalVisible = false
+            Mulan2OpenURLBroker.shared.terminalVisible = false
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
             let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect) ?? .zero
@@ -193,32 +193,32 @@ struct ISHTerminalView: View {
                 RootfsManagementView()
             }
         }
-        // In-app WKWebView preview for URLs emitted by `minis-open` via
-        // the OSC 1337 MinisOpenURL marker. `TerminalEmulator` parses the
-        // marker and forwards the URL through `MinisOpenURLBroker`.
+        // In-app WKWebView preview for URLs emitted by `mulan2-open` via
+        // the OSC 1337 Mulan2OpenURL marker. `TerminalEmulator` parses the
+        // marker and forwards the URL through `Mulan2OpenURLBroker`.
         // `.dropFirst()` skips the broker's current value on first attach
         // so a stale URL from an earlier session isn't re-presented.
-        .onReceive(MinisOpenURLBroker.shared.$pendingURL.dropFirst().compactMap { $0 }) { url in
-            // Only web schemes are routed here — minis:// resource
-            // previews need AIChatView's `handleMinisURLTap` and aren't
+        .onReceive(Mulan2OpenURLBroker.shared.$pendingURL.dropFirst().compactMap { $0 }) { url in
+            // Only web schemes are routed here — mulan2:// resource
+            // previews need AIChatView's `handleMulan2URLTap` and aren't
             // reachable from the standalone terminal. Consume either way
             // so the broker doesn't leak a stale pendingURL back to chat
             // on next attach.
-            if MinisOpenURLBroker.isWebScheme(url.scheme),
+            if Mulan2OpenURLBroker.isWebScheme(url.scheme),
                linkPreviewURL?.absoluteString != url.absoluteString {
                 linkPreviewURL = url
             }
-            MinisOpenURLBroker.shared.consume()
+            Mulan2OpenURLBroker.shared.consume()
         }
         .sheet(item: $linkPreviewURL) { url in
             // Reuse the exact same preview the AIChat markdown-link tap
-            // uses — `MinisLinkPreviewView` with its toolbar (reload /
+            // uses — `Mulan2LinkPreviewView` with its toolbar (reload /
             // stop / Safari / share / expand to fullscreen). The underlying
             // `WebViewHolder` reads the user's Browser Settings UA and
             // shares the global process pool, so cookies / HSTS state /
             // user agent match the rest of the app. `browserPool: nil`
             // is fine — the preview view doesn't actually use it.
-            MinisLinkPreviewView(url: url, browserPool: nil)
+            Mulan2LinkPreviewView(url: url, browserPool: nil)
         }
     }
 }
@@ -386,7 +386,7 @@ class ISHTerminalViewModel: ObservableObject {
 
         Task { @MainActor in MirrorSpeedTestViewModel.shared.autoDetectOnceIfNeeded() }
 
-        // Mount /var/minis/* for this session BEFORE starting the shell — the
+        // Mount /var/mulan2/* for this session BEFORE starting the shell — the
         // shell must see the mounts — but do it ASYNCHRONOUSLY.
         //
         // [T-terminal-mount-watchdog-crash] This used to block the main thread
@@ -468,7 +468,7 @@ class ISHTerminalViewModel: ObservableObject {
         // If opened from a session, cd to the session's shared directory
         if sessionId != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                if let data = "cd /var/minis && clear\n".data(using: .utf8) {
+                if let data = "cd /var/mulan2 && clear\n".data(using: .utf8) {
                     self?.sendInput(data)
                 }
                 // Pre-fill init command (without newline) so the user can review before pressing Enter
@@ -493,7 +493,7 @@ class ISHTerminalViewModel: ObservableObject {
     /// Serial queue for sending input to the kernel TTY.
     /// tty_input() acquires a pthread mutex that can block when the kernel is busy,
     /// so we must never call it on the main thread.
-    private let inputQueue = DispatchQueue(label: "com.openminis.terminal.input")
+    private let inputQueue = DispatchQueue(label: "com.mulan2.terminal.input")
 
     func sendInput(_ data: Data) {
         let tEnq = TerminalRedrawLog.nowMs()

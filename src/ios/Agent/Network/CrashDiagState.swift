@@ -17,8 +17,8 @@ enum CrashDiagState {
     /// A network teardown / cancel / failure line (NetCancelLog), into the
     /// handler's ring of the last 32; then a canary check, at most every 10 s.
     static func noteNetEvent(_ line: String) {
-        line.withCString { minis_diag_net_event($0) }
-        minis_diag_gauge_set(.teardownMs, unixMs())   // [FEAT-261107-06]
+        line.withCString { mulan2_diag_net_event($0) }
+        mulan2_diag_gauge_set(.teardownMs, unixMs())   // [FEAT-261107-06]
         checkCanaries(reason: "net", minIntervalMs: netCheckIntervalMs)
     }
 
@@ -30,13 +30,13 @@ enum CrashDiagState {
 
     /// The cancel gate ran an operation.
     static func noteGateRun() {
-        minis_diag_gauge_set(.gateRunMs, unixMs())
+        mulan2_diag_gauge_set(.gateRunMs, unixMs())
     }
 
     /// A network path update (every one, not only those whose summary changed).
     static func notePathUpdate(flipsLastMinute: Int) {
-        minis_diag_gauge_set(.pathChangeMs, unixMs())
-        minis_diag_gauge_set(.pathFlips60, Int64(flipsLastMinute))
+        mulan2_diag_gauge_set(.pathChangeMs, unixMs())
+        mulan2_diag_gauge_set(.pathFlips60, Int64(flipsLastMinute))
     }
 
     private static func unixMs() -> Int64 {
@@ -45,20 +45,20 @@ enum CrashDiagState {
 
     /// The app moved between active / inactive / background.
     static func noteAppState(_ state: String) {
-        minis_diag_gauge_set(.appState, appStateCode(state))
+        mulan2_diag_gauge_set(.appState, appStateCode(state))
         checkCanaries(reason: "app.\(state)", minIntervalMs: 0)
     }
 
     /// The network environment changed (NetTrail's path monitor, its queue).
     static func noteNetEnvironment(_ line: String) {
-        line.withCString { minis_diag_set_net_env($0) }
+        line.withCString { mulan2_diag_set_net_env($0) }
         ISHDiagLog.shared.note("[NetEnv] \(line)")
     }
 
     /// Checks the canaries and TLV descriptors; logs only when what is
     /// damaged changed since the last report.
     static func checkCanaries(reason: String, minIntervalMs: Int64) {
-        guard let report = minis_canary_check_report(minIntervalMs) else { return }
+        guard let report = mulan2_canary_check_report(minIntervalMs) else { return }
         let text = report.trimmingCharacters(in: .newlines)
         logger.error("⚠️ canary report (\(reason)):\n\(text)")
         for line in text.split(separator: "\n") {

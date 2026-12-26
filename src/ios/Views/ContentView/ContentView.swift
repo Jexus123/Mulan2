@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView - the app's root view: the session list (sidebar), navigation
 //  into a chat, and the entry points to settings, tools and sync.
@@ -55,7 +55,7 @@
 //  - Add new behaviour to the ContentView+<Concern> file it belongs to, or start
 //    a new one; do not grow `body` - it is already near the type-checker's
 //    budget (see FolderAlertsModifier).
-//  - Source-scanning tests (MinisTests/Standalone) read every file under
+//  - Source-scanning tests (Mulan2Tests/Standalone) read every file under
 //    Views/ContentView/ plus the two settings files, so code may move between
 //    them freely.
 //
@@ -279,9 +279,9 @@ struct ContentView: View {
     /// (the render pass before its `.onChange` rebuild) without a per-row scan.
     @State var sessionRowLookupMemo = SessionRowLookupMemo()
     /// Soul name shown as the sidebar title. Sourced from SOUL.md, falls
-    /// back to "Minis". Refreshed whenever SoulStore posts .soulMdChanged.
+    /// back to "Mulan2". Refreshed whenever SoulStore posts .soulMdChanged.
     @State var soulName: String = SoulDiag.nameForUI("ContentView.init")
-    /// Subtitle state shown under the "Minis" sidebar title. nil hides the
+    /// Subtitle state shown under the "Mulan2" sidebar title. nil hides the
     /// row; otherwise it renders as small capsules per type or a single
     /// status string. Refreshed by a 5s timer.
     @State var migrationSubtitle: SyncSubtitleState?
@@ -665,7 +665,7 @@ struct ContentView: View {
             .modifier(PlistProbeModifier(site: .root))
             .onChange(of: wide) { newWide in
                 isWideLayout = newWide
-                minis_crash_info_set_field("layout", newWide ? "split" : "stack")   // [INV-261110-02] H1
+                mulan2_crash_info_set_field("layout", newWide ? "split" : "stack")   // [INV-261110-02] H1
                 // [FIX-261025-15] One column -> two: the chat open on the
                 // stack becomes the detail column's selection.
                 if newWide { adoptStackSessionIntoSplit() }
@@ -681,7 +681,7 @@ struct ContentView: View {
             }
             .onAppear {
                 isWideLayout = wide
-                minis_crash_info_set_field("layout", wide ? "split" : "stack")   // [INV-261110-02] H1
+                mulan2_crash_info_set_field("layout", wide ? "split" : "stack")   // [INV-261110-02] H1
                 wireMenuActions()
                 wireFABActions()
                 configureFolderDropRouter()  // [FIX-261103-10]
@@ -918,7 +918,7 @@ struct ContentView: View {
             }
         }
         // Something else is taking over the screen (an incoming share, a
-        // WebApp deep link, a `.minisbak` opened from Files). iOS will not
+        // WebApp deep link, a `.mulan2bak` opened from Files). iOS will not
         // present a second sheet from the same root while one is up, so a tool
         // sheet left open here silently swallows the new presentation — which
         // is exactly how opening a backup while sitting in Settings did
@@ -1240,7 +1240,7 @@ struct ContentView: View {
             // the outgoing vm (any @Published delta, scroll signal, etc.)
             // races with `AG::Subgraph::NodeCache::~NodeCache` on the same
             // AsyncRenderer thread → EXC_BAD_ACCESS (build-48 crash
-            // Minis-2026-06-01-134710.ips). Suspend the outgoing vm here,
+            // Mulan2-2026-06-01-134710.ips). Suspend the outgoing vm here,
             // then schedule a resume on a short delay so when the user comes
             // back to that session everything catches up. Run before the
             // redirect/tracking-clear logic so we always pin the right id.
@@ -1346,7 +1346,7 @@ struct ContentView: View {
             // mitigation added for the 2026-06-01 build-48 crash simply did not
             // exist on the compact path.
             //
-            // Crash 2026-08-10 19:23 (Minis 1.12(1), iOS 26.5.2, iPhone18,1 —
+            // Crash 2026-08-10 19:23 (Mulan2 1.12(1), iOS 26.5.2, iPhone18,1 —
             // a STACK-layout device): EXC_BAD_ACCESS at 0xffffffff00000000 in
             // AG::Subgraph::~Subgraph → NodeCache::~NodeCache, reached from
             // `NavigationStackCoordinator.navigationController(_:willShow:)` →

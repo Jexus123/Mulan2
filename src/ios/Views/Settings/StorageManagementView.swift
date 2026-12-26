@@ -27,7 +27,7 @@ enum TemporaryFilesCleanup {
     /// Names that belong to a backup or restore run (the same patterns
     /// BackupExportJournal.sweepAbandoned matches).
     static func isBackupArtifact(_ name: String, packageExtension: String) -> Bool {
-        ["minisbak-", "backup-", "restore-", "server-restore-"].contains(where: name.hasPrefix)
+        ["mulan2bak-", "backup-", "restore-", "server-restore-"].contains(where: name.hasPrefix)
             || name.hasSuffix("." + packageExtension)
     }
 
@@ -93,7 +93,7 @@ class StorageManagementViewModel: ObservableObject {
     @Published var logsAndCachesSize: Int64 = 0
     @Published var temporarySize: Int64 = 0
     @Published var orphanedSessionSize: Int64 = 0
-    /// [T-storage-orphan-cleanup] Everything under MinisChat/minis that is not
+    /// [T-storage-orphan-cleanup] Everything under Mulan2Chat/mulan2 that is not
     /// a session's directory: skills, memory, shared files, loose files. It
     /// used to be added to "orphaned", which made that row promise space a
     /// clean-up must never free.
@@ -131,8 +131,8 @@ class StorageManagementViewModel: ObservableObject {
     // MARK: - Scanning
     //
     // [T-ios-storage-page-undercount] This page used to sum three whitelisted
-    // paths — Documents/alpine-rootfs, Library/MinisChat/minis.db, and the
-    // per-session dirs under Library/MinisChat/minis — and present the result as
+    // paths — Documents/alpine-rootfs, Library/Mulan2Chat/mulan2.db, and the
+    // per-session dirs under Library/Mulan2Chat/mulan2 — and present the result as
     // if it were the app's footprint. Measured on a real device (iPhone 11,
     // 2026-08-29, cross-checked against
     // `xcrun devicectl device info files --domain-type appDataContainer`), those
@@ -193,7 +193,7 @@ class StorageManagementViewModel: ObservableObject {
     /// iterating the result.
     ///
     /// Symlinks are counted at their own (tiny) size and never followed —
-    /// following them would double-count `/var/minis/*`, which are symlinks into
+    /// following them would double-count `/var/mulan2/*`, which are symlinks into
     /// the per-session directories this same walk already visits.
     private func entries(under root: URL) -> [(rel: String, size: Int64)] {
         // Recurse explicitly, carrying the relative path DOWN as we descend,
@@ -203,7 +203,7 @@ class StorageManagementViewModel: ObservableObject {
         // hands back `/var/mobile/…`, while `FileManager.enumerator` yields the
         // resolved `/private/var/mobile/…`. Stripping the root as a string prefix
         // therefore matched nothing and every `rel` stayed absolute — so no
-        // `hasPrefix("MinisChat/…")` test fired, every category rendered
+        // `hasPrefix("Mulan2Chat/…")` test fired, every category rendered
         // "0 bytes", and the entire 736 MB container landed in the residual
         // bucket. Counting path COMPONENTS instead has the same defect (the
         // resolved form is one component longer), and anchoring on the root's
@@ -215,7 +215,7 @@ class StorageManagementViewModel: ObservableObject {
         // named identically to the root.
         //
         // Symlinks are counted at their own (tiny) size and never followed —
-        // following them would double-count `/var/minis/*`, which point into the
+        // following them would double-count `/var/mulan2/*`, which point into the
         // per-session directories this walk already visits.
         var out: [(rel: String, size: Int64)] = []
         var stack: [(dir: URL, prefix: String)] = [(root, "")]
@@ -230,7 +230,7 @@ class StorageManagementViewModel: ObservableObject {
                 let rel = prefix.isEmpty ? name : prefix + "/" + name
                 let v = try? kid.resourceValues(forKeys: Set(Self.sizeKeys))
                 // Descend into real directories only. `isDirectory` is true for a
-                // symlink POINTING at a directory too, and `/var/minis/*` are
+                // symlink POINTING at a directory too, and `/var/mulan2/*` are
                 // exactly that — following them would re-walk the per-session
                 // trees (double-counting them) and, for any link that points at
                 // an ancestor, never terminate.
@@ -257,7 +257,7 @@ class StorageManagementViewModel: ObservableObject {
     ///     open file handle so logging continues into a fresh file;
     ///   * URLCache and WebKit's disk/fetch caches through their own APIs
     ///     (cookies, local storage and logins are other data types and stay);
-    ///   * the app's own regenerable caches (`com.openminis.app.*`: model
+    ///   * the app's own regenerable caches (`com.mulan2.app.*`: model
     ///     lists, models.dev), which are refetched on demand.
     @MainActor
     func clearLogsAndCaches() async {
@@ -274,7 +274,7 @@ class StorageManagementViewModel: ObservableObject {
             let fm = FileManager.default
             let caches = AppDirectories.caches
             let children = (try? fm.contentsOfDirectory(at: caches, includingPropertiesForKeys: nil)) ?? []
-            for url in children where url.lastPathComponent.hasPrefix("com.openminis.app.") {
+            for url in children where url.lastPathComponent.hasPrefix("com.mulan2.app.") {
                 try? fm.removeItem(at: url)
             }
         }.value
@@ -453,7 +453,7 @@ class StorageManagementViewModel: ObservableObject {
             var tmpTotal: Int64 = 0
             var orphaned: Int64 = 0
             var sharedData: Int64 = 0
-            var minisSizes: [String: Int64] = [:]
+            var mulan2Sizes: [String: Int64] = [:]
             var total: Int64 = 0
 
             // ---- Documents ----------------------------------------------------
@@ -477,13 +477,13 @@ class StorageManagementViewModel: ObservableObject {
             // ---- Library ------------------------------------------------------
             for (rel, size) in self.entries(under: libraryURL) {
                 total += size
-                if rel.hasPrefix("MinisChat/minis/") {
-                    // Library/MinisChat/minis/<sessionId>/…
+                if rel.hasPrefix("Mulan2Chat/mulan2/") {
+                    // Library/Mulan2Chat/mulan2/<sessionId>/…
                     let parts = rel.split(separator: "/", maxSplits: 3, omittingEmptySubsequences: false)
                     guard parts.count >= 3 else { continue }
                     let sid = String(parts[2])
                     if sessionIds.contains(sid) {
-                        minisSizes[sid, default: 0] += size
+                        mulan2Sizes[sid, default: 0] += size
                     } else if SessionStorageCleanup.isOrphanDirectoryName(sid, knownSessionIds: sessionIds) {
                         // A session's directory with no DB row: invisible in the
                         // sessions list, which is built from the DB. The same
@@ -495,8 +495,8 @@ class StorageManagementViewModel: ObservableObject {
                         // loose files: in use, not orphaned, never cleaned.
                         sharedData += size
                     }
-                } else if rel.hasPrefix("MinisChat/minis.db") {
-                    // Covers minis.db plus its -wal / -shm siblings, which are as
+                } else if rel.hasPrefix("Mulan2Chat/mulan2.db") {
+                    // Covers mulan2.db plus its -wal / -shm siblings, which are as
                     // much "the database" as the main file is and can be large
                     // mid-transaction.
                     db += size
@@ -524,7 +524,7 @@ class StorageManagementViewModel: ObservableObject {
             // Rows: top-level sessions only; each carries its own files plus
             // every descendant's. The global total below still sums raw
             // per-directory sizes once, so nothing is counted twice.
-            let rolledUp = SessionTree.aggregateOntoRoots(minisSizes, parentOf: parentOf)
+            let rolledUp = SessionTree.aggregateOntoRoots(mulan2Sizes, parentOf: parentOf)
             var childrenOf: [String: [String]] = [:]
             for (c, p) in parentOf { childrenOf[p, default: []].append(c) }
             let rows: [SessionStorage] = chatSessions
@@ -533,13 +533,13 @@ class StorageManagementViewModel: ObservableObject {
                     SessionStorage(
                         id: session.id,
                         title: session.title,
-                        minisSize: rolledUp[session.id] ?? 0,
+                        mulan2Size: rolledUp[session.id] ?? 0,
                         descendantIds: Array(SessionTree.withDescendants([session.id]) { childrenOf[$0] ?? [] }.dropFirst())
                     )
                 }
-            let ledger = SessionStorageLedger(rows: rows, directoryBytes: minisSizes)
+            let ledger = SessionStorageLedger(rows: rows, directoryBytes: mulan2Sizes)
 
-            let sessionsTotal = minisSizes.values.reduce(0, +)
+            let sessionsTotal = mulan2Sizes.values.reduce(0, +)
             let classified = shell + shellTmp + staleRootfs + db + logsCaches + tmpTotal + orphaned + sharedData + sessionsTotal
             // Residual, never negative: a file counted into two buckets would
             // otherwise render as a nonsensical negative "Other".
@@ -573,24 +573,24 @@ class StorageManagementViewModel: ObservableObject {
 
     // MARK: - Session actions ([T-storage-session-cache])
 
-    private var minisBaseURL: URL {
+    private var mulan2BaseURL: URL {
         AppDirectories.library
-            .appendingPathComponent("MinisChat/minis", isDirectory: true)
+            .appendingPathComponent("Mulan2Chat/mulan2", isDirectory: true)
     }
 
     /// Allocated bytes under one session directory, counted exactly as the
     /// full scan counts them, so an incremental update and a rescan agree.
     private func directorySize(_ sessionId: String) -> Int64 {
-        entries(under: SessionStorageCleanup.directory(for: sessionId, minisBase: minisBaseURL))
+        entries(under: SessionStorageCleanup.directory(for: sessionId, mulan2Base: mulan2BaseURL))
             .reduce(0) { $0 + $1.size }
     }
 
-    /// minis.db with its -wal / -shm siblings, as the full scan buckets it.
+    /// mulan2.db with its -wal / -shm siblings, as the full scan buckets it.
     private func databaseSize() -> Int64 {
         let dir = AppDirectories.library
-            .appendingPathComponent("MinisChat", isDirectory: true)
+            .appendingPathComponent("Mulan2Chat", isDirectory: true)
         let files = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: Self.sizeKeys)) ?? []
-        return files.filter { $0.lastPathComponent.hasPrefix("minis.db") }
+        return files.filter { $0.lastPathComponent.hasPrefix("mulan2.db") }
             .reduce(0) { $0 + allocatedSize(try? $1.resourceValues(forKeys: Set(Self.sizeKeys))) }
     }
 
@@ -607,12 +607,12 @@ class StorageManagementViewModel: ObservableObject {
         defer { processingIds.subtract(ids) }
 
         let directories = ledger.directoryIds(of: ids)
-        let minisBase = minisBaseURL
+        let mulan2Base = mulan2BaseURL
         switch action {
         case .clearFiles:
             await Task.detached(priority: .userInitiated) {
                 for sid in directories {
-                    SessionStorageCleanup.removeSessionDirectory(sid, minisBase: minisBase)
+                    SessionStorageCleanup.removeSessionDirectory(sid, mulan2Base: mulan2Base)
                 }
             }.value
         case .delete:
@@ -687,12 +687,12 @@ class StorageManagementViewModel: ObservableObject {
     /// would list its new directory against ids that do not contain it yet.
     /// Ids come from both the raw `sessions` table and the session list, so a
     /// row either of them knows protects its directory.
-    private func findOrphans(minisBase: URL, inUse: Set<String>) async -> SessionStorageCleanup.OrphanScan {
-        let names = SessionStorageCleanup.sessionDirectoryNames(minisBase: minisBase)
+    private func findOrphans(mulan2Base: URL, inUse: Set<String>) async -> SessionStorageCleanup.OrphanScan {
+        let names = SessionStorageCleanup.sessionDirectoryNames(mulan2Base: mulan2Base)
         let known = Set(await ChatStore.shared.allSessionIds())
             .union(await ChatStore.shared.listSessions().map(\.id))
         return SessionStorageCleanup.orphanedSessionDirectories(
-            among: names, minisBase: minisBase, knownSessionIds: known, inUse: inUse)
+            among: names, mulan2Base: mulan2Base, knownSessionIds: known, inUse: inUse)
     }
 
     /// Look, delete nothing. nil while a scan or a clean-up is running.
@@ -701,12 +701,12 @@ class StorageManagementViewModel: ObservableObject {
         guard !isCleaningOrphans, !isLoading else { return nil }
         isCleaningOrphans = true
         defer { isCleaningOrphans = false }
-        let minisBase = minisBaseURL
+        let mulan2Base = mulan2BaseURL
         let inUse = sessionsInUse()
         return await Task.detached(priority: .userInitiated) { [weak self] () -> OrphanPreview in
             var preview = OrphanPreview(removableCount: 0, removableBytes: 0, keptCount: 0, keptBytes: 0)
             guard let self else { return preview }
-            let scan = await self.findOrphans(minisBase: minisBase, inUse: inUse)
+            let scan = await self.findOrphans(mulan2Base: mulan2Base, inUse: inUse)
             preview.removableCount = scan.removable.count
             preview.keptCount = scan.recentlyChanged.count
             for sid in scan.removable { preview.removableBytes += self.directorySize(sid) }
@@ -735,17 +735,17 @@ class StorageManagementViewModel: ObservableObject {
         isCleaningOrphans = true
         defer { isCleaningOrphans = false }
 
-        let minisBase = minisBaseURL
+        let mulan2Base = mulan2BaseURL
         let inUse = sessionsInUse()
 
         let started = Date()
         let outcome = await Task.detached(priority: .userInitiated) { [weak self] () -> OrphanCleanupResult in
             guard let self else { return OrphanCleanupResult(removedCount: 0, freedBytes: 0, keptCount: 0, keptBytes: 0) }
-            let scan = await self.findOrphans(minisBase: minisBase, inUse: inUse)
+            let scan = await self.findOrphans(mulan2Base: mulan2Base, inUse: inUse)
             var result = OrphanCleanupResult(removedCount: 0, freedBytes: 0, keptCount: scan.recentlyChanged.count, keptBytes: 0)
             for sid in scan.removable {
                 let before = self.directorySize(sid)
-                guard SessionStorageCleanup.removeSessionDirectory(sid, minisBase: minisBase) else { continue }
+                guard SessionStorageCleanup.removeSessionDirectory(sid, mulan2Base: mulan2Base) else { continue }
                 result.removedCount += 1
                 result.freedBytes += max(0, before - self.directorySize(sid))
             }
@@ -882,9 +882,9 @@ struct StorageManagementView: View {
                 Text("Overview")
             } footer: {
                 #if os(macOS)
-                Text("Total is the space Minis's data takes up on this Mac. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+                Text("Total is the space Mulan2's data takes up on this Mac. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
                 #else
-                Text("Total is the app's full container size and should match the figure iOS Settings shows for Minis. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+                Text("Total is the app's full container size and should match the figure iOS Settings shows for Mulan2. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
                 #endif
             }
 
@@ -1321,7 +1321,7 @@ struct SessionStorageDetailView: View {
     @State private var showClearConfirmation = false
 
     private var session: StorageManagementViewModel.SessionStorage { vm.ledger.row(sessionId) ?? fallback }
-    private var currentMinisSize: Int64 { session.minisSize }
+    private var currentMulan2Size: Int64 { session.mulan2Size }
     private var isClearing: Bool { vm.processingIds.contains(sessionId) }
 
     private let formatter: ByteCountFormatter = {
@@ -1331,43 +1331,43 @@ struct SessionStorageDetailView: View {
         return f
     }()
 
-    private var minisURL: URL {
-        AppDirectories.library.appendingPathComponent("MinisChat/minis/\(session.id)", isDirectory: true)
+    private var mulan2URL: URL {
+        AppDirectories.library.appendingPathComponent("Mulan2Chat/mulan2/\(session.id)", isDirectory: true)
     }
 
-    private var totalFileSize: Int64 { currentMinisSize }
+    private var totalFileSize: Int64 { currentMulan2Size }
     private var hasFiles: Bool { totalFileSize > 0 }
 
     var body: some View {
         SettingsList {
-            Section("Minis Files") {
-                if currentMinisSize > 0 {
+            Section("Mulan2 Files") {
+                if currentMulan2Size > 0 {
                     #if os(macOS)
                     // Until the file browser is on the Mac (SETTINGS_PARITY #14a).
                     Button {
-                        MacStorageSupport.showInFinder(minisURL)
+                        MacStorageSupport.showInFinder(mulan2URL)
                     } label: {
                         HStack {
                             Label("Show in Finder", systemImage: "folder")
                             Spacer()
-                            Text(formatter.string(fromByteCount: currentMinisSize))
+                            Text(formatter.string(fromByteCount: currentMulan2Size))
                                 .foregroundStyle(.secondary)
                         }
                     }
                     #else
                     NavigationLink {
-                        FileBrowserView(rootPath: minisURL)
+                        FileBrowserView(rootPath: mulan2URL)
                     } label: {
                         HStack {
                             Label("Browse Files", systemImage: "folder")
                             Spacer()
-                            Text(formatter.string(fromByteCount: currentMinisSize))
+                            Text(formatter.string(fromByteCount: currentMulan2Size))
                                 .foregroundStyle(.secondary)
                         }
                     }
                     #endif
                 } else {
-                    Text("No minis files")
+                    Text("No mulan2 files")
                         .foregroundStyle(.secondary)
                 }
             }

@@ -1,6 +1,6 @@
 //
 //  FolderPickerSheet.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Move-to-Group picker: FolderPickerOrder (most recently active group first),
 //  the pending request and the sheet shared by multi-select, the row context
@@ -108,7 +108,7 @@ struct FolderPickerSheet: View {
     @State private var newFolderName = ""
     @State private var newFolderDesc = ""
     /// [FIX-261108-01] The global switch (first Groups row). Same key as
-    /// Settings and minis-config `chat.autoGrouping`; @AppStorage observes it.
+    /// Settings and mulan2-config `chat.autoGrouping`; @AppStorage observes it.
     @AppStorage(AutoGroupingSetting.key) private var autoGroupingOn = AutoGroupingSetting.defaultValue
     @FocusState private var nameFieldFocused: Bool
     @Environment(\.dismiss) private var dismiss

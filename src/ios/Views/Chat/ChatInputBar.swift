@@ -12,7 +12,7 @@ private let pasteLog = AppLogger(category: "PastableTV")
 /// hand-off point logs, so a missing line can be placed on a timeline.
 private let hintLog = AppLogger(category: "ContextUsageHint")
 
-private let minisLogger = AppLogger(category: "MinisURL")
+private let mulan2Logger = AppLogger(category: "Mulan2URL")
 struct SwipeToSendHint: View {
     let progress: CGFloat
     let armFraction: CGFloat
@@ -420,7 +420,7 @@ private struct AttachmentChip: View {
 
     private func loadThumbnailIfNeeded() {
         let key = attachment.cacheURL.path
-        if let cached = MinisMediaCache.shared.thumbnail(for: key) {
+        if let cached = Mulan2MediaCache.shared.thumbnail(for: key) {
             cachedImage = cached
             return
         }
@@ -432,7 +432,7 @@ private struct AttachmentChip: View {
                 image = Self.downsampleImage(fileURL: attachment.cacheURL, maxPixelSize: 256)
             }
             if let image {
-                MinisMediaCache.shared.setThumbnail(image, for: key)
+                Mulan2MediaCache.shared.setThumbnail(image, for: key)
                 await MainActor.run { cachedImage = image }
             }
         }
@@ -696,12 +696,12 @@ struct CameraPicker: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let cameraAvailable = UIImagePickerController.isSourceTypeAvailable(.camera)
         let authStatus = AVCaptureDevice.authorizationStatus(for: .video)
-        minisLogger.info("[QuickAction] CameraPicker.makeUIViewController cameraAvailable=\(cameraAvailable) authStatus=\(authStatus.rawValue)")
+        mulan2Logger.info("[QuickAction] CameraPicker.makeUIViewController cameraAvailable=\(cameraAvailable) authStatus=\(authStatus.rawValue)")
         let picker = UIImagePickerController()
         if cameraAvailable {
             picker.sourceType = .camera
         } else {
-            minisLogger.warning("[QuickAction] CameraPicker — .camera source unavailable, falling back to .photoLibrary")
+            mulan2Logger.warning("[QuickAction] CameraPicker — .camera source unavailable, falling back to .photoLibrary")
             picker.sourceType = .photoLibrary
         }
         picker.delegate = context.coordinator
@@ -829,14 +829,14 @@ struct UserAttachmentList: View {
     /// present it with `tapped` as the starting page.
     private func openGallery(startingAt tapped: AttachmentMeta) {
         let all = imageAttachments
-        guard let start = all.firstIndex(where: { $0.minisURL == tapped.minisURL }) else {
+        guard let start = all.firstIndex(where: { $0.mulan2URL == tapped.mulan2URL }) else {
             return
         }
         let items: [GalleryItem] = all.map { meta in
             // Fingerprint-keyed id so if the underlying file is rewritten
             // between two opens of the gallery, TabView treats it as a
             // different page and doesn't reuse the cached state/bitmap.
-            let fpKey = minisMediaCacheKey(for: meta.minisURL)
+            let fpKey = mulan2MediaCacheKey(for: meta.mulan2URL)
             return GalleryItem(
                 id: fpKey,
                 title: meta.fileName,
@@ -848,8 +848,8 @@ struct UserAttachmentList: View {
                     if let cached = NativeMediaImageCache.shared.image(for: cacheKey) {
                         return cached
                     }
-                    guard let url = URL(string: meta.minisURL),
-                          let fileURL = resolveMinisFileURLCached(url: url),
+                    guard let url = URL(string: meta.mulan2URL),
+                          let fileURL = resolveMulan2FileURLCached(url: url),
                           let data = try? Data(contentsOf: fileURL),
                           let img = downsampleImageData(data, maxPixelSize: 2048)
                     else { return nil }
@@ -857,7 +857,7 @@ struct UserAttachmentList: View {
                     return img
                 },
                 // [T-image-save-original] Save / Copy / Share read the file itself.
-                source: .markdown(meta.minisURL)
+                source: .markdown(meta.mulan2URL)
             )
         }
         openImageGallery(GalleryPresentation(items: items, startIndex: start))
@@ -870,7 +870,7 @@ struct UserAttachmentList: View {
     /// file named by its storage UUID. Tap opens the stored text preview.
     private func pastedTile(_ meta: AttachmentMeta) -> some View {
         Button {
-            if let url = URL(string: meta.minisURL) { openURL(url) }
+            if let url = URL(string: meta.mulan2URL) { openURL(url) }
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: "doc.text")
@@ -900,7 +900,7 @@ struct UserAttachmentList: View {
 
     private func fileTile(_ meta: AttachmentMeta, searchKey: ChatSearchUnitKey? = nil) -> some View {
         Button {
-            if let url = URL(string: meta.minisURL) { openURL(url) }
+            if let url = URL(string: meta.mulan2URL) { openURL(url) }
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: fileIconName(for: meta.fileName))
@@ -924,8 +924,8 @@ struct UserAttachmentList: View {
         }
         .buttonStyle(.plain)
         // WebApp entry point — only for .html / .htm. Long-press → context
-        // menu → "Add to Home Screen". The sheet resolves the minis://
-        // URL to a host URL via resolveMinisFileURLCached and hands off
+        // menu → "Add to Home Screen". The sheet resolves the mulan2://
+        // URL to a host URL via resolveMulan2FileURLCached and hands off
         // to WebAppAddToHomeSheet for classification, icon extraction, and
         // persistence.
         .modifier(WebAppAddToHomeMenuModifier(meta: meta))
@@ -945,7 +945,7 @@ struct UserAttachmentList: View {
 
 /// Adds the WebApp "Add to Home Screen" long-press menu to a chat-rendered
 /// attachment file tile. Inert for non-HTML attachments. Resolves the
-/// minis:// URL to a host URL on tap and presents `WebAppAddToHomeSheet`.
+/// mulan2:// URL to a host URL on tap and presents `WebAppAddToHomeSheet`.
 private struct WebAppAddToHomeMenuModifier: ViewModifier {
     let meta: AttachmentMeta
     @State private var showAddSheet = false
@@ -961,8 +961,8 @@ private struct WebAppAddToHomeMenuModifier: ViewModifier {
             content
                 .contextMenu {
                     Button {
-                        guard let url = URL(string: meta.minisURL),
-                              let host = resolveMinisFileURLCached(url: url) else {
+                        guard let url = URL(string: meta.mulan2URL),
+                              let host = resolveMulan2FileURLCached(url: url) else {
                             return
                         }
                         resolvedHostURL = host
@@ -1774,12 +1774,12 @@ enum ComposerVoiceOverFocus {
 
 // BEGIN composer-voiceover-runtime
 /// [FIX-261030-14] Whether VoiceOver-only composer affordances are on.
-/// Debug builds also honour `MINIS_UITEST_FORCE_VOICEOVER=1` in the launch
+/// Debug builds also honour `MULAN2_UITEST_FORCE_VOICEOVER=1` in the launch
 /// environment: VoiceOver cannot run in the iOS Simulator, so the UI tests
 /// switch the VoiceOver-only elements on this way to assert on them. Release
 /// builds read the system flag only.
 enum ComposerVoiceOverRuntime {
-    static let forceEnvironmentKey = "MINIS_UITEST_FORCE_VOICEOVER"
+    static let forceEnvironmentKey = "MULAN2_UITEST_FORCE_VOICEOVER"
 
     static func isRunning(environment: [String: String] = ProcessInfo.processInfo.environment,
                           systemRunning: Bool = UIAccessibility.isVoiceOverRunning) -> Bool {

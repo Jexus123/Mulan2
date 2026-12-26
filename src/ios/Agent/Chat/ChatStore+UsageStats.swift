@@ -1,6 +1,6 @@
 //
 //  ChatStore+UsageStats.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, usage statistics: per-model token usage records and the most
 //  used model.

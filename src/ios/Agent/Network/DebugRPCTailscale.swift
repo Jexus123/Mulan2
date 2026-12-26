@@ -19,7 +19,7 @@ enum DebugRPCTailscale {
 
     static func start(params: [String: Any]) async throws -> Any {
         let authKey = params["authKey"] as? String
-        let hostname = (params["hostname"] as? String) ?? "minis-ios"
+        let hostname = (params["hostname"] as? String) ?? "mulan2-ios"
         do {
             try await offMain { try TailscaleNode.shared.start(authKey: authKey, hostname: hostname) }
         } catch { throw wrap(error) }

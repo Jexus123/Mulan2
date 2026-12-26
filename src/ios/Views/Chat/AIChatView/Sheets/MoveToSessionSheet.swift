@@ -1,6 +1,6 @@
 //
 //  MoveToSessionSheet.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  "Move to Session": picks the session that receives this chat's composer
 //  content (text and attachments).

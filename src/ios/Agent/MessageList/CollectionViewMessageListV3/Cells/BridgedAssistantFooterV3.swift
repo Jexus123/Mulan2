@@ -1,6 +1,6 @@
 //
 //  BridgedAssistantFooterV3.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Cell content for the assistant footer row: typing indicator (with the
 //  retry marker), error, resume banner, token usage, and its long-press menu.

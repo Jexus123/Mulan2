@@ -1,6 +1,6 @@
 //
 //  UserAskCenter.swift
-//  Minis
+//  Mulan2
 //
 //  [T-user-ask] Runtime of the user_ask tool: live asks, the wait the agent
 //  loop blocks on, the wall-clock timeout, the card's actions, background
@@ -381,7 +381,7 @@ final class UserAskCenter: ObservableObject {
         // (Mac M-7; on iOS the same rule): the title says an answer is needed.
         content.body = locked ? AppLocalized("This session is locked") : Self.notificationBody(ask)
         content.sound = sound ? .default : nil
-        content.threadIdentifier = "minis.ask.\(ask.sessionId)"
+        content.threadIdentifier = "mulan2.ask.\(ask.sessionId)"
         content.categoryIdentifier = categoryId
         content.userInfo = ["sessionId": ask.sessionId, "userAskRequestId": ask.requestId,
                             "userAskQuestionIndex": index]

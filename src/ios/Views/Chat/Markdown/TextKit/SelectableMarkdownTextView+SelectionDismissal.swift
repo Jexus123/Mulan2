@@ -1,6 +1,6 @@
 //
 //  SelectableMarkdownTextView+SelectionDismissal.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: TextKit - SelectableMarkdownTextView, selection dismissal.
 //

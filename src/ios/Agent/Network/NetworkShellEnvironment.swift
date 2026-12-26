@@ -12,7 +12,7 @@ private let netShellLogger = AppLogger(category: "Network")
 /// HTTP(S)_PROXY at the entry's HTTP proxy front for the tools that cannot
 /// use SOCKS: BusyBox wget, Alpine apk and Python urllib / pip / requests.
 /// no_proxy keeps loopback local.
-@objc(MinisNetworkShellEnvironment)
+@objc(Mulan2NetworkShellEnvironment)
 final class NetworkShellEnvironment: NSObject {
     @objc static func proxyVariables() -> [String: String] {
         let snapshot = NetworkRuntime.shared.snapshot
@@ -24,7 +24,7 @@ final class NetworkShellEnvironment: NSObject {
             httpURL: endpoint?.httpURL,
             routeIsDirect: route == .direct
         )
-        // [FEAT-261021-14 G3] minis-mcp-cli's own route (the "MCP" scope),
+        // [FEAT-261021-14 G3] mulan2-mcp-cli's own route (the "MCP" scope),
         // whatever the shell's: the entry decides per the mcp tag.
         let mcp = ShellProxyVariables.mcp(port: snapshot.port, httpPort: snapshot.httpPort, password: snapshot.password)
         vars.merge(mcp) { _, new in new }
@@ -39,8 +39,8 @@ final class NetworkShellEnvironment: NSObject {
             state = "ALL_PROXY → socks5h://shell:<password>@127.0.0.1:\(snapshot.port ?? 0), NO_PROXY (+ lowercase); HTTP_PROXY HTTPS_PROXY NOT set - the http front is not listening, so wget / apk / pip connect directly route=\(route.raw)"
         }
         let mcpState = mcp.isEmpty
-            ? "MINIS_MCP_PROXY none (entry off: minis-mcp-cli as before)"
-            : "MINIS_MCP_PROXY → http://mcp:<password>@127.0.0.1:\(snapshot.httpPort ?? 0) route=\(snapshot.route(for: NetworkScope.mcp.tag).raw)"
+            ? "MULAN2_MCP_PROXY none (entry off: mulan2-mcp-cli as before)"
+            : "MULAN2_MCP_PROXY → http://mcp:<password>@127.0.0.1:\(snapshot.httpPort ?? 0) route=\(snapshot.route(for: NetworkScope.mcp.tag).raw)"
         logChange(state + "; " + mcpState)
         return vars
     }
@@ -88,12 +88,12 @@ enum ShellProxyVariables {
         return vars
     }
 
-    /// [FEAT-261021-14 G3] The variable only minis-mcp-cli reads: the local
+    /// [FEAT-261021-14 G3] The variable only mulan2-mcp-cli reads: the local
     /// entry's HTTP front with the `mcp` tag, set whenever the front listens
     /// - also for a direct MCP route, so the entry (not the shell's proxy
     /// variables or its transparent forwarding) applies the MCP scope.
     /// Nothing while the entry is off: the cli behaves as before.
-    static let mcpProxyKey = "MINIS_MCP_PROXY"
+    static let mcpProxyKey = "MULAN2_MCP_PROXY"
 
     static func mcp(port: Int?, httpPort: Int?, password: String) -> [String: String] {
         guard let port, let httpPort, !password.isEmpty,

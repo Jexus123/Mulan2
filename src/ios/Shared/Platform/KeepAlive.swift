@@ -149,8 +149,8 @@ enum KeepAlive {
 
     // MARK: User attention and notifications
 
-    /// Whether the user is not looking at Minis: the gate for "tell them when
-    /// it is done" notifications. macOS: another app is in front, or Minis is
+    /// Whether the user is not looking at Mulan2: the gate for "tell them when
+    /// it is done" notifications. macOS: another app is in front, or Mulan2 is
     /// hidden.
     static var userIsAway: Bool {
         #if os(iOS)
@@ -579,7 +579,7 @@ private enum SleepAssertion {
             var id = IOPMAssertionID(0)
             let rc = IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleSystemSleep as CFString,
                                                  IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                 "Minis is running a task" as CFString, &id)
+                                                 "Mulan2 is running a task" as CFString, &id)
             if rc == kIOReturnSuccess { assertionID = id }
             logger.info("[KeepAlive] no-idle-sleep assertion on (\(reason)) rc=\(rc)")
         } else if reasons.isEmpty, assertionID != 0 {

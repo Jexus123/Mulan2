@@ -1,6 +1,6 @@
 //
 //  ChatStore+Messages.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, message CRUD: append (single / batch), load, interrupted-tail
 //  detection, delete, update parts, delete after a point.

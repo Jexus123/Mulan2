@@ -1,6 +1,6 @@
 //
 //  ContentView+FAB.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, search and new chat: in iPhone Duo's vertical bar the two
 //  bottom-bar toolbar items and the search bar search opens at the bottom of

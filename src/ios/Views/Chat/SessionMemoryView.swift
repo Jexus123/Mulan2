@@ -1,6 +1,6 @@
 //
 //  SessionMemoryView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Shows all memory used in the current session: auto-injected + tool-recalled.
 //
@@ -93,7 +93,7 @@ struct SessionMemoryView: View {
     private var autoInjected: [AutoItem] {
         var items: [AutoItem] = []
         let fm = FileManager.default
-        let memDir = AIChatViewModel.minisMemoryPersistentDir
+        let memDir = AIChatViewModel.mulan2MemoryPersistentDir
 
         // SOUL.md — listed first because it's the identity/personality
         // layer that SystemPromptBuilder.identitySection() injects at
@@ -308,7 +308,7 @@ private struct MemoryContentView: View {
             }
             isEditing = false
             // [UI-261105-01] Same floating "Saved" toast as the other editors.
-            MinisToast.show(AppLocalized("Saved"))
+            Mulan2Toast.show(AppLocalized("Saved"))
         } catch {
             // stay in editing mode on failure
         }
@@ -404,7 +404,7 @@ private struct MemoryWriteDetailView: View {
         if result != nil {
             isEditing = false
             // [UI-261105-01] Same floating "Saved" toast as the other editors.
-            MinisToast.show(AppLocalized("Saved"))
+            Mulan2Toast.show(AppLocalized("Saved"))
         }
     }
 
@@ -412,7 +412,7 @@ private struct MemoryWriteDetailView: View {
     /// Returns the filename on success, nil on failure.
     private func replaceEntryInLog(oldContent: String, newContent: String) -> String? {
         let fm = FileManager.default
-        let memDir = AIChatViewModel.minisMemoryPersistentDir
+        let memDir = AIChatViewModel.mulan2MemoryPersistentDir
         let dateFmt = DateFormatter()
         dateFmt.dateFormat = "yyyy-MM-dd"
         let candidates = [

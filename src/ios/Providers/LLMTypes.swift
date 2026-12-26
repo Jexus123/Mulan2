@@ -77,7 +77,7 @@ struct LLMModel: Equatable, Hashable, Identifiable, Sendable, Codable {
     /// nil = catalog says nothing; fall back to the legacy heuristics.
     var reasoningEffortValues: [String]?
 
-    /// [OpenMinis#163] The catalog affirmatively declares NO effort tiers for
+    /// [Mulan2#163] The catalog affirmatively declares NO effort tiers for
     /// this model — it reasons, but takes no `reasoning_effort` parameter.
     ///
     /// Distinct from `reasoningEffortValues == nil`, which also covers "the
@@ -107,7 +107,7 @@ struct LLMModel: Equatable, Hashable, Identifiable, Sendable, Codable {
     /// which is the permissive/pass-through direction.
     var effortDeclarationIsAuthoritative: Bool?
 
-    /// [T-openrouter-voice-catalog] OpenMinis#280. Which OpenRouter catalog
+    /// [T-openrouter-voice-catalog] Mulan2#280. Which OpenRouter catalog
     /// endpoint this model came from: "tts" (`?output_modalities=speech`),
     /// "stt" (`?output_modalities=transcription`) or "none" (the default chat
     /// catalog). nil = not catalog-sourced (custom entries, other providers,
@@ -117,7 +117,7 @@ struct LLMModel: Equatable, Hashable, Identifiable, Sendable, Codable {
     /// Android LLMModel.voiceRole (same name, same values).
     var voiceRole: String?
 
-    /// [OpenMinis#438] True when `contextWindow` / `maxOutputTokens` were read
+    /// [Mulan2#438] True when `contextWindow` / `maxOutputTokens` were read
     /// from this endpoint's own /models entry (`context_length`, `limit.context`,
     /// `max_output_tokens`, …). models.dev then only fills the fields the
     /// endpoint left nil: its match for a relay id is a cross-provider guess,
@@ -1613,7 +1613,7 @@ func modelDisplayName(from id: String) -> String {
 
 // MARK: - VoiceRole [T-openrouter-voice-catalog]
 
-/// OpenMinis#280. Values of `LLMModel.voiceRole`, plus the OpenRouter
+/// Mulan2#280. Values of `LLMModel.voiceRole`, plus the OpenRouter
 /// chat-audio allowlist. Mirrors Android `VoiceRole`; the guard tests re-read
 /// both sources so the values cannot drift.
 ///

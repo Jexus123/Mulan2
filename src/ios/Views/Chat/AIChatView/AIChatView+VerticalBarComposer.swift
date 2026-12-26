@@ -1,6 +1,6 @@
 //
 //  AIChatView+VerticalBarComposer.swift
-//  Minis
+//  Mulan2
 //
 //  [UI-261025-06] Where the composer sits in iPhone Duo's vertical bar.
 //

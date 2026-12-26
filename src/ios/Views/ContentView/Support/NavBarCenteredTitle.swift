@@ -1,6 +1,6 @@
 //
 //  NavBarCenteredTitle.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Keeps a `.principal` toolbar item on the navigation bar's centre line.
 //

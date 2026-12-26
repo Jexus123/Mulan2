@@ -55,7 +55,7 @@ enum ConfigValue: Codable, Hashable, Equatable, CustomStringConvertible {
         return try? JSONDecoder().decode(ConfigValue.self, from: data)
     }
 
-    /// [T-container-network-dns] A `minis-config set` argument: JSON as before,
+    /// [T-container-network-dns] A `mulan2-config set` argument: JSON as before,
     /// or — when it is not JSON and the target takes a string — the raw text as
     /// that string, so `set network.dnsMode custom` works like `'"custom"'`.
     /// Anything that parsed as JSON keeps its JSON meaning; a non-JSON value
@@ -78,7 +78,7 @@ enum ConfigValue: Codable, Hashable, Equatable, CustomStringConvertible {
 
     /// Object/array keys whose VALUES are credentials and must never be
     /// persisted to the audit log or shown in the confirmation sheet in
-    /// plaintext. [T-minis-config-provider-add] minis-config can now WRITE a
+    /// plaintext. [T-mulan2-config-provider-add] mulan2-config can now WRITE a
     /// provider apiKey (literal or `$$ENV` reference), but the secret must not
     /// leak through the audit/confirm surfaces — the red line is "writable, not
     /// readable". A `$$ENV` reference is left intact (it's a pointer, not the
@@ -275,7 +275,7 @@ protocol ConfigField {
     /// unsupported hardware). The offload bridge short-circuits both reads
     /// and writes with a `feature_unavailable` error BEFORE validation or
     /// the confirmation sheet — the Settings UI hides these entries
-    /// entirely, and minis-config must not be a side door around that gate.
+    /// entirely, and mulan2-config must not be a side door around that gate.
     var unavailableReason: String? { get }
 
     @MainActor func read() throws -> ConfigValue

@@ -1,6 +1,6 @@
 //
 //  ComposerSurface.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  Surfaces of the composer and the floating buttons: FloatingCircleButtonSurface
 //  (scroll / download buttons, also used by BrowserSheetView), ComposerSurface

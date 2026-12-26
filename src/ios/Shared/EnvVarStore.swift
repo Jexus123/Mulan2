@@ -131,12 +131,12 @@ final class EnvVarStore: ObservableObject {
     @Published private(set) var waitingForProtectedData = false
 
     private let fileURL: URL
-    nonisolated private static let keychainService = "com.openminis.app.envvar"
+    nonisolated private static let keychainService = "com.mulan2.app.envvar"
 
     /// [T-envvar-disable] env-vars-state.json, beside env-vars.json.
     nonisolated static var stateFileURL: URL {
         AppDirectories.library
-            .appendingPathComponent("MinisChat/env-vars-state.json")
+            .appendingPathComponent("Mulan2Chat/env-vars-state.json")
     }
 
     nonisolated static func loadStateBook() -> EnvVarStateBook {
@@ -162,7 +162,7 @@ final class EnvVarStore: ObservableObject {
 
     init() {
         let libraryURL = AppDirectories.library
-        let baseURL = libraryURL.appendingPathComponent("MinisChat", isDirectory: true)
+        let baseURL = libraryURL.appendingPathComponent("Mulan2Chat", isDirectory: true)
         try? FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
         self.fileURL = baseURL.appendingPathComponent("env-vars.json")
         let list = ProtectedFile.decode([EnvVarEntry].self, from: fileURL)
@@ -482,7 +482,7 @@ final class EnvVarStore: ObservableObject {
     /// Strip invisible/control characters that iOS paste can introduce (e.g. \u{9b} CSI).
     /// Keeps only printable ASCII and common whitespace (space, tab).
     ///
-    /// [T-shortcut-envvar] Shortcut-stored variables (`MINIS_SHORTCUT_OPT_*`)
+    /// [T-shortcut-envvar] Shortcut-stored variables (`MULAN2_SHORTCUT_OPT_*`)
     /// hold captured text — an SMS, a note — so they keep Unicode and line
     /// breaks; the ASCII-only rule is for pasted API keys and tokens. Routed
     /// by key so that editing such a variable in Settings (even just its
@@ -499,9 +499,9 @@ final class EnvVarStore: ObservableObject {
 
     // MARK: - Shortcut-stored variables [T-shortcut-envvar]
 
-    /// Every variable the "Save Environment Variable to Minis" Shortcuts
-    /// action writes is named `MINIS_SHORTCUT_OPT_<SUFFIX>`.
-    nonisolated static let shortcutKeyPrefix = "MINIS_SHORTCUT_OPT_"
+    /// Every variable the "Save Environment Variable to Mulan2" Shortcuts
+    /// action writes is named `MULAN2_SHORTCUT_OPT_<SUFFIX>`.
+    nonisolated static let shortcutKeyPrefix = "MULAN2_SHORTCUT_OPT_"
 
     /// Largest value the action accepts, in UTF-8 bytes. Well inside what a
     /// synchronizable Keychain item and its iCloud sync record carry, and far
@@ -517,7 +517,7 @@ final class EnvVarStore: ObservableObject {
         key.hasPrefix(shortcutKeyPrefix)
     }
 
-    // Kept byte-identical with MinisTests/Standalone/ShortcutEnvVarTests.swift.
+    // Kept byte-identical with Mulan2Tests/Standalone/ShortcutEnvVarTests.swift.
     // BEGIN shortcutEnvVar
     /// The variable name for a user-typed suffix, or nil when the suffix is
     /// unusable. Trimmed, upper-cased, spaces / hyphens / dots become `_`, and
@@ -567,12 +567,12 @@ final class EnvVarStore: ObservableObject {
                 return String(format: AppLocalized("The text is too long to save (%lld KB). The limit is 32 KB."),
                               Int64((bytes + 1023) / 1024))
             case .storageFailed:
-                return AppLocalized("Minis could not save the variable to the Keychain. Try again after unlocking your device.")
+                return AppLocalized("Mulan2 could not save the variable to the Keychain. Try again after unlocking your device.")
             }
         }
     }
 
-    /// [T-shortcut-envvar] Create or update `MINIS_SHORTCUT_OPT_<suffix>`
+    /// [T-shortcut-envvar] Create or update `MULAN2_SHORTCUT_OPT_<suffix>`
     /// with `text`. Same storage as a variable added in Settings — key list in
     /// env-vars.json, value in the synchronizable Keychain, iCloud-synced —
     /// so every session's shell sees it from its next command, and the user
@@ -596,7 +596,7 @@ final class EnvVarStore: ObservableObject {
             logger.info("[ShortcutEnvVar] updated \(key) (\(bytes) bytes)")
             return (key, false)
         }
-        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to Minis”."))
+        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to Mulan2”."))
         entries.append(entry)
         saveEntries()
         markEntryDirty(entryId: entry.id, operation: "upsert")
@@ -692,7 +692,7 @@ final class EnvVarStore: ObservableObject {
         return .done(id)
     }
 
-    // MARK: - Batch import [OpenMinis/OpenMinis#548]
+    // MARK: - Batch import [cedrickfavour2000-source/Mulan2#548]
 
     enum ImportPolicy { case skip, overwrite }
 
@@ -732,7 +732,7 @@ final class EnvVarStore: ObservableObject {
             switch row.status {
             case .invalidKey: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Invalid name")))); continue
             case .invalidValue: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Invalid value")))); continue
-            case .sanitized: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Minis does not support multi-line values")))); continue
+            case .sanitized: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Mulan2 does not support multi-line values")))); continue
             case .empty: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Empty value")))); continue
             case .duplicateInFile: results.append(.init(key: row.key, outcome: .skipped)); continue
             case .new, .conflict, .identical: break
@@ -762,7 +762,7 @@ final class EnvVarStore: ObservableObject {
     }
 
     /// Update only the human-readable note without touching the
-    /// Keychain-stored value. Used by minis-config so the agent can
+    /// Keychain-stored value. Used by mulan2-config so the agent can
     /// annotate variables without ever seeing or overwriting the
     /// secret.
     func updateNote(id: String, note: String) {
@@ -842,7 +842,7 @@ final class EnvVarStore: ObservableObject {
     /// entry holding it is disabled. Reads the files, so callable off main.
     nonisolated static func isKeyEnabledSync(_ key: String) -> Bool {
         let url = AppDirectories.library
-            .appendingPathComponent("MinisChat/env-vars.json")
+            .appendingPathComponent("Mulan2Chat/env-vars.json")
         guard let data = try? Data(contentsOf: url),
               let entries = try? JSONDecoder().decode([EnvVarEntry].self, from: data) else { return true }
         let holders = entries.filter { $0.key == key }
@@ -943,7 +943,7 @@ final class EnvVarStore: ObservableObject {
         var dict: [String: String] = [:]
         // Read entries from the JSON file directly (avoid MainActor requirement)
         let libraryURL = AppDirectories.library
-        let fileURL = libraryURL.appendingPathComponent("MinisChat/env-vars.json")
+        let fileURL = libraryURL.appendingPathComponent("Mulan2Chat/env-vars.json")
         guard let data = try? Data(contentsOf: fileURL),
               let entries = try? JSONDecoder().decode([EnvVarEntry].self, from: data) else {
             return dict

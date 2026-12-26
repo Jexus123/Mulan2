@@ -27,7 +27,7 @@ enum CrashDiagnostics {
     }
 
     /// [FEAT-261108-04] The system's own crash and hang reports of this app
-    /// (`Minis-<date>.ips`, M-27). On the Mac they are in the user's
+    /// (`Mulan2-<date>.ips`, M-27). On the Mac they are in the user's
     /// ~/Library/Logs/DiagnosticReports (and its Retired folder); on iOS, and
     /// in the sandboxed Mac build, that folder is not readable from the app
     /// and the list stays empty, so the section is not shown there.
@@ -133,14 +133,14 @@ enum CrashDiagnostics {
         guard let newest = LoggingManager.shared.logFiles().filter({ $0.type == "crash" }).max(by: { $0.date < $1.date }),
               let report = try? String(contentsOf: newest.url, encoding: .utf8) else { return nil }
         let info = Bundle.main.infoDictionary
-        var text = "Minis crash summary\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
+        var text = "Mulan2 crash summary\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
             + "\nSystem \(DeviceInfo.systemName) \(DeviceInfo.systemVersion)\nReport \(newest.name)\n\n"
         text += crashSummaryLines(report).joined(separator: "\n")
         #if os(iOS)
         let probe = PlistSite.allCases.compactMap { site in PlistProbe.maxima[site].map { "\(site.rawValue): env \($0.env) [\($0.envTop.joined(separator: ","))] txn \($0.txn) [\($0.txnTop.joined(separator: ","))]" } }
         if !probe.isEmpty { text += "\n\nPropertyList probe (this run)\n" + probe.joined(separator: "\n") }
         #endif
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Minis-crash-summary-\(newest.url.deletingPathExtension().lastPathComponent).txt")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Mulan2-crash-summary-\(newest.url.deletingPathExtension().lastPathComponent).txt")
         do {
             try LogRedaction.sanitizeForExport(text).write(to: url, atomically: true, encoding: .utf8)
             return url
@@ -158,7 +158,7 @@ enum CrashDiagnostics {
         }()
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("CrashDiagnostics", isDirectory: true)
         try? FileManager.default.removeItem(at: base)
-        let folder = base.appendingPathComponent("Minis-crash-diagnostics-\(stamp)", isDirectory: true)
+        let folder = base.appendingPathComponent("Mulan2-crash-diagnostics-\(stamp)", isDirectory: true)
         let all = items()
         var sources: [CrashDiagnosticsExport.Source] = all.map { item in
             let path: String
@@ -193,7 +193,7 @@ enum CrashDiagnostics {
             sources.append(.init(kind: .log, path: "logs/\(log.name)") { CrashDiagnosticsExport.tail(of: log.url) })
         }
         let info = Bundle.main.infoDictionary
-        let header = "Minis crash diagnostics\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
+        let header = "Mulan2 crash diagnostics\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
             + "\nSystem \(DeviceInfo.systemName) \(DeviceInfo.systemVersion)\nExported \(stamp)"
         try CrashDiagnosticsExport.writeBundle(sources, into: folder, header: header)
         let zip = base.appendingPathComponent("\(folder.lastPathComponent).zip")

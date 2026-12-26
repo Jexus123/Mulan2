@@ -1,6 +1,6 @@
 //
 //  ContentView+Layout.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, layout: `splitLayout` (NavigationSplitView for iPad / wide
 //  windows), `stackLayout` (NavigationStack for iPhone / narrow windows) and

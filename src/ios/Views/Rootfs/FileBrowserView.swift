@@ -1,6 +1,6 @@
 //
 //  FileBrowserView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  File browser for exploring and exporting files from the rootfs
 //
@@ -210,8 +210,8 @@ struct FileBrowserView: View {
             }
         }
         .sheet(item: $moveOrCopyItem) { item in
-            let minisPath = viewModel.rootPath.appendingPathComponent("var/minis")
-            let initial = FileManager.default.fileExists(atPath: minisPath.path) ? minisPath : nil
+            let mulan2Path = viewModel.rootPath.appendingPathComponent("var/mulan2")
+            let initial = FileManager.default.fileExists(atPath: mulan2Path.path) ? mulan2Path : nil
             NavigationStack {
                 DirectoryPickerView(
                     rootPath: viewModel.rootPath,
@@ -551,7 +551,7 @@ private struct HTMLFilePreview: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
-        config.setURLSchemeHandler(BrowserUseManager.sharedMinisSchemeHandler, forURLScheme: "minis")
+        config.setURLSchemeHandler(BrowserUseManager.sharedMulan2SchemeHandler, forURLScheme: "mulan2")
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         return webView
@@ -759,7 +759,7 @@ private struct FileBrowserRow: View {
             .sheet(isPresented: $showAddWebApp) {
                 // The browser exposes already-resolved host URLs via
                 // FileItem.url, so we hand the URL straight to the sheet
-                // without going through minis:// resolution.
+                // without going through mulan2:// resolution.
                 WebAppAddToHomeSheet(htmlURL: item.url, sourceSessionId: nil)
             }
     }
@@ -770,7 +770,7 @@ private struct FileBrowserRow: View {
     private var actions: some View {
         Button {
             // [T-ios-file-context-copy-abs-path] Copy the file's guest
-            // absolute path (e.g. /var/minis/workspace/.../L3_0001.png)
+            // absolute path (e.g. /var/mulan2/workspace/.../L3_0001.png)
             // to the system clipboard. displayPath() is the same
             // host-URL → guest-path mapping the breadcrumb uses, so we
             // reuse it instead of reconstructing the path by hand.
@@ -816,7 +816,7 @@ private struct FileBrowserRow: View {
 
 // MARK: - File Item Row
 
-/// One row of the file browser. [T-file-row-polish] Laid out like Minis's
+/// One row of the file browser. [T-file-row-polish] Laid out like Mulan2's
 /// other lists: a tinted rounded-square icon in the file type's color, the
 /// name over a caption line, and on the trailing edge either a chevron
 /// (folders) or two round buttons (files) - "More", the same actions as the
@@ -945,7 +945,7 @@ struct FileItemRow<Actions: View>: View {
 /// The source lives on the rootfs/fakefs, which isn't a stable URL the share
 /// extensions can read, so we stage a copy in tmp first (mirrors the old
 /// export path), then hand it to `UIActivityViewController` (reusing
-/// `MinisShareSheet.sanitizedShareURL` for the ShareKit UTI crash mitigation).
+/// `Mulan2ShareSheet.sanitizedShareURL` for the ShareKit UTI crash mitigation).
 struct DocumentExportView: UIViewControllerRepresentable {
     let fileURL: URL
 
@@ -955,7 +955,7 @@ struct DocumentExportView: UIViewControllerRepresentable {
             .appendingPathComponent(fileURL.lastPathComponent)
         try? FileManager.default.removeItem(at: staged)
         try? FileManager.default.copyItem(at: fileURL, to: staged)
-        let shareURL = MinisShareSheet.sanitizedShareURL(staged) ?? staged
+        let shareURL = Mulan2ShareSheet.sanitizedShareURL(staged) ?? staged
         return UIActivityViewController(activityItems: [shareURL], applicationActivities: nil)
     }
 
@@ -1015,10 +1015,10 @@ class FileBrowserViewModel: ObservableObject {
     }
 
     static func networkLocation(forHostURL url: URL) -> (entry: NetworkMountEntry, path: String)? {
-        let base = RootfsManager.shared.dataPath.standardized.path + "/var/minis/mounts/"
+        let base = RootfsManager.shared.dataPath.standardized.path + "/var/mulan2/mounts/"
         let p = url.standardized.path
         guard p.hasPrefix(base) else { return nil }
-        guard case .remote(let entry, let inner) = NetworkMountRoute.route(forGuestPath: "/var/minis/mounts/" + p.dropFirst(base.count)) else {
+        guard case .remote(let entry, let inner) = NetworkMountRoute.route(forGuestPath: "/var/mulan2/mounts/" + p.dropFirst(base.count)) else {
             return nil
         }
         return (entry, inner)
@@ -1074,7 +1074,7 @@ class FileBrowserViewModel: ObservableObject {
         isLoading = true
         Task { @MainActor [weak self] in
             let copy = await AIChatViewModel.localCopyOfNetworkFile(loc.entry, path: loc.path,
-                                                                   toolPath: "/var/minis/mounts/\(loc.entry.name)\(loc.path)",
+                                                                   toolPath: "/var/mulan2/mounts/\(loc.entry.name)\(loc.path)",
                                                                    limit: Self.networkPreviewLimit)
             guard let self else { return }
             self.isLoading = false
@@ -1102,7 +1102,7 @@ class FileBrowserViewModel: ObservableObject {
 
             do {
                 // Resolve symlinks so contentsOfDirectory works on bind-mounted dirs
-                // (e.g. /var/minis/attachments -> Library/MinisChat/...)
+                // (e.g. /var/mulan2/attachments -> Library/Mulan2Chat/...)
                 let resolvedPath = self.currentPath.resolvingSymlinksInPath()
                 // Note: we deliberately do NOT bulk-prefetch iCloud placeholder
                 // files here. A large iCloud folder could contain thousands of
@@ -1195,12 +1195,12 @@ class FileBrowserViewModel: ObservableObject {
         // [T-filebrowser-delete-symlink-target] Deleting a symlink used to also
         // delete what it pointed to. Every bind mount is a symlink in data/, so
         // deleting the row of a writable external mount under
-        // /var/minis/mounts erased the user's real folder in the Files app
-        // (and /var/minis/shared etc. the same way). A symlink now loses only
+        // /var/mulan2/mounts erased the user's real folder in the Files app
+        // (and /var/mulan2/shared etc. the same way). A symlink now loses only
         // the link, and the mount points themselves cannot be deleted here.
         let action = FileBrowserDeletePolicy.action(linuxPath: logicalLinux, isSymlink: item.isSymlink)
         if action == .refuseMountPoint {
-            errorMessage = String(format: String(localized: "\"%@\" is a folder Minis mounts here, so it can't be deleted from the file browser. Nothing was deleted. To remove an external folder, use Settings › Mount External Folders."), item.name)
+            errorMessage = String(format: String(localized: "\"%@\" is a folder Mulan2 mounts here, so it can't be deleted from the file browser. Nothing was deleted. To remove an external folder, use Settings › Mount External Folders."), item.name)
             showError = true
             return
         }
@@ -1227,7 +1227,7 @@ class FileBrowserViewModel: ObservableObject {
             if let linux = linuxPath(for: removedURL) {
                 RootfsManager.shared.removeFakefsPath(linux)
                 // If the deleted file lived under one of the FileProvider-exposed
-                // trees (/var/minis/{shared,skills,memory}/...), the Files app has
+                // trees (/var/mulan2/{shared,skills,memory}/...), the Files app has
                 // a cached enumeration of the parent folder that is now stale.
                 // The underlying storage is a bind mount into the App Group
                 // container, so the file is already gone from disk — we just need
@@ -1235,7 +1235,7 @@ class FileBrowserViewModel: ObservableObject {
                 Self.signalFileProviderParent(forLinuxPath: linux)
             }
             // iCloud Sync: if the removed file lives under a session's
-            // workspace tree (Library/MinisChat/minis/<sid>/...), queue
+            // workspace tree (Library/Mulan2Chat/mulan2/<sid>/...), queue
             // a SessionFile cloud-delete so peers stop seeing it.
             Self.queueSessionFileCloudDelete(forRemovedURL: removedURL)
             loadItems()
@@ -1245,15 +1245,15 @@ class FileBrowserViewModel: ObservableObject {
         }
     }
 
-    /// Maps a Linux path under `/var/minis/{shared,skills,memory}/...` to the
+    /// Maps a Linux path under `/var/mulan2/{shared,skills,memory}/...` to the
     /// parent-folder identifier used by the FileProvider extension, and asks the
     /// system to re-enumerate that folder so the Files app drops the stale entry.
     /// Linux paths outside those three trees are not exposed by the FileProvider
     /// and are skipped.
     private static let fileProviderExposedRoots: [String: NSFileProviderItemIdentifier] = [
-        "/var/minis/shared":  NSFileProviderItemIdentifier("shared"),
-        "/var/minis/skills":  NSFileProviderItemIdentifier("skills"),
-        "/var/minis/memory":  NSFileProviderItemIdentifier("memory"),
+        "/var/mulan2/shared":  NSFileProviderItemIdentifier("shared"),
+        "/var/mulan2/skills":  NSFileProviderItemIdentifier("skills"),
+        "/var/mulan2/memory":  NSFileProviderItemIdentifier("memory"),
     ]
 
     private static func signalFileProviderParent(forLinuxPath linux: String) {
@@ -1280,7 +1280,7 @@ class FileBrowserViewModel: ObservableObject {
         }
         guard let targetID = parentID else { return }
 
-        let domainIdentifier = NSFileProviderDomainIdentifier("com.openminis.app.files")
+        let domainIdentifier = NSFileProviderDomainIdentifier("com.mulan2.app.files")
         NSFileProviderManager.getDomainsWithCompletionHandler { domains, _ in
             guard let domain = domains.first(where: { $0.identifier == domainIdentifier }) else {
                 return
@@ -1289,13 +1289,13 @@ class FileBrowserViewModel: ObservableObject {
         }
     }
 
-    /// If `removedURL` lives inside a session's per-session minis directory
-    /// (`Library/MinisChat/minis/<sid>/<subdir>/<rel>`), queue a SessionFile
+    /// If `removedURL` lives inside a session's per-session mulan2 directory
+    /// (`Library/Mulan2Chat/mulan2/<sid>/<subdir>/<rel>`), queue a SessionFile
     /// cloud-delete so peer devices stop seeing the file. Silent when the URL
     /// is outside any session tree (e.g. shared/skills/memory deletes — those
     /// are not SessionFile-scoped) or when sync isn't configured.
     private static func queueSessionFileCloudDelete(forRemovedURL removedURL: URL) {
-        let baseURL = ChatStore.shared.minisBaseURL
+        let baseURL = ChatStore.shared.mulan2BaseURL
             .resolvingSymlinksInPath().standardized
         let removed = removedURL.resolvingSymlinksInPath().standardized
         let basePath = baseURL.path
@@ -1344,9 +1344,9 @@ class FileBrowserViewModel: ObservableObject {
         let fm = FileManager.default
         let dest = destURL.resolvingSymlinksInPath().standardized.path
         let roots: [(String, URL)] = [
-            ("shared", AIChatViewModel.minisSharedPersistentDir),
-            ("skills", AIChatViewModel.minisSkillsPersistentDir),
-            ("memory", AIChatViewModel.minisMemoryPersistentDir),
+            ("shared", AIChatViewModel.mulan2SharedPersistentDir),
+            ("skills", AIChatViewModel.mulan2SkillsPersistentDir),
+            ("memory", AIChatViewModel.mulan2MemoryPersistentDir),
         ]
         for (key, rootURL) in roots {
             let rootPath = rootURL.resolvingSymlinksInPath().standardized.path
@@ -1417,24 +1417,24 @@ class FileBrowserViewModel: ObservableObject {
     func displayPath(for url: URL) -> String {
         // [T-ios-copy-abs-path-varminis-rooted] Primary path: reconstruct the
         // guest path from `currentPath` (the LOGICAL, un-symlink-resolved
-        // directory we're browsing, e.g. `.../data/var/minis/browser`) + the
+        // directory we're browsing, e.g. `.../data/var/mulan2/browser`) + the
         // item's filename, relative to `rootPath`.
         //
         // Why this is the reliable source: `loadItems()` lists
         // `currentPath.resolvingSymlinksInPath()`, so each `item.url` is already
-        // symlink-RESOLVED. For a bind-mounted subdir like `/var/minis/browser`
-        // (an APFS symlink → `.../Library/MinisChat/minis/<sid>/browser`) the
+        // symlink-RESOLVED. For a bind-mounted subdir like `/var/mulan2/browser`
+        // (an APFS symlink → `.../Library/Mulan2Chat/mulan2/<sid>/browser`) the
         // resolved item URL lands OUTSIDE the rootfs `data/` tree, so BOTH the
         // resolved-prefix and raw-prefix checks below miss and the function fell
         // through to `url.lastPathComponent` — copying just the filename
-        // (`0419….jpg`) instead of `/var/minis/browser/0419….jpg`.
+        // (`0419….jpg`) instead of `/var/mulan2/browser/0419….jpg`.
         // `currentPath` is never symlink-resolved (init standardizes; navigateTo
         // appends names), so `currentPath` relative to `rootPath` is always the
         // true guest directory regardless of bind mounts.
         let rawRootEarly = rootPath.standardized.path
         let curStd = currentPath.standardized.path
         if curStd == rawRootEarly || curStd.hasPrefix(rawRootEarly + "/") {
-            let relDir = String(curStd.dropFirst(rawRootEarly.count))   // "" or "/var/minis/browser"
+            let relDir = String(curStd.dropFirst(rawRootEarly.count))   // "" or "/var/mulan2/browser"
             let full = join(rootLabel, relDir)
             return join(full, url.lastPathComponent)
         }
@@ -1447,9 +1447,9 @@ class FileBrowserViewModel: ObservableObject {
             return join(rootLabel, String(urlStd.dropFirst(rootStd.count)))
         }
         // [T-ios-copy-abs-path-fullpath] Bind-mounted subtrees (attachments →
-        // MinisChat container) resolve OUTSIDE the rootfs `data/` tree, so the
+        // Mulan2Chat container) resolve OUTSIDE the rootfs `data/` tree, so the
         // resolved prefix check above won't match them. Fall back to the
-        // UN-resolved namespace: the listing keeps the logical `/var/minis/…`
+        // UN-resolved namespace: the listing keeps the logical `/var/mulan2/…`
         // path on the URL before symlink resolution would diverge.
         let rawRoot = rootPath.standardized.path
         let rawURL = url.standardized.path
@@ -1463,7 +1463,7 @@ class FileBrowserViewModel: ObservableObject {
 
     /// [T-ios-copy-abs-path-fullpath] Join the guest `rootLabel` with a
     /// relative remainder, collapsing the slash seam so a `rootLabel` of "/"
-    /// plus a rel of "/var/minis/x" yields "/var/minis/x" (not "//var/minis/x")
+    /// plus a rel of "/var/mulan2/x" yields "/var/mulan2/x" (not "//var/mulan2/x")
     /// — important now that the result is copied to the clipboard as a real
     /// path, not just shown as a cosmetic breadcrumb.
     private func join(_ label: String, _ rel: String) -> String {
@@ -1905,7 +1905,7 @@ enum FileBrowserDeletePolicy {
         case deleteItem
         /// A symlink: delete the link only, never what it points to.
         case deleteLinkOnly
-        /// A mount point Minis manages (a bind mount is a symlink in data/
+        /// A mount point Mulan2 manages (a bind mount is a symlink in data/
         /// pointing at real storage). Removing the link would only unmount it
         /// until the next refresh, and the old behaviour deleted the storage.
         case refuseMountPoint
@@ -1914,10 +1914,10 @@ enum FileBrowserDeletePolicy {
     /// Bind mounts set up at every boot (ISHExecutionCoordinator.performMount
     /// and ISHKernel's resolv.conf bind).
     static let fixedMountPoints: Set<String> = [
-        "/var/minis/memory",
-        "/var/minis/skills",
-        "/var/minis/shared",
-        "/var/minis/mcp-servers",
+        "/var/mulan2/memory",
+        "/var/mulan2/skills",
+        "/var/mulan2/shared",
+        "/var/mulan2/mcp-servers",
         "/etc/resolv.conf",
     ]
 
@@ -1926,12 +1926,12 @@ enum FileBrowserDeletePolicy {
         return isSymlink ? .deleteLinkOnly : .deleteItem
     }
 
-    /// A fixed bind, or an external folder's root: /var/minis/mounts/<name>.
+    /// A fixed bind, or an external folder's root: /var/mulan2/mounts/<name>.
     static func isMountPoint(_ linuxPath: String) -> Bool {
         let parts = linuxPath.split(separator: "/", omittingEmptySubsequences: true)
         let normalized = "/" + parts.joined(separator: "/")
         if fixedMountPoints.contains(normalized) { return true }
-        return parts.count == 4 && parts[0] == "var" && parts[1] == "minis" && parts[2] == "mounts"
+        return parts.count == 4 && parts[0] == "var" && parts[1] == "mulan2" && parts[2] == "mounts"
     }
 }
 // END FileBrowserDeletePolicy

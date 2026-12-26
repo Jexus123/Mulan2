@@ -3,7 +3,7 @@
 //
 
 #import "HangDetector.h"
-#import "MinisAppDirectories.h"
+#import "Mulan2AppDirectories.h"
 
 #import <CoreFoundation/CoreFoundation.h>
 #import <mach/mach.h>
@@ -78,7 +78,7 @@ static double g_machToMs = 0.0;
 /// a call through a symbol stub (swift_retain / swift_bridgeObjectRelease …)
 /// or into the iSH AOT blob came out as "restore_termios" - an unrelated iSH C
 /// function hundreds of MB away (field report 2026-10-03, 1.15 (8): PCs
-/// Minis+0xeb98160 / +0xeb98178 are the __stubs entries for
+/// Mulan2+0xeb98160 / +0xeb98178 are the __stubs entries for
 /// swift_bridgeObjectRelease / swift_bridgeObjectRetain). Returns the
 /// __TEXT section name when the PC is in __TEXT but not in __text, so the
 /// frame can be labelled "<__stubs>" instead (copied NUL-terminated into
@@ -249,7 +249,7 @@ static void persistHangStackToDisk(NSMutableArray<HangFrame *> *frames, double b
     static NSString *cachedPath = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSArray<NSString *> *dirs = @[MinisApplicationSupportDirectory()];
+        NSArray<NSString *> *dirs = @[Mulan2ApplicationSupportDirectory()];
         if (dirs.count > 0) {
             cachedPath = [dirs[0] stringByAppendingPathComponent:@"last_hang_snapshot.txt"];
         }
@@ -457,7 +457,7 @@ static void hd_reportStalls(void) {
 #pragma mark - Monitor thread
 
 static void *monitorThreadMain(void *arg) {
-    pthread_setname_np("com.minis.hangdetector.monitor");
+    pthread_setname_np("com.mulan2.hangdetector.monitor");
     initMachTimebase();
 
     // [T-hang-suspend-gap] busyMs is measured with mach_continuous_time, which

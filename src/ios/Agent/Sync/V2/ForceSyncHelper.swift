@@ -67,7 +67,7 @@ enum ForceSyncHelper {
     /// some (sync not initialised, or the category is off).
     @MainActor
     static func markMemoryFiles(includeSingletons: Bool = true) async -> (found: Int, marked: Int) {
-        let memDir = AIChatViewModel.minisMemoryPersistentDir
+        let memDir = AIChatViewModel.mulan2MemoryPersistentDir
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: memDir.path)) ?? []).sorted()
         let records = names.compactMap(MemoryFileSyncRules.record(forFileName:))
             .filter { includeSingletons || !backfillSkippedTypes.contains($0.type) }
@@ -93,7 +93,7 @@ enum ForceSyncHelper {
     /// file mtime, and the backfill runs the first time a device turns sync
     /// on: an edit made there while sync was off, days ago, then outranked a
     /// customized Soul the user's main device had kept for weeks, and
-    /// replaced it everywhere (Duo lost "Pikachu" to a test phone's "Minis").
+    /// replaced it everywhere (Duo lost "Pikachu" to a test phone's "Mulan2").
     /// Such a device now takes the iCloud copy first; its own copy goes up
     /// only when it is edited after sync is on (memory_write, Settings, the
     /// dirty scanner). Daily logs merge by union, so they stay in. The

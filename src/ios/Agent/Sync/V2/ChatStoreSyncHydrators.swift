@@ -409,7 +409,7 @@ enum ChatStoreSyncHydrators {
         let sessionId = String(parts[0])
         let relativePath = String(parts[1])
         let library = AppDirectories.library
-        let fileURL = library.appendingPathComponent("MinisChat/minis/\(sessionId)/\(relativePath)")
+        let fileURL = library.appendingPathComponent("Mulan2Chat/mulan2/\(sessionId)/\(relativePath)")
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
         let attrs = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
         let fileSize = (attrs?[.size] as? Int) ?? 0
@@ -454,7 +454,7 @@ enum ChatStoreSyncHydrators {
             return .unchanged
         }
         let library = AppDirectories.library
-        let destURL = library.appendingPathComponent("MinisChat/minis/\(sessionId)/\(relativePath)")
+        let destURL = library.appendingPathComponent("Mulan2Chat/mulan2/\(sessionId)/\(relativePath)")
         let fm = FileManager.default
         let remoteFileUpdatedAt = dateField(record, "updatedAt") ?? record.updatedAt
         // [T-icloud-deleted-session-resurrection] Refuse to recreate a file
@@ -591,9 +591,9 @@ enum ChatStoreSyncHydrators {
 
     private static func buildProviderConfig() async -> PortableRecord? {
         let library = AppDirectories.library
-        let configURL = library.appendingPathComponent("MinisChat/provider-config.json")
+        let configURL = library.appendingPathComponent("Mulan2Chat/provider-config.json")
         guard var data = try? Data(contentsOf: configURL) else { return nil }
-        // Provider items kept on this device (MinisMac --dev-provider) never
+        // Provider items kept on this device (Mulan2Mac --dev-provider) never
         // upload. Re-encoded only when there are any, so the usual upload
         // stays the file's own bytes.
         let localOnly = LocalOnlyProviders.rules
@@ -754,7 +754,7 @@ enum ChatStoreSyncHydrators {
 
     private static func buildEnvVars() async -> PortableRecord? {
         let library = AppDirectories.library
-        let envURL = library.appendingPathComponent("MinisChat/env-vars.json")
+        let envURL = library.appendingPathComponent("Mulan2Chat/env-vars.json")
         guard let data = try? Data(contentsOf: envURL),
               let json = String(data: data, encoding: .utf8) else { return nil }
         let secrets: String = {
@@ -933,7 +933,7 @@ enum ChatStoreSyncHydrators {
         let device = SyncDevice(
             id: id,
             deviceName: stringField(record, "deviceName") ?? "Unknown",
-            zoneName: "minis-devices",
+            zoneName: "mulan2-devices",
             lastSeen: dateField(record, "lastSeen") ?? Date(),
             osVersion: stringField(record, "osVersion") ?? "",
             uploadTypes: (stringField(record, "uploadTypes") ?? "")
@@ -1041,7 +1041,7 @@ enum ChatStoreSyncHydrators {
     // MARK: - Memory Global (GLOBAL.md singleton)
 
     private static func buildMemoryGlobal() async -> PortableRecord? {
-        let url = AIChatViewModel.minisMemoryPersistentDir
+        let url = AIChatViewModel.mulan2MemoryPersistentDir
                     .appendingPathComponent("GLOBAL.md")
         let fm = FileManager.default
         guard fm.fileExists(atPath: url.path),
@@ -1067,7 +1067,7 @@ enum ChatStoreSyncHydrators {
         }
         let remoteUpdatedAt = dateField(record, "updatedAt") ?? record.updatedAt
 
-        let url = AIChatViewModel.minisMemoryPersistentDir
+        let url = AIChatViewModel.mulan2MemoryPersistentDir
                     .appendingPathComponent("GLOBAL.md")
         let fm = FileManager.default
 
@@ -1136,7 +1136,7 @@ enum ChatStoreSyncHydrators {
         // dirty row - so FIX-261107-02's backfill and force sync still pushed
         // no day older than 30 days (on the iPhone 11: 8 of 8 dropped). Each
         // nil below says why, because the SyncCore line cannot tell.
-        let url = AIChatViewModel.minisMemoryPersistentDir
+        let url = AIChatViewModel.mulan2MemoryPersistentDir
                     .appendingPathComponent("\(dateKey).md")
         guard FileManager.default.fileExists(atPath: url.path) else {
             logger.info("[SyncCore] buildMemoryDaily \(dateKey): file gone — not pushed")
@@ -1188,7 +1188,7 @@ enum ChatStoreSyncHydrators {
             return
         }
 
-        let url = AIChatViewModel.minisMemoryPersistentDir
+        let url = AIChatViewModel.mulan2MemoryPersistentDir
                     .appendingPathComponent("\(dateKey).md")
         let fm = FileManager.default
 
@@ -1282,7 +1282,7 @@ enum ChatStoreSyncHydrators {
     /// Returns nil if no row exists (caller treats nil as "drop dirty,
     /// nothing to push").
     private static func buildProviderInstanceV3(id: String) async -> PortableRecord? {
-        // A provider kept on this device (MinisMac --dev-provider) never uploads.
+        // A provider kept on this device (Mulan2Mac --dev-provider) never uploads.
         guard LocalOnlyProviders.rules.keepsInstance(id) else { return nil }
         guard let db = ProviderConfigStore.shared.db else { return nil }
         guard let row = await db.instanceRow(id: id) else { return nil }
@@ -1597,7 +1597,7 @@ enum ChatStoreSyncHydrators {
     /// minted on another device points at THAT device's instance UUID. With no
     /// cross-device instance remapping on inbound, those members are permanently
     /// unresolvable here. The UI drops them silently (`compactMap`), which is
-    /// what made OpenMinis#98 hard to characterise — the group just looked
+    /// what made Mulan2#98 hard to characterise — the group just looked
     /// short. This logs what was dropped and the distinct peer instance ids
     /// involved, which is the signal that identifies a remap gap vs. a genuine
     /// user deletion.
@@ -1686,7 +1686,7 @@ enum ChatStoreSyncHydrators {
         )
         if applied {
             // [T-icloud-modelgroup-orphan-members] Orphan diagnostic
-            // (OpenMinis#98 defect 1). A group references model ENTRIES, and an
+            // (Mulan2#98 defect 1). A group references model ENTRIES, and an
             // entry id embeds the minting device's provider-instance UUID
             // (`<instanceUUID>/<modelId>`, see ModelEntry.compositeKey). Nothing
             // remaps that on inbound, so a group synced from a peer can land

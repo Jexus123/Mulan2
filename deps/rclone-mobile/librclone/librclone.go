@@ -25,28 +25,28 @@ import "C"
 import (
 	"unsafe"
 
-	_ "github.com/OpenMinis/minis-rclone/backends"
+	_ "github.com/cedrickfavour2000-source/mulan2-rclone/backends"
 	"github.com/rclone/rclone/librclone/librclone"
 )
 
-//export MinisRcloneInitialize
-func MinisRcloneInitialize() {
+//export Mulan2RcloneInitialize
+func Mulan2RcloneInitialize() {
 	librclone.Initialize()
 }
 
-//export MinisRcloneFinalize
-func MinisRcloneFinalize() {
+//export Mulan2RcloneFinalize
+func Mulan2RcloneFinalize() {
 	librclone.Finalize()
 }
 
-// MinisRcloneRPC runs one rclone RPC call.
+// Mulan2RcloneRPC runs one rclone RPC call.
 //
 // Returns a malloc'd C string the caller MUST release with
-// MinisRcloneFreeString — Go's GC does not own it. `status` is an HTTP-style
+// Mulan2RcloneFreeString — Go's GC does not own it. `status` is an HTTP-style
 // code: 200 = OK.
 //
-//export MinisRcloneRPC
-func MinisRcloneRPC(method *C.char, input *C.char, status *C.int) *C.char {
+//export Mulan2RcloneRPC
+func Mulan2RcloneRPC(method *C.char, input *C.char, status *C.int) *C.char {
 	out, code := librclone.RPC(C.GoString(method), C.GoString(input))
 	if status != nil {
 		*status = C.int(code)
@@ -54,8 +54,8 @@ func MinisRcloneRPC(method *C.char, input *C.char, status *C.int) *C.char {
 	return C.CString(out)
 }
 
-//export MinisRcloneFreeString
-func MinisRcloneFreeString(s *C.char) {
+//export Mulan2RcloneFreeString
+func Mulan2RcloneFreeString(s *C.char) {
 	C.free(unsafe.Pointer(s))
 }
 

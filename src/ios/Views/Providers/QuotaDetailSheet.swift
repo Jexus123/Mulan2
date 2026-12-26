@@ -1,6 +1,6 @@
 //
 //  QuotaDetailSheet.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-quota-badge-ui] The full quota picture of one provider account, opened
 //  from the gray pill on the model picker's provider header. Separate from
@@ -50,7 +50,7 @@ struct QuotaDetailSheet: View {
                         Section {
                             EmptyView()
                         } footer: {
-                            Text("Figures come from the provider. Minis's own token counts are not included.")
+                            Text("Figures come from the provider. Mulan2's own token counts are not included.")
                         }
                     case .loading:
                         Section {
@@ -74,7 +74,7 @@ struct QuotaDetailSheet: View {
             }
             .refreshable { await refresh() }
             .sheet(item: $consoleURL) { url in
-                MinisLinkPreviewView(url: url, browserPool: nil)
+                Mulan2LinkPreviewView(url: url, browserPool: nil)
             }
             .navigationTitle(ProviderConfigStore.shared.instance(for: instanceId)?.label ?? String(localized: "Quota"))
             .navigationBarTitleDisplayMode(.inline)

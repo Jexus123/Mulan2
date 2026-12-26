@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 
-/// Settings page for SOUL.md — Minis's persistent personality file.
+/// Settings page for SOUL.md — Mulan2's persistent personality file.
 /// Lives between Skills and Memory in the Agent Runtime section.
 struct SoulSettingsView: View {
     @State private var name: String = SoulMetadata.default.name
@@ -46,7 +46,7 @@ struct SoulSettingsView: View {
 
             Section(AppLocalized("Identity")) {
                 LabeledContent(AppLocalized("Name")) {
-                    SettingsFormField("Minis", text: $name, name: Text(AppLocalized("Name")))
+                    SettingsFormField("Mulan2", text: $name, name: Text(AppLocalized("Name")))
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.words)
                         .submitLabel(.done)
@@ -217,7 +217,7 @@ struct SoulSettingsView: View {
                 Text(AppLocalized("Any image works. It's cropped to a square and shown with rounded corners."))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(name.isEmpty ? "Minis" : name)
+                Text(name.isEmpty ? "Mulan2" : name)
                     .font(.title3.weight(.semibold))
                 if !style.trimmingCharacters(in: .whitespaces).isEmpty {
                     Text(style)
@@ -331,7 +331,7 @@ struct SoulSettingsView: View {
             saveError = nil
             // [UI-261105-01] Same floating "Saved" toast as the GLOBAL.md and
             // SKILL.md editors (it also stays above the keyboard).
-            MinisToast.show(AppLocalized("Saved"))
+            Mulan2Toast.show(AppLocalized("Saved"))
         } catch {
             saveError = "Save failed: \(error.localizedDescription)"
         }
@@ -573,7 +573,7 @@ private struct SoulIconEditing: ViewModifier {
         // transparency requirement was a presentation concern and moved to
         // `SoulIconView`, which clips every image to a rounded rectangle. Only
         // an undecodable image is refused here, so this path and the
-        // `minis-config` path apply exactly the same rule.
+        // `mulan2-config` path apply exactly the same rule.
         switch SoulIconImage.encode(image) {
         case .success(let uri):
             await MainActor.run { icon = uri }

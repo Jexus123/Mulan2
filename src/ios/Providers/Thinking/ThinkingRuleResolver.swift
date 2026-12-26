@@ -8,7 +8,7 @@ struct ThinkingResolveContext {
     var modelId: String
     var supportsReasoning: Bool?
     var declaredEffortValues: [String]?
-    /// [OpenMinis#163] The catalog affirmatively declares this model has NO
+    /// [Mulan2#163] The catalog affirmatively declares this model has NO
     /// effort tiers (reasons, but takes no `reasoning_effort`). Distinct from
     /// `declaredEffortValues == nil`, which also means "catalog never heard of
     /// it" — only the affirmative case suppresses the field. Defaults false so
@@ -34,7 +34,7 @@ struct ThinkingResolveContext {
     /// capability, with no error to explain why the toggle did nothing. Unknown endpoints
     /// default to pass-through and let the vendor answer for itself.
     var effortDeclarationIsAuthoritative: Bool = false
-    /// [OpenMinis#163] Endpoint is xAI's own API (api.x.ai), not a relay that
+    /// [Mulan2#163] Endpoint is xAI's own API (api.x.ai), not a relay that
     /// merely serves grok-named models. Scopes the empty-tier skip to the
     /// vendor where the 400 was actually observed.
     var isXAI: Bool = false
@@ -54,7 +54,7 @@ struct ThinkingResolveContext {
     /// envelope costs at most a thinking toggle that doesn't take, while sending it to a
     /// vendor that doesn't know the field fails the whole request.
     var isDashScope: Bool = false
-    /// [T-ios-cerebras-reasoning-400] Endpoint is Cerebras (OpenMinis#361).
+    /// [T-ios-cerebras-reasoning-400] Endpoint is Cerebras (Mulan2#361).
     ///
     /// Same shape of problem as `isDashScope` and for the same reason: the
     /// `*qwen*` rule matches on the model NAME, and Cerebras re-hosts
@@ -115,7 +115,7 @@ struct ThinkingGateEvent {
     var logFragment: String { "\(id)/\(evidence.rawValue):\(verdict)" }
 }
 
-/// Why a particular wire shape was chosen. Design §8 / OpenMinis#100: the resolved
+/// Why a particular wire shape was chosen. Design §8 / Mulan2#100: the resolved
 /// outcome must be inspectable, otherwise a user-editable rule layer just replaces one
 /// hidden variable with a more complicated one.
 struct ThinkingResolveTrace {
@@ -223,7 +223,7 @@ enum ThinkingRuleResolver {
     static func builtInRules(for ctx: ThinkingResolveContext) -> [ThinkingRule] {
         var rules: [ThinkingRule] = []
 
-        // Mistral — OpenMinis#87 / 4592ca9b / 29065ca0. Total prohibition: the request
+        // Mistral — Mulan2#87 / 4592ca9b / 29065ca0. Total prohibition: the request
         // rejects `reasoning` (422 extra_forbidden) and AssistantMessage is a closed
         // schema that rejects `reasoning_content`. Must outrank everything.
         if ctx.isMistral {
@@ -236,7 +236,7 @@ enum ThinkingRuleResolver {
             ))
         }
 
-        // Cerebras — OpenMinis#361. Endpoint-scoped, and it must sit ABOVE the
+        // Cerebras — Mulan2#361. Endpoint-scoped, and it must sit ABOVE the
         // `*qwen*` rule further down: stage A stops at the first scope match,
         // and Cerebras re-hosts `qwen-3.8-27b`, which would otherwise be handed
         // Qwen's native `enable_thinking` (a field Cerebras does not accept).
@@ -595,7 +595,7 @@ enum ThinkingRuleResolver {
                     id: "self-reasoning-family", evidence: .modelFamily, verdict: "emitNothing"))
                 return (nil, nil)
             }
-            // [OpenMinis#163] xAI-scoped skip. grok-build-0.1 answers
+            // [Mulan2#163] xAI-scoped skip. grok-build-0.1 answers
             // `reasoning_effort` with "HTTP 400: Model grok-build-0.1 does not
             // support parameter reasoningEffort"; the catalog describes exactly
             // that state as `"reasoning": true` with `"reasoning_options": []`
@@ -693,8 +693,8 @@ enum ThinkingRuleResolver {
 
         case .extraBodyToggle(let path):
             // Same shape, but conventionally nested under extra_body. Kept as its own case
-            // because that is how users think about it (GH OpenMinis#171: DeepSeek's real
-            // switch is extra_body.thinking.enabled and Minis never sent it).
+            // because that is how users think about it (GH Mulan2#171: DeepSeek's real
+            // switch is extra_body.thinking.enabled and Mulan2 never sent it).
             setValue(true, at: path, in: &body, when: ctx.level.isEnabled, otherwiseWrite: false)
             return (nil, nil)
 
@@ -740,8 +740,8 @@ enum ThinkingRuleResolver {
     ///   • specialized (-tts/-image/-embedding/-vision) — no thinking parameter AT ALL,
     ///               at any level. Checked FIRST: these ids also match a family pattern
     ///               (`gemini-3.1-flash-tts-preview` contains "gemini-3"), so anything
-    ///               later in the chain would shadow it (OpenMinis#226).
-    ///   • 3+      — [OpenMinis#470] any id whose FIRST `gemini-<major>` is >= 3
+    ///               later in the chain would shadow it (Mulan2#226).
+    ///   • 3+      — [Mulan2#470] any id whose FIRST `gemini-<major>` is >= 3
     ///               (Gemini 4 rejects every thinkingBudget with 400). Rules and
     ///               the version parse live in GeminiThinkingFamily, below.
     ///   • 3.x     — `thinkingLevel` string, not a numeric budget. Pro cannot disable
@@ -960,14 +960,14 @@ enum ThinkingRuleResolver {
 }
 
 // BEGIN GeminiThinkingFamily
-/// [OpenMinis#470] Which thinkingConfig shape a Gemini request carries.
+/// [Mulan2#470] Which thinkingConfig shape a Gemini request carries.
 /// `level` / `levelNoMinimal` force thinkingLevel (the latter never "minimal");
 /// `budget` forces thinkingBudget. Nil lets the model id decide.
 enum GeminiThinkingFormat: String, Equatable {
     case level, levelNoMinimal, budget
 }
 
-/// [OpenMinis#470] Gemini thinking rules, keyed on the model's MAJOR version.
+/// [Mulan2#470] Gemini thinking rules, keyed on the model's MAJOR version.
 ///
 /// The family test used to be `contains("gemini-3")`, so `gemini-4-argon` fell
 /// into the unknown-model branch and got `thinkingBudget` - which Gemini 4
@@ -1009,7 +1009,7 @@ enum GeminiThinkingFamily {
         return modelId.lowercased().contains("pro")
     }
 
-    /// Models with no thinking parameter at all (OpenMinis#226), checked
+    /// Models with no thinking parameter at all (Mulan2#226), checked
     /// before any family rule and any requested level.
     static func rejectsThinking(_ modelId: String) -> Bool {
         let id = modelId.lowercased()
@@ -1085,7 +1085,7 @@ enum GeminiThinkingFamily {
         return ["thinkingBudget": 0]
     }
 
-    /// [OpenMinis#470] The user's level, recovered from a sent config (level or
+    /// [Mulan2#470] The user's level, recovered from a sent config (level or
     /// budget), so a retry asks for the same intensity in the other format.
     /// No includeThoughts means thinking was off.
     static func level(fromSent sent: [String: Any]) -> ThinkingLevel {
@@ -1104,7 +1104,7 @@ enum GeminiThinkingFamily {
         return .low
     }
 
-    /// [OpenMinis#470] The format to retry with after an HTTP 400 that names
+    /// [Mulan2#470] The format to retry with after an HTTP 400 that names
     /// the thinking parameter, or nil when the 400 is about something else (or
     /// the sent config does not carry the field the error is about). The
     /// caller retries at most once.
@@ -1129,7 +1129,7 @@ enum GeminiThinkingFamily {
     }
 }
 
-/// [OpenMinis#470] The format that worked after a retry, per (provider
+/// [Mulan2#470] The format that worked after a retry, per (provider
 /// instance, model), for the rest of this process. Not persisted: a model
 /// that changes its rules is re-learned after a relaunch.
 final class GeminiThinkingFormatCache {

@@ -1,6 +1,6 @@
 //
 //  MessageListInfrastructure.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Shared types for the V3 collection-view-based chat message list.
 //  These types were originally defined in the now-removed V1 and V2
@@ -21,7 +21,7 @@ import UIKit
 enum MessageListItem: Hashable {
     /// A complete user message, compact divider, or system info message.
     case wholeMessage(UUID)
-    /// The "sparkles Minis" label row at the top of an assistant turn.
+    /// The "sparkles Mulan2" label row at the top of an assistant turn.
     case assistantHeader(UUID)
     /// A single AssistantBlock within an assistant turn.
     case assistantBlock(UUID, UUID)  // (messageId, blockId)
@@ -677,7 +677,7 @@ class SelfSizingCell: UICollectionViewCell {
         // Optional" inside UIKit's own
         // UIKitLiquidMorphAnimationContext.configureMorphAnimationHierarchyIfNeeded,
         // reached from _UIContextMenuLiquidMorphPresentationAnimation
-        // .performTransition(). No Minis frames on the stack: iOS 26/27's Liquid
+        // .performTransition(). No Mulan2 frames on the stack: iOS 26/27's Liquid
         // Glass morph resolves the source view's hierarchy as the animation
         // configures itself, and traps if that view is no longer in a window.
         //
@@ -835,7 +835,7 @@ final class NoAnimationCollectionView: UICollectionView {
             // `frame.y − contentOffset.y`. If BOTH the frame AND the offset
             // animate (the naive `UIView.animate { super.layoutSubviews() }`),
             // they interpolate on independent CA timings, so cells above the
-            // streaming one (the "Minis" header) drift — the header↔body spacing
+            // streaming one (the "Mulan2" header) drift — the header↔body spacing
             // jitter. Animating ONLY the offset means there is a single moving
             // quantity: every cell, header included, slides up together in
             // lock-step as the viewport eases to the bottom. No relative drift.
@@ -1190,7 +1190,7 @@ final class MessageListViewController: UIViewController {
                 if let table = value as? TableAttachment {
                     table.invalidateCachedLayoutForWidthChange()
                     count += 1
-                    if let lm = tv.layoutManager as? MinisLayoutManager {
+                    if let lm = tv.layoutManager as? Mulan2LayoutManager {
                         lm.invalidateLayout(forCharacterRange: range, actualCharacterRange: nil)
                     }
                 }
@@ -1229,8 +1229,8 @@ final class CellStateBridgeV2: ObservableObject {
     @Published var onShareMessages: (() -> Void)?
     /// Read this whole reply aloud from the start (clears in-progress TTS).
     @Published var onReadAloud: (() -> Void)?
-    /// [T-selection-menu-minis-tts] Speak an arbitrary text snippet (the
-    /// selection-menu "Read Selection" action) via the Minis TTS stack.
+    /// [T-selection-menu-mulan2-tts] Speak an arbitrary text snippet (the
+    /// selection-menu "Read Selection" action) via the Mulan2 TTS stack.
     @Published var onSpeakText: ((String) -> Void)?
     /// True while this reply is still streaming — disables "Read from Start".
     @Published var isStreaming: Bool = false

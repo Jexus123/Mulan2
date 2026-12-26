@@ -17,7 +17,7 @@ enum MigrationStatus: String, Codable {
 enum MigrationPhase: String, Codable {
     case detect            // 0: just decided to migrate
     case v1FullFetch       // 1: fetch every device-* zone via v1 fetcher
-    case v2ZonesCreate     // 2: ensure minis-shared / -devices / -secrets exist
+    case v2ZonesCreate     // 2: ensure mulan2-shared / -devices / -secrets exist
     case v2InitialPush     // 3: push every local row to v2 zones
     case v1ZoneDelete      // 4: delete THIS device's device-<id> zone
     case lock              // 5: write completed flag
@@ -25,7 +25,7 @@ enum MigrationPhase: String, Codable {
 }
 
 /// Persisted migration state. Lives in
-/// Library/MinisChat/cloud-sync-v2/migration-state.json.
+/// Library/Mulan2Chat/cloud-sync-v2/migration-state.json.
 struct MigrationState: Codable {
     var status: MigrationStatus
     var phase: MigrationPhase
@@ -58,7 +58,7 @@ final class MigrationEngine {
     static let shared = MigrationEngine()
     private init() {
         let dir = AppDirectories.library
-            .appendingPathComponent("MinisChat/cloud-sync-v2", isDirectory: true)
+            .appendingPathComponent("Mulan2Chat/cloud-sync-v2", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.stateURL = dir.appendingPathComponent("migration-state.json")
         self.statusKey = "cloudSync.v2.migrationStatus"
@@ -129,7 +129,7 @@ final class MigrationEngine {
         /// `status` alone cannot express this: a deferral deliberately leaves it
         /// `.inProgress` (it is not a failure), so the sheet rendered "in
         /// progress" over a frozen counter and an ETA that assumed active
-        /// pushing. That combination is exactly what OpenMinis#141 reported as
+        /// pushing. That combination is exactly what Mulan2#141 reported as
         /// "stuck" — the migration was suspended by design, but nothing on
         /// screen said so, and the one action that would have resumed it
         /// (relaunching the app) was the one the user had no reason to take.
@@ -204,7 +204,7 @@ final class MigrationEngine {
         // Clearing them made every Cancel→Retry re-run Phase A from scratch and
         // rewind Phase B to the start of history, re-marking the ENTIRE local
         // corpus dirty. Users watched the record count climb by thousands per
-        // round and the migration could never converge — the reason OpenMinis#154
+        // round and the migration could never converge — the reason Mulan2#154
         // was filed ("keeps adding thousands of records when cancelling ... and
         // restarting"). Under CloudKit throttling that is unwinnable: each retry
         // enqueues more than the window can drain.
@@ -237,7 +237,7 @@ final class MigrationEngine {
     }
 
     /// [T-icloud-migration-reset] Throw away all LOCAL migration progress so the
-    /// next attempt starts from a clean slate. OpenMinis#154's actual request.
+    /// next attempt starts from a clean slate. Mulan2#154's actual request.
     ///
     /// Clears: the phase/status state machine, the pushed-record ledger, both
     /// backlog staging guards, and the derived progress counters — i.e. every
@@ -381,7 +381,7 @@ final class MigrationEngine {
         // (records ever saved to iCloud, from sync_pushed_records) while the
         // denominator is a LIVE local row count. Delete conversations mid-
         // migration and the denominator collapses below the numerator —
-        // OpenMinis#154 shipped a screenshot reading "41 / 14 (100%)" after the
+        // Mulan2#154 shipped a screenshot reading "41 / 14 (100%)" after the
         // user cleared everything trying to make the migration finish.
         // Clamping keeps the readout coherent; it does not paper over a stall,
         // because the phase/status lines next to it still show where it is.
@@ -695,7 +695,7 @@ final class MigrationEngine {
     }
 
     private func phaseV2ZonesCreate(_ s: inout MigrationState) async throws {
-        logger.info("[SyncMigration] phase=v2ZonesCreate start: zones=[minis-shared,minis-devices,minis-secrets]")
+        logger.info("[SyncMigration] phase=v2ZonesCreate start: zones=[mulan2-shared,mulan2-devices,mulan2-secrets]")
         // Booting the transport queues the three zones via
         // pendingDatabaseChanges; sendChanges then materializes them.
         // SyncCore must already have ICloudSharedZoneTransport registered.
@@ -815,7 +815,7 @@ final class MigrationEngine {
         // would pass. Yet the cloud-count query still runs first, and when
         // CloudKit throttles it that query fails, the guard throws, the phase
         // never advances, and the retry hits the same throttle: a permanent
-        // loop with nothing being guarded. OpenMinis#154 sat here for five
+        // loop with nothing being guarded. Mulan2#154 sat here for five
         // days — the user even deleted every conversation trying to finish the
         // migration, which made it strictly worse (localSessions → 0) because
         // the blocker was the QUERY, not the data volume.
@@ -849,7 +849,7 @@ final class MigrationEngine {
         // An unknown count is not a low one (the safeguard must not fail on a
         // flaky query), and [T-icloud-v1delete-count-deadlock] a transient
         // failure suspends without burning an attempt (five 2^n*2s retries fit
-        // inside one CloudKit throttle window — OpenMinis#154). What #475 adds:
+        // inside one CloudKit throttle window — Mulan2#154). What #475 adds:
         // a failure that no retry can fix stops the migration with its cause
         // instead of deferring forever.
         let outcome: CloudSessionCount.Outcome
@@ -947,8 +947,8 @@ final class MigrationEngine {
 /// `deferredUntilNextLaunch` whenever anything was left - even when that window
 /// had pushed thousands of records. For a 60k-record history under CloudKit
 /// throttling every window ends that way, so the migration suspended every 30
-/// minutes and only a cold relaunch moved the state machine on (OpenMinis
-/// feedback 2026-09-30: "483 / 59,570, Paused - reopen Minis to continue"). The
+/// minutes and only a cold relaunch moved the state machine on (Mulan2
+/// feedback 2026-09-30: "483 / 59,570, Paused - reopen Mulan2 to continue"). The
 /// pushing itself never stopped - SyncCore chains its own sends - but nothing
 /// advanced the phase once the queue drained, and the UI said "paused" while it
 /// pushed.
@@ -1075,7 +1075,7 @@ enum MigrationDrain {
     /// Whether a suspended migration may be resumed automatically now. A
     /// manual "Continue" ignores this. The minimum interval keeps foreground
     /// switches from re-running a deferral whose cause (a throttled CloudKit
-    /// query in v1ZoneDelete, OpenMinis#154) is still in force; a suspension
+    /// query in v1ZoneDelete, Mulan2#154) is still in force; a suspension
     /// with no recorded time - written by an older build - resumes at once.
     static let autoResumeMinInterval: TimeInterval = 5 * 60
     static func mayAutoResume(suspended: Bool, suspendedAt: Date?, now: Date) -> Bool {
@@ -1436,7 +1436,7 @@ enum V1FetcherShim {
     /// pending database changes re-create the zones they own — v1 re-adds
     /// `device-<myId>` AND the legacy bare `devices` zone
     /// (CloudSyncEngine.queueZonesAndDeviceRecord), v2 re-adds the three
-    /// `minis-*` zones (ICloudSharedZoneTransport). A plain
+    /// `mulan2-*` zones (ICloudSharedZoneTransport). A plain
     /// `deleteRecordZone` therefore succeeds and the zone reappears seconds
     /// later, which is exactly the "deleted it, still in the list" report.
     ///
@@ -1600,7 +1600,7 @@ enum V1FetcherShim {
     }
 
     enum ZoneKind: String {
-        case v2     // minis-shared / minis-devices / minis-secrets
+        case v2     // mulan2-shared / mulan2-devices / mulan2-secrets
         case v1     // device-<id>
         case system // _defaultZone
         case other  // legacy "devices", unknown

@@ -1,6 +1,6 @@
 //
 //  BluetoothOffload.m
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-bluetooth`.
 //  Subcommands: scan, connect, disconnect, services, read, write, status, notify
@@ -66,14 +66,14 @@ static NSString *const HELP_TEXT =
      "  apple-bluetooth notify --uuid <peripheral-uuid> --service 180D --characteristic 2A37 --duration 0  # until Ctrl-C\n"
      "  apple-bluetooth notify --uuid <peripheral-uuid> --service 180D --characteristic 2A37 --duration 0 --stream\n";
 
-// MARK: - notify --stream (OpenMinis/OpenMinis#541)
+// MARK: - notify --stream (cedrickfavour2000-source/Mulan2#541)
 
 // BEGIN BLEStreamQueue
-/// [FEAT-261109-02, OpenMinis#541] The event side of `notify --stream`: the
+/// [FEAT-261109-02, Mulan2#541] The event side of `notify --stream`: the
 /// JSONL event shapes, the per-session `seq`, and a bounded queue between the
 /// CoreBluetooth callback (which only enqueues) and the writer (the handler's
 /// own thread, which writes stdout). Foundation only, so a standalone test can
-/// compile it on its own (MinisTests/Standalone/BLENotifyStreamTests.swift).
+/// compile it on its own (Mulan2Tests/Standalone/BLENotifyStreamTests.swift).
 /// Field names are shared with Android.
 @interface BLEStreamQueue : NSObject
 @property (nonatomic, readonly, copy) NSString *session;
@@ -244,7 +244,7 @@ static NSString *const HELP_TEXT =
 /// Separate semaphore for `didUpdateNotificationStateForCharacteristic`
 /// signalling, so the read/write/discover semaphore stays uncoupled.
 @property (nonatomic, strong) dispatch_semaphore_t notifyStateSem;
-/// [OpenMinis#541] Set while `notify --stream` runs: notifications go to it
+/// [Mulan2#541] Set while `notify --stream` runs: notifications go to it
 /// (enqueue only) instead of notifyBuffer; a disconnect of `notifyPeripheral`
 /// is reported to it. Atomic: set by the handler thread, read on main.
 @property (atomic, strong) BLEStreamQueue *notifyStream;
@@ -409,7 +409,7 @@ didDisconnectPeripheral:(CBPeripheral *)peripheral
                  error:(NSError *)error {
     self.connectedPeripheral = nil;
     [self cancelDisconnectTimer];
-    // [OpenMinis#541] A running stream ends with error disconnected.
+    // [Mulan2#541] A running stream ends with error disconnected.
     BLEStreamQueue *stream = self.notifyStream;
     if (stream && [peripheral isEqual:self.notifyPeripheral]) {
         stream.disconnected = YES;
@@ -456,7 +456,7 @@ didUpdateValueForCharacteristic:(CBCharacteristic *)characteristic
         }
         NSData *value = characteristic.value ?: [NSData data];
         NSString *hex = dataToHex(value);
-        // [OpenMinis#541] Stream mode: enqueue only - the handler thread
+        // [Mulan2#541] Stream mode: enqueue only - the handler thread
         // writes stdout, never this CoreBluetooth callback.
         BLEStreamQueue *stream = self.notifyStream;
         if (stream) {
@@ -1030,7 +1030,7 @@ static int cmd_write(int argc, char **argv, int stdout_fd, BOOL compact, BOOL qu
         return NOFF_EXIT_INVALID_ARGS;
     }
 
-    // [FEAT-261109-02, OpenMinis#541] A reply meant for a notify --stream
+    // [FEAT-261109-02, Mulan2#541] A reply meant for a notify --stream
     // session is refused once that session ended (or another one runs), so
     // it never lands in a later subscription's protocol.
     NSString *wantSession = noff_find_arg(argc, argv, "--session");
@@ -1116,7 +1116,7 @@ static void notify_sigint_handler(int sig) {
     atomic_store(&g_notify_sigint, 1);
 }
 
-// [FEAT-261109-02, OpenMinis#541] A guest signal that means "stop"
+// [FEAT-261109-02, Mulan2#541] A guest signal that means "stop"
 // (SIGINT / SIGTERM / SIGQUIT / SIGKILL / SIGHUP, forwarded by
 // native_offload_forward_signal) ends a running notify cleanly - before this,
 // a guest Ctrl-C could not reach the handler at all (the host SIGINT handler
@@ -1185,7 +1185,7 @@ static int cmd_notify(int argc, char **argv, int stdout_fd, BOOL compact, BOOL q
     NSString *uuidStr = noff_find_arg(argc, argv, "--uuid");
     NSString *serviceStr = noff_find_arg(argc, argv, "--service");
     NSString *charStr = noff_find_arg(argc, argv, "--characteristic");
-    // [FEAT-261109-02, OpenMinis#541] JSONL events as they happen. Every
+    // [FEAT-261109-02, Mulan2#541] JSONL events as they happen. Every
     // failure below is then an error event line, so a stream reader only
     // ever parses JSONL; without --stream the output is unchanged.
     BOOL stream = noff_has_flag(argc, argv, "--stream");
@@ -1393,7 +1393,7 @@ static int cmd_notify(int argc, char **argv, int stdout_fd, BOOL compact, BOOL q
     return NOFF_EXIT_SUCCESS;
 }
 
-/// [FEAT-261109-02, OpenMinis#541] The writer side of `notify --stream`, on
+/// [FEAT-261109-02, Mulan2#541] The writer side of `notify --stream`, on
 /// the handler's own thread: ready, then every queued event as one line as
 /// soon as it arrives, then closed / error. The subscription stays open the
 /// whole time, so another process can `write` on the same connection
@@ -1531,7 +1531,7 @@ static int bluetooth_handler(int argc, char **argv,
     static dispatch_once_t bleLockOnce;
     dispatch_once(&bleLockOnce, ^{
         bleLock = [[NSLock alloc] init];
-        bleLock.name = @"com.openminis.bluetooth.request";
+        bleLock.name = @"com.mulan2.bluetooth.request";
     });
     NSSet<NSString *> *requestCommands = [NSSet setWithObjects:@"status", @"scan", @"connect", @"disconnect",
                                           @"services", @"read", @"write", nil];

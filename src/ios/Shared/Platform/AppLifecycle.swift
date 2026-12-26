@@ -33,10 +33,10 @@ enum AppLifecycle {
     static let willTerminate = NSApplication.willTerminateNotification
     /// macOS has no memory-warning notification; `startMemoryPressureMonitor()`
     /// posts this name when the system reports warning or critical pressure.
-    static let didReceiveMemoryWarning = Notification.Name("MinisDidReceiveMemoryWarning")
+    static let didReceiveMemoryWarning = Notification.Name("Mulan2DidReceiveMemoryWarning")
     /// Never posted on macOS: a logged-in user's data protection is always open.
-    static let protectedDataDidBecomeAvailable = Notification.Name("MinisProtectedDataDidBecomeAvailable")
-    static let protectedDataWillBecomeUnavailable = Notification.Name("MinisProtectedDataWillBecomeUnavailable")
+    static let protectedDataDidBecomeAvailable = Notification.Name("Mulan2ProtectedDataDidBecomeAvailable")
+    static let protectedDataWillBecomeUnavailable = Notification.Name("Mulan2ProtectedDataWillBecomeUnavailable")
     #endif
 
     /// Publisher for one of the names above, delivered where NotificationCenter posts it.
@@ -114,7 +114,7 @@ enum AppLifecycle {
             #else
             if newValue, displaySleepActivity == nil {
                 displaySleepActivity = ProcessInfo.processInfo.beginActivity(
-                    options: [.idleDisplaySleepDisabled, .userInitiated], reason: "Minis keeps the screen on")
+                    options: [.idleDisplaySleepDisabled, .userInitiated], reason: "Mulan2 keeps the screen on")
             } else if !newValue, let activity = displaySleepActivity {
                 ProcessInfo.processInfo.endActivity(activity)
                 displaySleepActivity = nil
@@ -173,7 +173,7 @@ enum AppLifecycle {
         #if os(iOS)
         UIApplication.shared.beginBackgroundTask(withName: name, expirationHandler: expirationHandler)
         #else
-        BackgroundTaskIdentifier.begin(name ?? "Minis background task")
+        BackgroundTaskIdentifier.begin(name ?? "Mulan2 background task")
         #endif
     }
 

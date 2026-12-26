@@ -1,10 +1,10 @@
 //
 //  UserAskSettings.swift
-//  Minis
+//  Mulan2
 //
 //  [T-user-ask] Settings for the user_ask tool (Settings › Agent Tools, and
-//  `minis-config agentTools.userAsk.*`). Foundation only, so
-//  MinisTests/Standalone/UserAskSettingsTests.swift compiles the block below.
+//  `mulan2-config agentTools.userAsk.*`). Foundation only, so
+//  Mulan2Tests/Standalone/UserAskSettingsTests.swift compiles the block below.
 //
 
 import Foundation
@@ -20,7 +20,7 @@ struct UserAskSettings: Equatable {
     /// (its detector is a first cut, to be judged on real turn-end logs).
     static let textAskNudgeKey = "agent.tools.userAsk.textAskNudge"
 
-    // minis-config paths (topic `agentTools`).
+    // mulan2-config paths (topic `agentTools`).
     static let configPathPrefix = "agentTools.userAsk."
     static let enabledPath = configPathPrefix + "enabled"
     static let timeoutMinutesPath = configPathPrefix + "timeoutMinutes"

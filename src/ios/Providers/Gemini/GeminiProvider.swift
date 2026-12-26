@@ -316,7 +316,7 @@ final class GeminiProvider: LLMProvider {
     /// 400 "Developer instruction is not enabled for this model", exactly as it rejects
     /// a thinking config.
     ///
-    /// [T-gemini-tts-thinking-400 / OpenMinis#226] Keyed off the DECLARED MODALITY rather
+    /// [T-gemini-tts-thinking-400 / Mulan2#226] Keyed off the DECLARED MODALITY rather
     /// than the model id, because that is the property actually responsible: the id-suffix
     /// list in `ThinkingRuleResolver` exists only because the thinking rules are consulted
     /// without a capability object in scope. Here we have one, so use it.
@@ -369,7 +369,7 @@ final class GeminiProvider: LLMProvider {
         }
         body["contents"] = contents
 
-        // [OpenMinis#226] Audio-output models reject systemInstruction outright. Dropping
+        // [Mulan2#226] Audio-output models reject systemInstruction outright. Dropping
         // it costs nothing here: the sub-agent preamble it carries is guidance for a text
         // responder, and a TTS model's job is to speak `contents` verbatim.
         if let sys = systemPrompt, !sys.isEmpty, !rejectsSystemInstruction {
@@ -393,7 +393,7 @@ final class GeminiProvider: LLMProvider {
             config["responseModalities"] = ["TEXT", "IMAGE"]
         }
 
-        // Merge extra generation config (e.g. aspect ratio from minis-model-use)
+        // Merge extra generation config (e.g. aspect ratio from mulan2-model-use)
         if let extra = extraGenerationConfig {
             for (key, value) in extra {
                 config[key] = value
@@ -445,8 +445,8 @@ final class GeminiProvider: LLMProvider {
         } else {
             // Direct REST (api-key / manual-token) path sets no UA otherwise, so
             // URLSession would send its build-number default. Use the app default
-            // (Minis/<marketing>) instead. Never overrides the Cloud Code UA above.
-            request.setValue(MinisUserAgent.default, forHTTPHeaderField: "User-Agent")
+            // (Mulan2/<marketing>) instead. Never overrides the Cloud Code UA above.
+            request.setValue(Mulan2UserAgent.default, forHTTPHeaderField: "User-Agent")
         }
 
         // sortedKeys: stable byte-level prefix so server-side prompt caches
@@ -664,7 +664,7 @@ final class GeminiProvider: LLMProvider {
 
     // MARK: - Helpers
 
-    // MARK: - [OpenMinis#470] One retry with the other thinking format
+    // MARK: - [Mulan2#470] One retry with the other thinking format
 
     /// The thinking format a previous retry settled on for this instance and
     /// model, if any. `networkTag` is "prov:<instanceId>" (LLMProviderFactory).

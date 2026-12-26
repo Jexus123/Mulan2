@@ -1,6 +1,6 @@
 //
 //  IdleTimerLease.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-idle-timer-lease] The single writer of UIApplication.isIdleTimerDisabled.
 //

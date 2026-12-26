@@ -1,6 +1,6 @@
 //
 //  OpenOffload.m
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-open`.
 //  Opens URLs, URL schemes, and system settings via UIApplication.

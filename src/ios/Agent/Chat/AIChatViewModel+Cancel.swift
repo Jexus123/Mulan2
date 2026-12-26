@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+Cancel.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, stopping work: cancel() (the Stop button) and cancelling
 //  everything still bound to the previous model after a mid-conversation model

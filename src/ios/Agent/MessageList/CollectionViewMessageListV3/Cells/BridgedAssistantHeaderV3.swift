@@ -1,6 +1,6 @@
 //
 //  BridgedAssistantHeaderV3.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Cell content for the assistant header row ("✦ <name>" from SOUL.md; tap
 //  opens Soul Settings). Hosted by AssistantHeaderCellV3 via the Coordinator's
@@ -16,7 +16,7 @@ import UniformTypeIdentifiers
 
 // MARK: - V3 Bridged Cell Views (no GeometryReader)
 
-/// Header: "✦ Minis" label at the top of each assistant turn.
+/// Header: "✦ Mulan2" label at the top of each assistant turn.
 /// Name comes from SOUL.md (user-editable in Soul Settings).
 ///
 /// [T-ios-assistant-header-open-soul] Tapping the row opens Soul Settings.
@@ -29,7 +29,7 @@ struct BridgedAssistantHeaderV3: View {
     /// [T-ios-assistant-header-open-soul] Injected, NOT read from the
     /// environment.
     ///
-    /// `\.openMinisURL` is set on AIChatView, but each cell here is hosted in
+    /// `\.Mulan2URL` is set on AIChatView, but each cell here is hosted in
     /// its own `UIHostingConfiguration`, which starts a fresh SwiftUI hierarchy
     /// rather than inheriting that one. Reading the environment inside a cell
     /// therefore silently yields the key's default — an action that returns
@@ -58,7 +58,7 @@ struct BridgedAssistantHeaderV3: View {
                 ),
                 cornerRadius: 5
             )
-            Text(soulMeta.name.isEmpty ? "Minis" : soulMeta.name)
+            Text(soulMeta.name.isEmpty ? "Mulan2" : soulMeta.name)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(ChatColors.primaryText)
         }

@@ -1,11 +1,11 @@
 //
 //  FileHandleSafeWrite.m
-//  MinisApp
+//  Mulan2App
 //
 
 #import "FileHandleSafeWrite.h"
 
-BOOL MinisFileHandleSafeWrite(NSFileHandle *handle, NSData *data, NSString *_Nullable *_Nullable errorMessage) {
+BOOL Mulan2FileHandleSafeWrite(NSFileHandle *handle, NSData *data, NSString *_Nullable *_Nullable errorMessage) {
     if (!handle || !data) {
         if (errorMessage) { *errorMessage = @"handle or data is nil"; }
         return NO;

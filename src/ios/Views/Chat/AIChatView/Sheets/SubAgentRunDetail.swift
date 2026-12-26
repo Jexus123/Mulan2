@@ -1,9 +1,9 @@
 //
 //  SubAgentRunDetail.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  [T-subagent-detail-rich] What the sub agent detail card (HelperDetailCard,
-//  in the "Minis Computer" sheet) shows beyond status and model: the task it
+//  in the "Mulan2 Computer" sheet) shows beyond status and model: the task it
 //  was given, how much it has done (tool calls, turns, tokens, time against
 //  its budget), its recent tool calls and what it last said - plus Stop and a
 //  course correction while it runs.
@@ -21,7 +21,7 @@ import SwiftUI
 import UIKit
 
 // BEGIN SubAgentRunDigest
-// Pure (values in, values out): MinisTests/Standalone/SubAgentRunDigestTests
+// Pure (values in, values out): Mulan2Tests/Standalone/SubAgentRunDigestTests
 // compiles this block as it ships.
 
 /// What a sub agent's session says about the run so far.

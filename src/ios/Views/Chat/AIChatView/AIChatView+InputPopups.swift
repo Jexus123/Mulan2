@@ -1,6 +1,6 @@
 //
 //  AIChatView+InputPopups.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, composer popups: the slash-command and @-mention popups (fixed
 //  band above the input bar), their rows, highlight and chrome, and the

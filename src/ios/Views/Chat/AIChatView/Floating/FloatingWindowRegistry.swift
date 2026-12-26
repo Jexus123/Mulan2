@@ -1,6 +1,6 @@
 //
 //  FloatingWindowRegistry.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] Which floating windows exist and which chat owns each.
 //
@@ -9,11 +9,11 @@
 //  back to the list, and destroyed with the chat. Each chat keeps at most
 //  `maxPerSession` windows; opening one more replaces the one the user has
 //  not touched for the longest time. A window registered for a chat that is
-//  not on screen (an agent in a background chat ran `minis-open --float`)
+//  not on screen (an agent in a background chat ran `mulan2-open --float`)
 //  waits unseen: the chat list marks that chat until it is opened.
 //
 //  Pure value code, generic over the window id so the standalone test can
-//  use plain integers. MinisTests/Standalone/FloatingWindowLayoutTests.swift
+//  use plain integers. Mulan2Tests/Standalone/FloatingWindowLayoutTests.swift
 //  compiles this file on its own.
 //
 

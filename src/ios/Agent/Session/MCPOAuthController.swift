@@ -1,11 +1,11 @@
 //
 //  MCPOAuthController.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-mcp-static-oauth] Native OAuth for MCP servers — Static mode (user-supplied
 //  Client ID + optional Client Secret, PKCE Authorization Code flow).
 //
-//  Ownership split with the in-guest minis-mcp-cli:
+//  Ownership split with the in-guest mulan2-mcp-cli:
 //    • Native (this file): interactive authorization (ASWebAuthenticationSession),
 //      token exchange, credential storage (Keychain, non-synchronizable), and
 //      materializing the "token bridge" file the guest transport reads.
@@ -19,7 +19,7 @@
 //       only the non-secret oauth config (endpoints/clientId). A peer device
 //       receives the server and simply shows "Not authorized" until the user
 //       authorizes there.
-//    2. The guest bridge file (<MinisConfig>/mcp-servers/oauth/<name>.json,
+//    2. The guest bridge file (<Mulan2Config>/mcp-servers/oauth/<name>.json,
 //       chmod 600) duplicates access/refresh tokens + client credentials so the
 //       daemon can self-refresh while the app is backgrounded. It sits OUTSIDE
 //       servers.json and outside every sync fingerprint — container-local only.
@@ -96,7 +96,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
             case .denied: return AppLocalized("Access was not granted. You can try connecting again.")
             case .exchangeFailed(let m): return m
             case .timedOut: return AppLocalized("Sign-in timed out. You can try again.")
-            case .noWindow: return AppLocalized("Could not open the sign-in page. Bring Minis to the front and try again.")
+            case .noWindow: return AppLocalized("Could not open the sign-in page. Bring Mulan2 to the front and try again.")
             case .clientRejected: return AppLocalized("The service did not accept this Client ID.")
             case .grantRejected: return AppLocalized("The service did not accept the sign-in. Please sign in again.")
             }
@@ -105,7 +105,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
 
     // MARK: - Keychain (non-synchronizable — secrets never ride iCloud)
 
-    nonisolated private static let keychainService = "com.openminis.app.mcp-oauth"
+    nonisolated private static let keychainService = "com.mulan2.app.mcp-oauth"
 
     nonisolated private static func keychainSet(_ data: Data, account: String) {
         let match: [String: Any] = [
@@ -187,14 +187,14 @@ final class MCPOAuthController: NSObject, ObservableObject {
 
     // MARK: - CLI-seeded client secret [T-mcp-cli-oauth-flags]
 
-    /// `minis-mcp-cli add --oauth-client-secret` can't reach the Keychain from
+    /// `mulan2-mcp-cli add --oauth-client-secret` can't reach the Keychain from
     /// the guest, so it seeds <mcp-servers>/oauth/<name>.secret. Import it
     /// into the Keychain (the authority) and delete the file. Called when the
     /// server's edit form opens and before authorize — the seed is a handoff,
     /// not a storage location. Returns true when a seed was imported.
     @discardableResult
     static func importPendingSecretIfAny(server: String) -> Bool {
-        let url = AIChatViewModel.minisMcpServersPersistentDir
+        let url = AIChatViewModel.mulan2McpServersPersistentDir
             .appendingPathComponent("oauth", isDirectory: true)
             .appendingPathComponent("\(server).secret")
         guard let data = try? Data(contentsOf: url),
@@ -272,9 +272,9 @@ final class MCPOAuthController: NSObject, ObservableObject {
     // MARK: - Guest bridge file
 
     /// Host URL of the guest-visible token bridge for `server`
-    /// (bind-mounted at /var/minis/mcp-servers/oauth/<name>.json).
+    /// (bind-mounted at /var/mulan2/mcp-servers/oauth/<name>.json).
     nonisolated static func bridgeFileURL(server: String) -> URL {
-        AIChatViewModel.minisMcpServersPersistentDir
+        AIChatViewModel.mulan2McpServersPersistentDir
             .appendingPathComponent("oauth", isDirectory: true)
             .appendingPathComponent("\(server).json")
     }
@@ -287,7 +287,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
     ///
     /// The failure this guards against is silent by construction: the host writes
     /// into its App Group and reports success, while the sandbox reads
-    /// `/var/minis/mcp-servers` — a symlink that a guest-created placeholder
+    /// `/var/mulan2/mcp-servers` — a symlink that a guest-created placeholder
     /// directory can shadow. Everything on the host side looks fine; the guest
     /// simply never finds a token and reports "not authorized" forever.
     private static func materializeBridge(server: String, oauth: MCPOAuthConfig, tokens: StoredTokens) throws {
@@ -348,7 +348,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
         // just wrote, so it cannot fail in the #380 state. Verify through the
         // guest-visible path in the rootfs data tree as well.
         let guestDir = RootfsManager.shared.dataPath
-            .appendingPathComponent(String(AIChatViewModel.minisMcpServersLinuxDir.dropFirst()), isDirectory: true)
+            .appendingPathComponent(String(AIChatViewModel.mulan2McpServersLinuxDir.dropFirst()), isDirectory: true)
         if let problem = guestBridgeProblem(guestDir: guestDir, server: server, accessToken: tokens.accessToken) {
             log.error("[Bridge] guest cannot see the bridge for '\(server)': \(problem)")
             throw OAuthError.exchangeFailed(
@@ -359,7 +359,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
     }
 
     /// [T-mcp-bridge-guest-verify] Why the guest cannot read the bridge file at
-    /// `guestDir` (the host location of `/var/minis/mcp-servers`), or nil when
+    /// `guestDir` (the host location of `/var/mulan2/mcp-servers`), or nil when
     /// it can. lstat, not stat: a guest-made real directory at that path is
     /// exactly the #380 shadow, and following links would hide the difference.
     /// A missing path is accepted: the rootfs has not been mounted yet, and the
@@ -378,7 +378,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
             return "\(guestDir.path) is not a link to the config dir (mode=0o\(String(st.st_mode & S_IFMT, radix: 8))); a guest-created directory is shadowing it"
         }
         let resolved = guestDir.resolvingSymlinksInPath().standardized.path
-        let expected = AIChatViewModel.minisMcpServersPersistentDir.resolvingSymlinksInPath().standardized.path
+        let expected = AIChatViewModel.mulan2McpServersPersistentDir.resolvingSymlinksInPath().standardized.path
         guard resolved == expected else {
             return "\(guestDir.path) links to \(resolved), expected \(expected)"
         }

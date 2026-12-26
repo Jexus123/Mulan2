@@ -3,7 +3,7 @@ import Foundation
 private let logger = AppLogger(category: "SyncCore")
 
 /// Top-level entry point for the v2 sync stack. Called once at app launch
-/// from MinisApp.swift. Wires Syncable types into the registry, registers
+/// from Mulan2App.swift. Wires Syncable types into the registry, registers
 /// ChatStore-backed hydrators, hooks ICloudSharedZoneTransport into
 /// SyncCore, and (optionally) runs the v1→v2 migration engine.
 ///
@@ -89,7 +89,7 @@ enum SyncV2Bootstrap {
             }
         }
         // T-v2-hot-enable: user flipped the toggle ON after launch. Older
-        // builds required a relaunch because boot only ran from MinisApp
+        // builds required a relaunch because boot only ran from Mulan2App
         // launch path — leaving the engine in 'Starting…' with
         // transports=0, isRunning=false, and sendNow warnings forever.
         // Bootstrap is now idempotent (SyncCore.register dedups by name,
@@ -105,10 +105,10 @@ enum SyncV2Bootstrap {
     }
 
     /// [FIX-261107-24] The iCloud Sync master switch, shared by the Settings
-    /// toggle (CloudSyncSettingsV2View) and `minis-config set sync.enabled`, so
+    /// toggle (CloudSyncSettingsV2View) and `mulan2-config set sync.enabled`, so
     /// the two can never pick different engines again. `true` enables v2 (the
     /// engine current builds run). `false` disables v2 and also stops the
-    /// legacy v1 engine, which MinisApp still boots when v2 is off or its
+    /// legacy v1 engine, which Mulan2App still boots when v2 is off or its
     /// migration failed - "off" means off for whichever engine is live.
     @available(iOS 17.0, *)
     @MainActor
@@ -157,7 +157,7 @@ enum SyncV2Bootstrap {
         return false
     }
 
-    /// Called once from MinisApp launch (or on flag flip in debug builds).
+    /// Called once from Mulan2App launch (or on flag flip in debug builds).
     /// Idempotent — running twice is harmless.
     @MainActor
     static func startIfEnabled() async {
@@ -275,7 +275,7 @@ enum SyncV2Bootstrap {
                 // ensureZonesExist / initialSendChanges show as 'Stopped'.
                 SyncCore.shared.bootDelayUntil = nil
                 logger.info("[SyncCore] v2 startup STEP=coreStart done")
-                // Self-register this device into minis-devices zone so peers
+                // Self-register this device into mulan2-devices zone so peers
                 // can list us (and we'll fetch their records back). Re-runs
                 // on every launch — markDirty is idempotent (INSERT OR
                 // REPLACE in sync_dirty_records); the record's lastSeen

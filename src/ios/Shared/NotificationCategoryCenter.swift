@@ -1,6 +1,6 @@
 //
 //  NotificationCategoryCenter.swift
-//  Minis
+//  Mulan2
 //
 //  [T-user-ask] `UNUserNotificationCenter.setNotificationCategories` REPLACES
 //  the whole set. Four features each registered only their own category

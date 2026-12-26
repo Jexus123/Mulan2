@@ -29,7 +29,7 @@ struct ModelsCollection: ConfigCollection {
 
     // MARK: - Entry ids in paths
     //
-    // [T-config-path-dotted-id] OpenMinis#390. A model's real id is its
+    // [T-config-path-dotted-id] Mulan2#390. A model's real id is its
     // compositeKey, "<instanceUUID>/<modelId>", and model ids usually contain
     // DOTS (glm-5.1, gpt-4.1, mimo-v2.6-pro). Paths now carry that id VERBATIM
     // — exactly as `get models` prints it as `entry_id` — because
@@ -334,7 +334,7 @@ struct ModelsCollection: ConfigCollection {
 
     // MARK: - Capability fields (modalities / contextWindow / derived)
 
-    /// Canonical names matching `minis-model-use list` so the two tools
+    /// Canonical names matching `mulan2-model-use list` so the two tools
     /// agree on terminology. Order is meaningful for `modalitiesField`'s
     /// stable output.
     private static let modalityNamesInOrder: [(name: String, flag: ModelModality)] = [
@@ -442,10 +442,10 @@ struct ModelsCollection: ConfigCollection {
         )
     }
 
-    // [T-minis-config-coverage] The model page's Temperature / Top P overrides
+    // [T-mulan2-config-coverage] The model page's Temperature / Top P overrides
     // (ModelOverrides.temperature / .topP). null = no override: the request
     // carries no such parameter and the provider's own default applies.
-    // customHeaders and extraBodyParams stay out of minis-config: headers can
+    // customHeaders and extraBodyParams stay out of mulan2-config: headers can
     // hold credentials, and body params rewrite the request arbitrarily.
     private func temperatureOverrideField(for id: String) -> ConfigField {
         samplingOverrideField(for: id, path: "models.\(id).temperatureOverride", displayName: "Temperature",

@@ -1,10 +1,10 @@
 //
 //  ImageAttachment.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Attachments.
 //
-//  Markdown image. Resolves the source (minis://, file or remote), loads and
+//  Markdown image. Resolves the source (mulan2://, file or remote), loads and
 //  downsamples it asynchronously, and reserves its final size up front from
 //  NativeMediaImageCache's persisted pixel sizes. Taps are handled by
 //  ImageTapGesture in Media/MediaPreviewPresentation.swift.
@@ -57,7 +57,7 @@ final class ImageAttachment: NSTextAttachment {
     /// shows grey boxes, re-entering fixes it" family).
     private var loadGeneration: Int = 0
     private var isLoading = false
-    /// Set when a minis:// file was not found; allows retry on next render.
+    /// Set when a mulan2:// file was not found; allows retry on next render.
     private var fileNotFound = false
     /// Number of file-not-found retries remaining (prevents infinite polling).
     private var retriesRemaining = 15
@@ -86,9 +86,9 @@ final class ImageAttachment: NSTextAttachment {
 
     /// Rewrite a markdown image source so relative paths resolve against
     /// the active session's workspace directory. Paths that already carry
-    /// a URL scheme (`http`, `https`, `minis`, `file`, …) are returned
+    /// a URL scheme (`http`, `https`, `mulan2`, `file`, …) are returned
     /// unchanged. Bare filenames and relative paths (e.g. `foo.png`,
-    /// `./foo.png`, `subdir/bar.jpg`) become `minis://workspace/<path>`
+    /// `./foo.png`, `subdir/bar.jpg`) become `mulan2://workspace/<path>`
     /// with non-ASCII segments percent-encoded so `URL(string:)` parses
     /// them cleanly.
     static func canonicalizeMarkdownImageSource(_ src: String) -> String {
@@ -97,13 +97,13 @@ final class ImageAttachment: NSTextAttachment {
             let maybeScheme = src[src.startIndex..<colon]
             // Only accept alphabetic-prefixed schemes (RFC 3986 § 3.1).
             if !maybeScheme.isEmpty && maybeScheme.allSatisfy({ $0.isLetter }) {
-                // [T-minis-url-fullwidth-pipe-ios] Exception: a minis:// source the
+                // [T-mulan2-url-fullwidth-pipe-ios] Exception: a mulan2:// source the
                 // model emitted with raw non-ASCII in the path (e.g. `｜`, CJK) that
                 // URL(string:) can't parse. Re-encode the path so the image resolves
                 // instead of bailing with a dead source. Idempotent for already-
-                // encoded URLs (encodeRawMinisURL decodes-then-encodes per segment).
-                if src.hasPrefix("minis://"), URL(string: src) == nil,
-                   let fixed = encodeRawMinisURL(src) {
+                // encoded URLs (encodeRawMulan2URL decodes-then-encodes per segment).
+                if src.hasPrefix("mulan2://"), URL(string: src) == nil,
+                   let fixed = encodeRawMulan2URL(src) {
                     return fixed.absoluteString
                 }
                 return src
@@ -119,7 +119,7 @@ final class ImageAttachment: NSTextAttachment {
         let encoded = segments.map { seg -> String in
             String(seg).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String(seg)
         }.joined(separator: "/")
-        return "minis://workspace/\(encoded)"
+        return "mulan2://workspace/\(encoded)"
     }
 
     /// Drop the currently-loaded bitmap so the next `beginLoadingIfNeeded`
@@ -316,10 +316,10 @@ final class ImageAttachment: NSTextAttachment {
 
         // Local files only. A remote source has no header to read without a
         // network fetch, which is the load pipeline's job, not a bounds call's.
-        guard let url = URL(string: canonicalSrc), url.scheme == "minis" else { return }
+        guard let url = URL(string: canonicalSrc), url.scheme == "mulan2" else { return }
         Task.detached(priority: .utility) {
-            guard let resolved = resolveMinisFileURLForNativeText(url: url) else { return }
-            imgLogger.info("[MinisImage][Probe] bounds-kick src=\(canonicalSrc) — placeholder branch had no recorded size")
+            guard let resolved = resolveMulan2FileURLForNativeText(url: url) else { return }
+            imgLogger.info("[Mulan2Image][Probe] bounds-kick src=\(canonicalSrc) — placeholder branch had no recorded size")
             Self.probeAndPublishSize(at: resolved, canonicalSrc: canonicalSrc)
         }
     }
@@ -354,9 +354,9 @@ final class ImageAttachment: NSTextAttachment {
         guard NativeMediaImageCache.shared.size(forSource: canonicalSrc) == nil else { return }
         guard let size = probePixelSize(at: url) else { return }
         NativeMediaImageCache.shared.recordSize(size, forSource: canonicalSrc)
-        imgLogger.info("[MinisImage][Probe] header size=\(Int(size.width))x\(Int(size.height)) src=\(canonicalSrc) — publishing before full decode")
+        imgLogger.info("[Mulan2Image][Probe] header size=\(Int(size.width))x\(Int(size.height)) src=\(canonicalSrc) — publishing before full decode")
         DispatchQueue.main.async {
-            NotificationCenter.default.post(name: .minisAttachmentSizeChanged, object: canonicalSrc)
+            NotificationCenter.default.post(name: .mulan2AttachmentSizeChanged, object: canonicalSrc)
         }
     }
 
@@ -376,21 +376,21 @@ final class ImageAttachment: NSTextAttachment {
         loadedFingerprint = fingerprint
         isLoading = false
         fileNotFound = false
-        imgLogger.info("[MinisImage][Adopt] via=\(via) src=\(canonicalSrc) size=\(Int(image.size.width))x\(Int(image.size.height))")
+        imgLogger.info("[Mulan2Image][Adopt] via=\(via) src=\(canonicalSrc) size=\(Int(image.size.width))x\(Int(image.size.height))")
         onLoad?()
         // Adoption grows the cell: placeholder bounds → image bounds. The
         // cell must re-measure even on the synchronous cache-hit path.
-        NotificationCenter.default.post(name: .minisAttachmentSizeChanged, object: canonicalSrc)
+        NotificationCenter.default.post(name: .mulan2AttachmentSizeChanged, object: canonicalSrc)
     }
 
     func beginLoadingIfNeeded() {
-        // Canonicalize scheme-less / relative sources to minis://workspace/…
+        // Canonicalize scheme-less / relative sources to mulan2://workspace/…
         // so the rest of the pipeline (cache key, resolve, fingerprint)
         // treats them uniformly. Agents writing plain markdown like
         // `![img](foo.png)` or `![img](subdir/foo.png)` land here.
         let canonicalSrc = Self.canonicalizeMarkdownImageSource(source)
         if canonicalSrc != source {
-            imgLogger.info("[MinisImage][Load] canonicalized src=\(self.source) → \(canonicalSrc)")
+            imgLogger.info("[Mulan2Image][Load] canonicalized src=\(self.source) → \(canonicalSrc)")
         }
 
         // [T-ios-image-single-writer] Cache first, flags second — the shared
@@ -400,21 +400,21 @@ final class ImageAttachment: NSTextAttachment {
         // early and never saw the cache, even after that load had populated
         // it: the exact window every "first open shows grey boxes, re-enter
         // fixes it" report landed in. Fingerprint-keyed so an in-place rewrite
-        // of the same minis:// path misses and falls through to a fresh decode.
-        let fpKey = minisMediaCacheKey(for: canonicalSrc)
+        // of the same mulan2:// path misses and falls through to a fresh decode.
+        let fpKey = mulan2MediaCacheKey(for: canonicalSrc)
         if loadedImage == nil, let cached = NativeMediaImageCache.shared.image(for: fpKey) {
             adoptLoaded(cached, fingerprint: fpKey, canonicalSrc: canonicalSrc, via: "memory-cache")
             return
         }
 
         guard loadedImage == nil, !isLoading else {
-            imgLogger.info("[MinisImage][Load] skip src=\(self.source) alreadyLoaded=\(self.loadedImage != nil) isLoading=\(self.isLoading) — the in-flight completion or the next render's cache check will adopt")
+            imgLogger.info("[Mulan2Image][Load] skip src=\(self.source) alreadyLoaded=\(self.loadedImage != nil) isLoading=\(self.isLoading) — the in-flight completion or the next render's cache check will adopt")
             return
         }
         // Reset fileNotFound so we don't spin; it will be set again if still missing.
         fileNotFound = false
         guard retriesRemaining > 0 else {
-            imgLogger.warning("[MinisImage][Load] no retries left src=\(self.source)")
+            imgLogger.warning("[Mulan2Image][Load] no retries left src=\(self.source)")
             return
         }
         retriesRemaining -= 1
@@ -427,90 +427,90 @@ final class ImageAttachment: NSTextAttachment {
         loadGeneration &+= 1
         let gen = loadGeneration
         let parsedURL = URL(string: canonicalSrc)
-        imgLogger.info("[MinisImage][Load] START gen=\(gen) src=\(canonicalSrc) scheme=\(parsedURL?.scheme ?? "nil") host=\(parsedURL?.host ?? "nil") path=\(parsedURL?.path ?? "nil") ext=\(parsedURL?.pathExtension ?? "nil") retriesRemaining=\(self.retriesRemaining)")
+        imgLogger.info("[Mulan2Image][Load] START gen=\(gen) src=\(canonicalSrc) scheme=\(parsedURL?.scheme ?? "nil") host=\(parsedURL?.host ?? "nil") path=\(parsedURL?.path ?? "nil") ext=\(parsedURL?.pathExtension ?? "nil") retriesRemaining=\(self.retriesRemaining)")
 
         let src = canonicalSrc
-        let isMinisURL = URL(string: src).map { $0.scheme == "minis" } ?? false
-        // [T-ios-failed-image-refetch-storm] For remote (non-minis) URLs that
+        let isMulan2URL = URL(string: src).map { $0.scheme == "mulan2" } ?? false
+        // [T-ios-failed-image-refetch-storm] For remote (non-mulan2) URLs that
         // failed recently, don't re-dispatch a network fetch on every cell
-        // recycle — render the placeholder and bail. minis:// is exempt: those
+        // recycle — render the placeholder and bail. mulan2:// is exempt: those
         // are local files that may be written shortly after the markdown
         // references them, so the retriesRemaining-scheduled flow must stay.
-        if !isMinisURL, NativeMediaImageCache.shared.isRecentlyFailed(src) {
-            imgLogger.info("[MinisImage][Load] SUPPRESSED (recent failure within TTL) src=\(src)")
+        if !isMulan2URL, NativeMediaImageCache.shared.isRecentlyFailed(src) {
+            imgLogger.info("[Mulan2Image][Load] SUPPRESSED (recent failure within TTL) src=\(src)")
             isLoading = false
             fileNotFound = true
             return
         }
-        imgLogger.info("[MinisImage][Load] dispatching async load src=\(src) isMinisURL=\(isMinisURL)")
+        imgLogger.info("[Mulan2Image][Load] dispatching async load src=\(src) isMulan2URL=\(isMulan2URL)")
         // [T-ios-image-single-writer] Captured on the caller's (main) thread;
         // `displayTargetPixels` needs it off-main where UIScreen is off-limits.
         let screenScale = SceneMetrics.displayScale
         Task.detached(priority: .userInitiated) {
             var fileURL: URL?
             let img: UIImage?
-            if let url = URL(string: src), url.scheme == "minis" {
-                imgLogger.info("[MinisImage][Load] resolving minis:// URL src=\(src) host=\(url.host ?? "nil") path=\(url.path)")
-                if let resolved = resolveMinisFileURLForNativeText(url: url) {
-                    imgLogger.info("[MinisImage][Load] minis:// resolved to localPath=\(resolved.path)")
+            if let url = URL(string: src), url.scheme == "mulan2" {
+                imgLogger.info("[Mulan2Image][Load] resolving mulan2:// URL src=\(src) host=\(url.host ?? "nil") path=\(url.path)")
+                if let resolved = resolveMulan2FileURLForNativeText(url: url) {
+                    imgLogger.info("[Mulan2Image][Load] mulan2:// resolved to localPath=\(resolved.path)")
                     fileURL = resolved
                     // [T-ios-image-squish-probe] Publish the true aspect ratio
                     // from the file header before paying for the full decode.
                     Self.probeAndPublishSize(at: resolved, canonicalSrc: src)
                     if let data = try? Data(contentsOf: resolved) {
-                        imgLogger.info("[MinisImage][Load] read \(data.count) bytes from localPath=\(resolved.path)")
+                        imgLogger.info("[Mulan2Image][Load] read \(data.count) bytes from localPath=\(resolved.path)")
                         // [T-ios-image-single-writer] Decode straight to display
                         // size — the one and only decode this image gets.
                         let downsampled = downsampleImageData(data, maxPixelSize: displayTargetPixels(for: data, screenScale: screenScale))
                         if let downsampled {
-                            imgLogger.info("[MinisImage][Load] downsample OK src=\(src) resultSize=\(downsampled.size.width)x\(downsampled.size.height)")
+                            imgLogger.info("[Mulan2Image][Load] downsample OK src=\(src) resultSize=\(downsampled.size.width)x\(downsampled.size.height)")
                         } else {
-                            imgLogger.error("[MinisImage][Load] downsample FAILED src=\(src) dataSize=\(data.count)")
+                            imgLogger.error("[Mulan2Image][Load] downsample FAILED src=\(src) dataSize=\(data.count)")
                         }
                         img = downsampled
                     } else {
-                        imgLogger.error("[MinisImage][Load] Data(contentsOf:) FAILED localPath=\(resolved.path)")
+                        imgLogger.error("[Mulan2Image][Load] Data(contentsOf:) FAILED localPath=\(resolved.path)")
                         img = nil
                     }
                 } else {
-                    imgLogger.warning("[MinisImage][Load] resolveMinisFileURLForNativeText returned nil src=\(src)")
+                    imgLogger.warning("[Mulan2Image][Load] resolveMulan2FileURLForNativeText returned nil src=\(src)")
                     img = nil
                 }
             } else if let url = URL(string: src), url.scheme == "http" || url.scheme == "https" {
-                imgLogger.info("[MinisImage][Load] fetching HTTP(S) url=\(src)")
+                imgLogger.info("[Mulan2Image][Load] fetching HTTP(S) url=\(src)")
                 if let data = try? Data(contentsOf: url) {
-                    imgLogger.info("[MinisImage][Load] HTTP fetched \(data.count) bytes src=\(src)")
+                    imgLogger.info("[Mulan2Image][Load] HTTP fetched \(data.count) bytes src=\(src)")
                     img = downsampleImageData(data, maxPixelSize: displayTargetPixels(for: data, screenScale: screenScale))
                 } else {
-                    imgLogger.warning("[MinisImage][Load] HTTP fetch FAILED src=\(src)")
+                    imgLogger.warning("[Mulan2Image][Load] HTTP fetch FAILED src=\(src)")
                     img = nil
                 }
             } else if let url = URL(string: src) {
                 // file URL or relative
-                imgLogger.info("[MinisImage][Load] trying file/relative URL scheme=\(url.scheme ?? "nil") path=\(url.path)")
+                imgLogger.info("[Mulan2Image][Load] trying file/relative URL scheme=\(url.scheme ?? "nil") path=\(url.path)")
                 fileURL = url
                 // [T-ios-image-squish-probe] Same early header probe as the
-                // minis:// branch. HTTP(S) is deliberately NOT probed — a
+                // mulan2:// branch. HTTP(S) is deliberately NOT probed — a
                 // range-request header fetch isn't worth the complexity; the
                 // full download records the size as before.
                 Self.probeAndPublishSize(at: url, canonicalSrc: src)
                 if let data = try? Data(contentsOf: url) {
-                    imgLogger.info("[MinisImage][Load] file loaded \(data.count) bytes src=\(src)")
+                    imgLogger.info("[Mulan2Image][Load] file loaded \(data.count) bytes src=\(src)")
                     img = downsampleImageData(data, maxPixelSize: displayTargetPixels(for: data, screenScale: screenScale))
                 } else {
-                    imgLogger.warning("[MinisImage][Load] file load FAILED src=\(src)")
+                    imgLogger.warning("[Mulan2Image][Load] file load FAILED src=\(src)")
                     img = nil
                 }
             } else {
-                imgLogger.error("[MinisImage][Load] cannot parse URL src=\(src)")
+                imgLogger.error("[Mulan2Image][Load] cannot parse URL src=\(src)")
                 img = nil
             }
 
             // Recompute the fingerprint post-load in case the file was
             // rewritten between the pre-check at entry and this point.
-            let postLoadKey = minisMediaCacheKey(for: src)
+            let postLoadKey = mulan2MediaCacheKey(for: src)
             if let img {
-                imgLogger.info("[MinisImage][Load] SUCCESS src=\(src) finalSize=\(img.size.width)x\(img.size.height) — caching in memory")
+                imgLogger.info("[Mulan2Image][Load] SUCCESS src=\(src) finalSize=\(img.size.width)x\(img.size.height) — caching in memory")
                 NativeMediaImageCache.shared.set(img, for: postLoadKey)
                 // Also record the size (keyed by canonical source) so future
                 // ImageAttachment instances can compute correct bounds before
@@ -518,15 +518,15 @@ final class ImageAttachment: NSTextAttachment {
                 NativeMediaImageCache.shared.recordSize(img.size, forSource: src)
                 // [T-ios-failed-image-refetch-storm] A previously-failed URL
                 // that now succeeded — clear its negative-cache entry.
-                if !isMinisURL { NativeMediaImageCache.shared.clearFailure(src) }
+                if !isMulan2URL { NativeMediaImageCache.shared.clearFailure(src) }
             } else {
-                imgLogger.warning("[MinisImage][Load] FAILED src=\(src) — no image produced")
+                imgLogger.warning("[Mulan2Image][Load] FAILED src=\(src) — no image produced")
                 // [T-ios-failed-image-refetch-storm] Negative-cache remote
                 // failures so cell recycling during scroll doesn't re-fetch the
                 // same broken URL every recycle (the image-session decel storm).
-                // minis:// is exempt — its not-yet-written-file case is handled
+                // mulan2:// is exempt — its not-yet-written-file case is handled
                 // by the retriesRemaining-scheduled retry below.
-                if !isMinisURL { NativeMediaImageCache.shared.recordFailure(src) }
+                if !isMulan2URL { NativeMediaImageCache.shared.recordFailure(src) }
             }
 
             await MainActor.run {
@@ -537,7 +537,7 @@ final class ImageAttachment: NSTextAttachment {
                 // above, so the live generation adopts it from there anyway;
                 // nothing is lost, and nothing stale ever lands.
                 guard gen == self.loadGeneration else {
-                    imgLogger.info("[MinisImage][Load] DROP STALE completion gen=\(gen) current=\(self.loadGeneration) src=\(src)")
+                    imgLogger.info("[Mulan2Image][Load] DROP STALE completion gen=\(gen) current=\(self.loadGeneration) src=\(src)")
                     return
                 }
                 self.resolvedFileURL = fileURL
@@ -545,16 +545,16 @@ final class ImageAttachment: NSTextAttachment {
                     self.adoptLoaded(img, fingerprint: postLoadKey, canonicalSrc: src, via: "disk-load")
                 } else {
                     self.isLoading = false
-                    if isMinisURL && self.retriesRemaining > 0 {
-                        imgLogger.info("[MinisImage][Load] RETRY scheduled src=\(src) retriesRemaining=\(self.retriesRemaining)")
+                    if isMulan2URL && self.retriesRemaining > 0 {
+                        imgLogger.info("[Mulan2Image][Load] RETRY scheduled src=\(src) retriesRemaining=\(self.retriesRemaining)")
                         self.fileNotFound = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                             guard let self, self.fileNotFound else { return }
                             self.beginLoadingIfNeeded()
                         }
                     } else {
-                        if isMinisURL {
-                            imgLogger.error("[MinisImage][Load] GAVE UP src=\(src) — all retries exhausted")
+                        if isMulan2URL {
+                            imgLogger.error("[Mulan2Image][Load] GAVE UP src=\(src) — all retries exhausted")
                         }
                         // Failure still signals: views waiting on this load
                         // must get a pass to render their file-not-found state
@@ -575,10 +575,10 @@ final class ImageAttachment: NSTextAttachment {
         // updateAttachmentViews reuse path.
         AppLogger(category: "AttachHotPath").info("[IMG][MAKEVIEW] #\(self.makeViewCallCount) src=\(Self.shortSrc(self.source)) ptr=\(ObjectIdentifier(self).hashValue & 0xFFFFFF) hasImg=\(self.loadedImage != nil) width=\(String(format: "%.0f", width))")
         if let img = loadedImage {
-            imgLogger.info("[MinisImage][MakeView] rendering LOADED image src=\(self.source) imgSize=\(img.size.width)x\(img.size.height) containerWidth=\(width)")
+            imgLogger.info("[Mulan2Image][MakeView] rendering LOADED image src=\(self.source) imgSize=\(img.size.width)x\(img.size.height) containerWidth=\(width)")
             return makeImageView(img, width: width)
         } else {
-            imgLogger.info("[MinisImage][MakeView] rendering PLACEHOLDER src=\(self.source) containerWidth=\(width) fileNotFound=\(self.fileNotFound) retriesRemaining=\(self.retriesRemaining)")
+            imgLogger.info("[Mulan2Image][MakeView] rendering PLACEHOLDER src=\(self.source) containerWidth=\(width) fileNotFound=\(self.fileNotFound) retriesRemaining=\(self.retriesRemaining)")
             return makePlaceholderView(width: width)
         }
     }
@@ -593,7 +593,7 @@ final class ImageAttachment: NSTextAttachment {
         let aspect = img.size.height / max(img.size.width, 1)
         let maxH = SceneMetrics.bounds.height / 2
         let h = min(imgWidth * aspect, maxH)
-        imgLogger.info("[MinisImage][MakeView] layout src=\(self.source) displayWidth=\(imgWidth) displayHeight=\(h) aspect=\(aspect) maxImageWidth=\(Self.maxImageWidth)")
+        imgLogger.info("[Mulan2Image][MakeView] layout src=\(self.source) displayWidth=\(imgWidth) displayHeight=\(h) aspect=\(aspect) maxImageWidth=\(Self.maxImageWidth)")
 
         let shadowInset: CGFloat = Self.imageShadowInset
         // Container == the attachment box (image + shadow room on all sides).

@@ -1,6 +1,6 @@
 //
 //  ChatStore+Tombstones.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, delete tombstones (resurrection guard): recording recent local
 //  deletes so an inbound merge cannot re-insert them, resurrecting a
@@ -187,7 +187,7 @@ extension ChatStore {
     /// = "sessionId:relativePath"). Returns the count.
     private func scanAndMarkSessionFilesForResurrect(sessionId: String) -> Int {
         let library = AppDirectories.library
-        let sessionDir = library.appendingPathComponent("MinisChat/minis/\(sessionId)")
+        let sessionDir = library.appendingPathComponent("Mulan2Chat/mulan2/\(sessionId)")
         guard let enumerator = FileManager.default.enumerator(
             at: sessionDir, includingPropertiesForKeys: [.isRegularFileKey],
             options: [.skipsHiddenFiles]

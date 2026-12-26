@@ -4,7 +4,7 @@ import Network
 
 private let logger = AppLogger(category: "Network")
 
-// BEGIN tailscale-status (Foundation only; compiled by MinisTests/Standalone/TailnetGateTests.swift)
+// BEGIN tailscale-status (Foundation only; compiled by Mulan2Tests/Standalone/TailnetGateTests.swift)
 /// One Tailscale peer as shown in Settings.
 struct TailscalePeer: Identifiable, Hashable {
     var id: String { dnsName.isEmpty ? hostName + (ips.first ?? "") : dnsName }
@@ -23,7 +23,7 @@ struct TailscalePeer: Identifiable, Hashable {
     }
 }
 
-/// Parsed MinisTsStatus.
+/// Parsed Mulan2TsStatus.
 struct TailscaleStatus: Equatable {
     var running = false
     var backendState = ""
@@ -149,7 +149,7 @@ final class NetworkHub: ObservableObject {
         settings = s
         s.save()
         if discoveryTurnedOff {
-            logger.warning("[Net] local discovery (minis-bonjour) turned OFF by the user")
+            logger.warning("[Net] local discovery (mulan2-bonjour) turned OFF by the user")
             PeerBridge.shared.closeAll(reason: "local discovery turned off")
         }
         apply(restartNode: restartNode)
@@ -367,10 +367,10 @@ final class NetworkHub: ObservableObject {
     }
 
     nonisolated private static func hostname(for s: NetworkSettings) -> String {
-        let raw = s.hostname.isEmpty ? "minis-" + UIDeviceModelName.current : s.hostname
+        let raw = s.hostname.isEmpty ? "mulan2-" + UIDeviceModelName.current : s.hostname
         let allowed = raw.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" }
         let name = String(allowed).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        return name.isEmpty ? "minis" : String(name.prefix(63))
+        return name.isEmpty ? "mulan2" : String(name.prefix(63))
     }
 
     /// The JSON the Go routing core reads (nethub.Config). Proxy passwords

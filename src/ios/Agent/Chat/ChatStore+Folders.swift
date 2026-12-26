@@ -1,6 +1,6 @@
 //
 //  ChatStore+Folders.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, folders (groups): list / create / rename / pin / dissolve,
 //  membership, last activity, and applying remote folder changes.
@@ -236,7 +236,7 @@ extension ChatStore {
     /// Move sessions into `folderId`, or out of any folder when it is nil.
     ///
     /// [FEAT-261104-01] Every caller is a user action (picker, drag, merge,
-    /// minis-sessions-cli on the user's request), so the source is recorded as
+    /// mulan2-sessions-cli on the user's request), so the source is recorded as
     /// "manual" — including a move of an auto-filed chat, which is the user
     /// confirming or correcting auto-grouping. Ungrouping clears it.
     func setFolder(_ folderId: String?, forSessions sessionIds: [String]) {

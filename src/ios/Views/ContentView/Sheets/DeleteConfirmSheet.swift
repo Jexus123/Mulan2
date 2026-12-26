@@ -1,6 +1,6 @@
 //
 //  DeleteConfirmSheet.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  Confirmation sheet for deleting sessions, listing what will be removed
 //  (DeleteInfo from ContentView+SessionActions).

@@ -133,7 +133,7 @@ enum AnthropicModelsAPI {
             // [T-anthropic-list-reported-limits] An Anthropic-compatible relay
             // that reports `context_length` / `max_output_tokens` (or any
             // spelling reportedLimits reads) is the authority on them, as on
-            // the OpenAI-compatible path ([OpenMinis#438]). Without this a
+            // the OpenAI-compatible path ([Mulan2#438]). Without this a
             // relay serving `cn:deepseek-v4-pro` with a 1M window landed with
             // no window and fell to the family's 128K guess. A list that
             // reports nothing builds exactly the model it did before.
@@ -164,7 +164,7 @@ private enum ModelsCache {
 
     private static var cacheDir: URL {
         AppDirectories.caches
-            .appendingPathComponent("com.openminis.app.models-cache", isDirectory: true)
+            .appendingPathComponent("com.mulan2.app.models-cache", isDirectory: true)
     }
 
     /// SHA-256 hash of the credential — irreversible.

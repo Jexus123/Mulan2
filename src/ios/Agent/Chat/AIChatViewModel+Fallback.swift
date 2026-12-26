@@ -461,7 +461,7 @@ extension AIChatViewModel {
                     StreamTraceRegistry.shared.noteUserStop(fallback: "suppressed", at: "route")
                     throw CancellationError()
                 }
-                // [FIX-261029-04] (OpenMinis#485) Refused for its byte size:
+                // [FIX-261029-04] (Mulan2#485) Refused for its byte size:
                 // the same model gets the request again with fewer image
                 // bytes. No fallback - the other members sit behind the same
                 // body cap, and the unchanged request is what wedged the

@@ -1,6 +1,6 @@
 //
 //  ChatStoreModels.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  The persisted chat data model: sessions, folders, messages (RawMessage
 //  with its ContentPart parts, tool uses / results / snapshots, media refs),
@@ -65,7 +65,7 @@ struct ChatSession: Identifiable, Codable, Hashable {
     /// like manual (no "added by auto-grouping" hint). See `FolderSource`.
     var folderSource: String?
     /// [T-p1-delegate-task] Non-nil ⇒ this is a hidden CHILD session (a
-    /// helper run spawned by `delegate_task`, later also `minis-scheduled
+    /// helper run spawned by `delegate_task`, later also `mulan2-scheduled
     /// --target child-of-current`). Visibility is derived from this one
     /// column: nil → home list; set → reachable only from the parent.
     var parentSessionId: String?
@@ -387,7 +387,7 @@ struct ChatFolder: Identifiable, Codable, Hashable {
 
 // [FIX-261108-01] The one global auto-grouping switch. The Move-to-Group
 // sheet's first Groups row, Settings -> Appearance -> Grouping and
-// minis-config `chat.autoGrouping` all read and write this UserDefaults key
+// mulan2-config `chat.autoGrouping` all read and write this UserDefaults key
 // (through @AppStorage in the views, so a change from any one of them shows
 // in the others at once); title generation reads it before offering groups.
 // Off by default: filing moves user data, so it is opted into.
@@ -437,14 +437,14 @@ enum MessageRole: String, Codable {
     case assistant
 }
 
-/// Reference to a media file stored in Library/MinisChat/minis/<sessionId>/
+/// Reference to a media file stored in Library/Mulan2Chat/mulan2/<sessionId>/
 struct MediaRef: Codable, Hashable {
     let id: String
     let relativePath: String
     let mimeType: String
     let originalFileName: String?
     /// iSH-visible linux path the file is mirrored to (e.g.
-    /// `/var/minis/attachments/uploads/<name>`, `/var/minis/browser/<sid>/...`).
+    /// `/var/mulan2/attachments/uploads/<name>`, `/var/mulan2/browser/<sid>/...`).
     /// Optional — older persisted rows decode with `nil` and fall back to
     /// spillover at request-budget elide time. New writes always populate
     /// this when the file is offloaded to iSH-visible storage.

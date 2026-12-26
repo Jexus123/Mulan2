@@ -29,7 +29,7 @@ private let logger = AppLogger(category: "ProgrammaticPrompt")
 /// Who is injecting the prompt. Recorded for logs; P2's job machinery will
 /// key completion hooks and notification identifiers off it.
 enum ProgrammaticPromptOrigin: Equatable {
-    /// `minis-sessions-cli send` from inside the sandbox.
+    /// `mulan2-sessions-cli send` from inside the sandbox.
     case cli
     /// An App Intent (Shortcuts / Siri).
     case shortcut
@@ -230,7 +230,7 @@ extension AIChatViewModel {
 extension AIChatViewModel {
 
     /// `send(overrideText:)` for the intents that call it directly (Quick Task,
-    /// Follow Up Session, Ask Minis), carrying their read-aloud choice into the
+    /// Follow Up Session, Ask Mulan2), carrying their read-aloud choice into the
     /// turn it starts.
     ///
     /// Only an idle session takes the choice: a busy one makes `send()` return

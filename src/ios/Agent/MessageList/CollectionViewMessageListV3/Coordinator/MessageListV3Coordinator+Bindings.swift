@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator+Bindings.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  View-model subscriptions: rebindViewModelIfNeeded and bindViewModel, the
 //  Combine pipelines that turn AIChatViewModel changes into snapshot applies,
@@ -8,7 +8,7 @@
 //
 //  Seam: one `extension CollectionViewMessageListV3.Coordinator`. Members keep
 //  the 8-space indent of the class body they came from, so text searches and
-//  the source-pinning tests in MinisTests/Standalone still match. Stored state
+//  the source-pinning tests in Mulan2Tests/Standalone still match. Stored state
 //  is declared in MessageListV3Coordinator.swift (search "Stored state of
 //  +Bindings" there, or the prelude at the top of the class).
 //
@@ -496,7 +496,7 @@ extension CollectionViewMessageListV3.Coordinator {
                     // SIGKILL.
                     //
                     // Same treatment the rest of the app's foreground-resume work
-                    // already gets (MinisApp.swift scenePhase→.active,
+                    // already gets (Mulan2App.swift scenePhase→.active,
                     // BackgroundKeepAliveManager.willEnterForeground): yielding
                     // first lets the view-graph transition settle and gives this
                     // pass its own runloop turn with a full frame budget. The
@@ -726,7 +726,7 @@ extension CollectionViewMessageListV3.Coordinator {
             let windowRecognizers = (window.gestureRecognizers ?? [])
                 .filter { $0.state == .began || $0.state == .changed }
                 .map { "\(type(of: $0)):state=\($0.state.rawValue)" }
-            let responder = UIResponder.minisCurrentFirstResponder().map { String(describing: type(of: $0)) }
+            let responder = UIResponder.mulan2CurrentFirstResponder().map { String(describing: type(of: $0)) }
             // A sheet or cover over the chat legitimately takes the touch; name
             // it so such a line is not mistaken for the bug.
             var top = window.rootViewController
@@ -794,12 +794,12 @@ extension CollectionViewMessageListV3.Coordinator {
 }
 
 private extension UIResponder {
-    private static weak var minisProbeFound: UIResponder?
-    @objc private func minisProbeCapture(_ sender: Any?) { UIResponder.minisProbeFound = self }
-    static func minisCurrentFirstResponder() -> UIResponder? {
-        minisProbeFound = nil
-        UIApplication.shared.sendAction(#selector(minisProbeCapture(_:)), to: nil, from: nil, for: nil)
-        return minisProbeFound
+    private static weak var mulan2ProbeFound: UIResponder?
+    @objc private func mulan2ProbeCapture(_ sender: Any?) { UIResponder.mulan2ProbeFound = self }
+    static func mulan2CurrentFirstResponder() -> UIResponder? {
+        mulan2ProbeFound = nil
+        UIApplication.shared.sendAction(#selector(mulan2ProbeCapture(_:)), to: nil, from: nil, for: nil)
+        return mulan2ProbeFound
     }
 }
 

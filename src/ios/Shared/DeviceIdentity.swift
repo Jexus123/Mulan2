@@ -6,7 +6,7 @@ private let logger = AppLogger(category: "DeviceIdentity")
 /// Stable device identity persisted in Keychain (survives app reinstall).
 /// Used for per-device CKRecordZone naming in iCloud sync.
 enum DeviceIdentity {
-    private static let keychainService = "com.openminis.app.device"
+    private static let keychainService = "com.mulan2.app.device"
     private static let keychainAccount = "deviceId"
     /// [T-icloud-device-retire-old-id] Last id this install used (UserDefaults
     /// outlives the ThisDeviceOnly keychain item across reinstalls).
@@ -422,7 +422,7 @@ enum DeviceIdentity {
 
 // MARK: - [FIX-261019-19] Protected data gate
 //
-// After a reboot iOS can start Minis in the background BEFORE the user first
+// After a reboot iOS can start Mulan2 in the background BEFORE the user first
 // unlocks the device (a location session, a Live Activity, a BGTask, a
 // CloudKit push). Until that first unlock, files with the default protection
 // class cannot be read (`fileExists` still says true), Keychain items stored
@@ -616,7 +616,7 @@ enum ProtectedDataGate {
     nonisolated(unsafe) private static var startedAt = Date()
 
     /// Posted on the main thread when the gate opens.
-    static let didOpen = Notification.Name("MinisProtectedDataGateDidOpen")
+    static let didOpen = Notification.Name("Mulan2ProtectedDataGateDidOpen")
 
     /// True once protected data can be read. Thread safe; the first call
     /// probes.

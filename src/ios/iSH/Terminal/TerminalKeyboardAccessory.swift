@@ -1,6 +1,6 @@
 //
 //  TerminalKeyboardAccessory.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Quick command bar with terminal control buttons
 //

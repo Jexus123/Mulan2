@@ -167,7 +167,7 @@ enum IOS16TxnProbe {
     static func tag(_ s: TxnSite) {
         if #available(iOS 17, *) { return }
         site = s
-        minis_diag_gauge_set(.txnSite, s.rawValue)
+        mulan2_diag_gauge_set(.txnSite, s.rawValue)
     }
 
     /// Called from the sidebar List's `.transaction` (iOS 16 only).
@@ -183,9 +183,9 @@ enum IOS16TxnProbe {
         // left, never more than twice a second.
         guard sampler.shouldSample(nowMs: now), stackRoomBytes() > 256 * 1024 else { return }
         let length = String(describing: t).utf8.count
-        minis_diag_gauge_set(.txnLen, Int64(length))
+        mulan2_diag_gauge_set(.txnLen, Int64(length))
         let crumb = sampler.noteLength(length)
-        minis_diag_gauge_set(.txnLenMax, Int64(sampler.maxLength))
+        mulan2_diag_gauge_set(.txnLenMax, Int64(sampler.maxLength))
         publishCrashInfo()
         guard crumb else { return }
         let detail = "len=\(length) site=\(site.name) anim=\(t.animation == nil ? 0 : 1)"
@@ -198,7 +198,7 @@ enum IOS16TxnProbe {
         turnCount = 0
         turnFlushQueued = false
         let crumb = sampler.noteTurn(n)
-        minis_diag_gauge_set(.txnTurnMax, Int64(sampler.maxTurn))
+        mulan2_diag_gauge_set(.txnTurnMax, Int64(sampler.maxTurn))
         publishCrashInfo()
         guard crumb else { return }
         let detail = "n=\(n) site=\(site.name)"
@@ -214,7 +214,7 @@ enum IOS16TxnProbe {
         let line = TxnCrashInfo.field(maxLength: sampler.maxLength, maxTurn: sampler.maxTurn, site: site)
         guard line != lastCrashInfo else { return }
         lastCrashInfo = line
-        minis_crash_info_set_field("txn", line)
+        mulan2_crash_info_set_field("txn", line)
     }
 
     /// Bytes left between the current frame and the bottom of this thread's stack.
@@ -352,8 +352,8 @@ enum PlistProbe {
         guard top > longest else { return }
         longest = top
         let head = (r.env >= r.txn ? r.envTop : r.txnTop).first ?? "-"
-        minis_crash_info_set_field("plist", "\(site.rawValue):e\(r.env)t\(r.txn)")
-        minis_crash_info_set_field("top", head)
+        mulan2_crash_info_set_field("plist", "\(site.rawValue):e\(r.env)t\(r.txn)")
+        mulan2_crash_info_set_field("top", head)
         guard top >= nextCrumb else { return }
         while nextCrumb <= top { nextCrumb *= 2 }
         let detail = "site=\(site.rawValue) env=\(r.env) txn=\(r.txn) top=\((r.env >= r.txn ? r.envTop : r.txnTop).prefix(4).joined(separator: ","))"
@@ -438,7 +438,7 @@ struct PlistProbeDiagnosticsSection: View {
             Text("For crash testing on iOS 16. The longest environment (env) and transaction (txn) chains seen at each place in this run, with the key types at their heads.")
         }
         .onAppear { load() }
-        .alert("Minis May Crash", isPresented: Binding(get: { pendingN != nil }, set: { if !$0 { pendingN = nil } })) {
+        .alert("Mulan2 May Crash", isPresented: Binding(get: { pendingN != nil }, set: { if !$0 { pendingN = nil } })) {
             Button("Run", role: .destructive) {
                 guard let n = pendingN else { return }
                 pendingN = nil
@@ -447,7 +447,7 @@ struct PlistProbeDiagnosticsSection: View {
             }
             Button("Cancel", role: .cancel) { pendingN = nil }
         } message: {
-            Text("This builds one PropertyList chain on the main thread and releases it. On iOS 16 a long chain is expected to crash Minis.")
+            Text("This builds one PropertyList chain on the main thread and releases it. On iOS 16 a long chain is expected to crash Mulan2.")
         }
     }
 

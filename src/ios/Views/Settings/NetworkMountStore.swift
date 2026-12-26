@@ -1,14 +1,14 @@
 //
 //  NetworkMountStore.swift
-//  Minis - network mounts (Settings › Mounted Folders)
+//  Mulan2 - network mounts (Settings › Mounted Folders)
 //
 //  Network mounts: a WebDAV / SMB / SFTP / S3 / FTP server served read-only at
-//  /var/minis/mounts/<name>. The guest
+//  /var/mulan2/mounts/<name>. The guest
 //  reaches it through iSH's netfs; the app itself (file tools, Browse Files,
 //  Settings) reads it directly through the same Go mount object.
 //
 //  This file holds everything below the UI:
-//    - NetworkMountEntry: one configured mount (MinisConfig/network-mounts.json)
+//    - NetworkMountEntry: one configured mount (Mulan2Config/network-mounts.json)
 //    - NetworkMountStore: the list, its credentials (Keychain), add/edit/remove
 //    - NetworkMountRoute: guest path → network mount, a pure string match
 //    - NetworkMountIO: list / stat / read / status / test, off the main thread
@@ -36,7 +36,7 @@ extension Notification.Name {
 struct NetworkMountEntry: Codable, Identifiable, Equatable, Sendable {
     /// UUID string; also the Go mount id and the Keychain account suffix.
     var id: String
-    /// Mount name: `/var/minis/mounts/<name>`. Unique across local and
+    /// Mount name: `/var/mulan2/mounts/<name>`. Unique across local and
     /// network mounts.
     var name: String
     /// rclone backend: webdav, smb, sftp, s3, ftp.
@@ -59,7 +59,7 @@ struct NetworkMountEntry: Codable, Identifiable, Equatable, Sendable {
 
     static let defaultCacheLimitMB = 512
 
-    var guestPath: String { "/var/minis/mounts/\(name)" }
+    var guestPath: String { "/var/mulan2/mounts/\(name)" }
     var keychainAccount: String { "mount:\(id)" }
 
     init(id: String = UUID().uuidString, name: String, remoteType: String, remoteParams: [String: String],
@@ -126,7 +126,7 @@ enum NetworkMountRoute: Equatable {
     case remote(NetworkMountEntry, path: String)
     case notRemote
 
-    static let mountsRoot = "/var/minis/mounts/"
+    static let mountsRoot = "/var/mulan2/mounts/"
 
     /// `path` inside the mount is "/" for its root, else "/a/b".
     static func route(forGuestPath guestPath: String, in entries: [NetworkMountEntry]) -> NetworkMountRoute {
@@ -143,9 +143,9 @@ enum NetworkMountRoute: Equatable {
     }
 
     /// The same for a HOST path inside the rootfs: the mount's placeholder
-    /// directory `…/data/var/minis/mounts/<name>`.
+    /// directory `…/data/var/mulan2/mounts/<name>`.
     static func isRemote(hostPath: String, dataRoot: String, in entries: [NetworkMountEntry]) -> Bool {
-        let base = (dataRoot as NSString).appendingPathComponent("var/minis/mounts") + "/"
+        let base = (dataRoot as NSString).appendingPathComponent("var/mulan2/mounts") + "/"
         guard hostPath.hasPrefix(base) else { return false }
         return route(forGuestPath: mountsRoot + hostPath.dropFirst(base.count), in: entries) != .notRemote
     }
@@ -230,7 +230,7 @@ enum NetworkMountSummary {
         case 2:
             return "\(s): no such file or directory."
         case 30:
-            return "\(s) is read-only: files on it cannot be written, edited or deleted. Copy the file to /var/minis/workspace/ and change the copy."
+            return "\(s) is read-only: files on it cannot be written, edited or deleted. Copy the file to /var/mulan2/workspace/ and change the copy."
         case 107:
             return "\(s) is not connected (its configuration could not be loaded). Ask the user to check it in Settings › Mounted Folders."
         default:
@@ -275,18 +275,18 @@ enum NetworkMountSummary {
 // MARK: - System prompt (design §9-1)
 
 enum NetworkMountPrompt {
-    /// Lines appended under the /var/minis/mounts entry. Empty with no
+    /// Lines appended under the /var/mulan2/mounts entry. Empty with no
     /// network disks. Names only change when disks are added or removed, so
     /// online/offline never changes the prompt (prompt cache, design §9-2).
     static func section(_ entries: [NetworkMountEntry]) -> String {
         guard !entries.isEmpty else { return "" }
         let list = entries.sorted { $0.name < $1.name }.map { "\($0.name) [\($0.remoteType)]" }.joined(separator: ", ")
-        return "  Network mounts (remote, read-only) under /var/minis/mounts/: \(list)\n"
+        return "  Network mounts (remote, read-only) under /var/mulan2/mounts/: \(list)\n"
             + "    These are network disks: access can be slow, fail, or be offline.\n"
             + "    If one fails, run `cat /proc/fs/netfs/<name>` once (state, last_error, retry_at) instead of retrying; "
             + "`dmesg | grep netfs` shows when it went offline and came back.\n"
             + "    Do not run recursive scans (find, grep -r, du, ls -R) on them: name the exact directory, "
-            + "and copy files to /var/minis/workspace/ before batch processing. Writes fail with EROFS; "
+            + "and copy files to /var/mulan2/workspace/ before batch processing. Writes fail with EROFS; "
             + "programs cannot be run from them (copy first).\n"
     }
 }
@@ -335,7 +335,7 @@ enum NetworkMountShellHint {
         if errnoText == "Operation timed out" {
             return "Network mount \"\(entry.name)\" (\(entry.remoteType), \(entry.serverLabel)): an operation timed out, "
                 + "or this command used up its network budget (2000 requests or 60 s per command). "
-                + "Do not scan the disk recursively; name the exact directory, or copy what you need to /var/minis/workspace/ first."
+                + "Do not scan the disk recursively; name the exact directory, or copy what you need to /var/mulan2/workspace/ first."
         }
         if errnoText == "Socket not connected" {
             return NetworkMountSummary.errorSummary(entry: entry, failure: .notConnected, status: nil, now: now)
@@ -355,7 +355,7 @@ final class NetworkMountStore: ObservableObject {
 
     /// Q6: up to 10 network mounts, counted apart from the local folders.
     static let maxCount = 10
-    static let keychainService = "com.openminis.app.rclone"
+    static let keychainService = "com.mulan2.app.rclone"
     /// Backends a network mount can use (Go's netfs + rclone-mobile backends).
     static let supportedTypes = ["webdav", "smb", "sftp", "s3", "ftp"]
 
@@ -371,7 +371,7 @@ final class NetworkMountStore: ObservableObject {
     }
 
     static var storeURL: URL {
-        AIChatViewModel.minisConfigRoot.appendingPathComponent("network-mounts.json")
+        AIChatViewModel.mulan2ConfigRoot.appendingPathComponent("network-mounts.json")
     }
 
     private init() {
@@ -495,7 +495,7 @@ final class NetworkMountStore: ObservableObject {
     }
 
     /// Unique across BOTH lists: a local and a network mount would claim the
-    /// same /var/minis/mounts/<name> (design §4).
+    /// same /var/mulan2/mounts/<name> (design §4).
     @MainActor
     func isNameAvailable(_ name: String, excludingId: String? = nil) -> Bool {
         NetworkMountParams.isNameAvailable(name, network: snapshot, excludingId: excludingId,
@@ -560,7 +560,7 @@ final class NetworkMountStore: ObservableObject {
 
     // MARK: Parameters
 
-    /// The JSON MinisNetfsConfigure / MinisNetfsTestJSON take. Contains the
+    /// The JSON Mulan2NetfsConfigure / Mulan2NetfsTestJSON take. Contains the
     /// credential: never log it, never write it to disk.
     static func configJSON(id: String, name: String, type: String, params: [String: String], secret: String?,
                            remotePath: String, trustedCertSHA256: String?, cacheLimitMB: Int) -> String {
@@ -727,7 +727,7 @@ enum NetworkMountIO {
 
     private static func takeString(_ p: UnsafeMutablePointer<CChar>?) -> Data {
         guard let p else { return Data() }
-        defer { MinisNetfsFreeString(p) }
+        defer { Mulan2NetfsFreeString(p) }
         return Data(bytes: p, count: strlen(p))
     }
 
@@ -747,13 +747,13 @@ enum NetworkMountIO {
     }
 
     static func list(_ entry: NetworkMountEntry, path: String) -> Result<[Item], Failure> {
-        let env = call(MinisNetfsListJSON, entry.id, path)
+        let env = call(Mulan2NetfsListJSON, entry.id, path)
         guard let env, env.errno == 0 else { return .failure(failure(env)) }
         return .success((env.entries ?? []).map(\.item))
     }
 
     static func stat(_ entry: NetworkMountEntry, path: String) -> Result<Item, Failure> {
-        let env = call(MinisNetfsStatJSON, entry.id, path)
+        let env = call(Mulan2NetfsStatJSON, entry.id, path)
         guard let env, env.errno == 0, let raw = env.entry else { return .failure(failure(env)) }
         return .success(raw.item)
     }
@@ -770,7 +770,7 @@ enum NetworkMountIO {
             let rc: Int32 = entry.id.withCString { cid in
                 path.withCString { cpath in
                     buf.withUnsafeMutableBytes { raw in
-                        MinisNetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
+                        Mulan2NetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
                                          at, raw.baseAddress, want, &n)
                     }
                 }
@@ -796,7 +796,7 @@ enum NetworkMountIO {
             let rc: Int32 = entry.id.withCString { cid in
                 path.withCString { cpath in
                     buf.withUnsafeMutableBytes { raw in
-                        MinisNetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
+                        Mulan2NetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
                                          UInt64(out.count), raw.baseAddress, want, &n)
                     }
                 }
@@ -813,7 +813,7 @@ enum NetworkMountIO {
         var n: Int = 0
         let rc: Int32 = entry.id.withCString { cid in
             path.withCString { cpath in
-                MinisNetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
+                Mulan2NetfsReadID(UnsafeMutablePointer(mutating: cid), UnsafeMutablePointer(mutating: cpath),
                                  UInt64(out.count), &probe, 1, &n)
             }
         }
@@ -867,13 +867,13 @@ enum NetworkMountIO {
 
     /// Never blocks; nil when the mount has no Go object (not activated).
     static func status(_ entry: NetworkMountEntry) -> Status? {
-        let data = entry.id.withCString { takeString(MinisNetfsStatusJSON(UnsafeMutablePointer(mutating: $0))) }
+        let data = entry.id.withCString { takeString(Mulan2NetfsStatusJSON(UnsafeMutablePointer(mutating: $0))) }
         return try? JSONDecoder().decode(Status.self, from: data)
     }
 
     /// Settings' Test Connection. Blocks up to a metadata deadline.
     static func test(configJSON: String) -> TestResult {
-        let data = configJSON.withCString { takeString(MinisNetfsTestJSON(UnsafeMutablePointer(mutating: $0))) }
+        let data = configJSON.withCString { takeString(Mulan2NetfsTestJSON(UnsafeMutablePointer(mutating: $0))) }
         return (try? JSONDecoder().decode(TestResult.self, from: data))
             ?? TestResult(ok: false, errno: 5, cause: "other", message: "bad reply", entries: nil, cert: nil, certChanged: nil)
     }
@@ -890,7 +890,7 @@ enum NetworkMountActivator {
     private static var attached: [String: String] = [:]
     /// id → entry revision the Go mount object was last built from.
     /// [T-netmount-configure-once] `activateAll` runs at every view model's
-    /// kernel boot (opening another chat), and `MinisNetfsConfigure` always
+    /// kernel boot (opening another chat), and `Mulan2NetfsConfigure` always
     /// builds a NEW Go mount: an offline disk lost its backoff (the next read
     /// waited out full deadlines again) and every disk lost its directory,
     /// negative and block-cache index. Only a new or changed entry is rebuilt.
@@ -936,7 +936,7 @@ enum NetworkMountActivator {
         let list = NetworkMountStore.shared.snapshot
         guard !list.isEmpty else { return }
         for e in list {
-            e.id.withCString { MinisNetfsKick(UnsafeMutablePointer(mutating: $0)) }
+            e.id.withCString { Mulan2NetfsKick(UnsafeMutablePointer(mutating: $0)) }
         }
         logger.info("[NetworkMount] kick \(list.count) mount(s): \(reason)")
     }
@@ -965,7 +965,7 @@ enum NetworkMountActivator {
 
     static func deactivate(_ e: NetworkMountEntry) {
         // Drop the Go object first: anything still attached answers ENOTCONN.
-        e.id.withCString { MinisNetfsRemove(UnsafeMutablePointer(mutating: $0)) }
+        e.id.withCString { Mulan2NetfsRemove(UnsafeMutablePointer(mutating: $0)) }
         lock.lock()
         let point = attached.removeValue(forKey: e.id)
         configuredRevision.removeValue(forKey: e.id)
@@ -1018,7 +1018,7 @@ enum NetworkMountActivator {
             retryAfterUnlock()
             return
         }
-        let rc = json.withCString { MinisNetfsConfigure(UnsafeMutablePointer(mutating: $0)) }
+        let rc = json.withCString { Mulan2NetfsConfigure(UnsafeMutablePointer(mutating: $0)) }
         lock.lock()
         if rc == 0 { configuredRevision[e.id] = e.revision } else { configuredRevision.removeValue(forKey: e.id) }
         lock.unlock()
@@ -1028,8 +1028,8 @@ enum NetworkMountActivator {
     /// The mount point is an empty fakefs directory (mode 0555).
     private static func ensurePlaceholder(name: String) {
         let rootfs = RootfsManager.shared
-        let linux = "/var/minis/mounts/\(name)"
-        let host = rootfs.dataPath.appendingPathComponent("var/minis/mounts/\(name)", isDirectory: true)
+        let linux = "/var/mulan2/mounts/\(name)"
+        let host = rootfs.dataPath.appendingPathComponent("var/mulan2/mounts/\(name)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: host, withIntermediateDirectories: true)
         } catch {
@@ -1040,7 +1040,7 @@ enum NetworkMountActivator {
     }
 
     private static func removePlaceholder(name: String) {
-        let host = RootfsManager.shared.dataPath.appendingPathComponent("var/minis/mounts/\(name)", isDirectory: true)
+        let host = RootfsManager.shared.dataPath.appendingPathComponent("var/mulan2/mounts/\(name)", isDirectory: true)
         // rmdir, never a recursive delete: it is only ever an empty directory.
         _ = rmdir(host.path)
     }

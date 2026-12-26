@@ -46,7 +46,7 @@ EXAMPLES:
   apple-alarm cancel --all
 
 DEEP LINK:
-  minis://views/alarm              Open the alarm management page in Minis
+  mulan2://views/alarm              Open the alarm management page in Mulan2
 ```
 
 ## 常见问法

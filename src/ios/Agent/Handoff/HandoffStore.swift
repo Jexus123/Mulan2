@@ -5,10 +5,10 @@ private let logger = AppLogger(category: "Handoff")
 
 /// [FEAT-261105-15] The device-local handoff tables.
 ///
-/// Their own database, `Application Support/Handoff/handoff.db`, not minis.db:
+/// Their own database, `Application Support/Handoff/handoff.db`, not mulan2.db:
 /// nothing here may ever sync, be backed up or be handed off, and keeping it
 /// out of the chat store means no sync whitelist, backup exporter or schema
-/// migration of minis.db has to know it exists. Every table is created with
+/// migration of mulan2.db has to know it exists. Every table is created with
 /// IF NOT EXISTS; a later version only adds nullable columns.
 actor HandoffStore {
     static let shared = HandoffStore()
@@ -226,7 +226,7 @@ actor HandoffStore {
 /// passwords, bundle keys, later the trust table): never synchronizable,
 /// never in an iCloud or device backup restore to another phone.
 enum HandoffSecrets {
-    static let service = "com.openminis.app.handoff"
+    static let service = "com.mulan2.app.handoff"
 
     /// The Mac app keeps every item in the data-protection keychain
     /// (src/macos/Security/DataProtectionKeychain.swift).

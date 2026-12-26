@@ -20,7 +20,7 @@ OpenMinis bundles, links, or depends on the following third-party components. Ve
 
 ## iOS — Swift Package Manager dependencies
 
-Direct packages declared in `src/ios/Minis.xcodeproj`:
+Direct packages declared in `src/ios/Mulan2.xcodeproj`:
 
 | Package | Version | Repository | License |
 |---|---|---|---|

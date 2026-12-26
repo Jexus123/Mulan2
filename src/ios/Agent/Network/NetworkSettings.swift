@@ -89,7 +89,7 @@ struct NetworkSettings: Codable, Equatable {
     /// Device-local on purpose: routes name this device's proxies and
     /// tailnet, so they are not part of the synced ProviderInstance record.
     var providerRoutes: [String: String] = [:]
-    /// [FEAT-261019-10] Local discovery: `minis-bonjour` may browse,
+    /// [FEAT-261019-10] Local discovery: `mulan2-bonjour` may browse,
     /// advertise and connect to Bonjour services (Wi-Fi and AWDL). On by
     /// default; independent of the routing master switch.
     var bonjourEnabled = true
@@ -102,7 +102,7 @@ struct NetworkSettings: Codable, Equatable {
     /// but keeps answers and resolvers that only work on this device).
     var exitNodeFailClosed = false
     var exitNodeDNS = false
-    /// [FEAT-261108-01] OpenMinis/OpenMinis#508: the Tailscale coordination
+    /// [FEAT-261108-01] cedrickfavour2000-source/Mulan2#508: the Tailscale coordination
     /// server (a self-hosted Headscale / private login server), normalized by
     /// `TailscaleControlServer.normalize`. Empty = Tailscale's own server,
     /// the default and the behaviour before this setting existed.
@@ -205,7 +205,7 @@ struct SocksEndpoint: Equatable {
 
 /// Proxy passwords in the Keychain, one item per proxy id. Never logged.
 enum NetworkKeychain {
-    private static let service = "com.openminis.network.proxy"
+    private static let service = "com.mulan2.network.proxy"
 
     static func password(for id: String) -> String {
         let q: [String: Any] = [

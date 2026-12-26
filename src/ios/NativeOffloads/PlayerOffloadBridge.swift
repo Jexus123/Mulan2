@@ -1,9 +1,9 @@
 //
 //  PlayerOffloadBridge.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Swift bridge for apple-player offload — manages playback sessions
-//  using the shared UI components (MinisAudioPreviewView, MinisVideoFullscreenPlayer).
+//  using the shared UI components (Mulan2AudioPreviewView, Mulan2VideoFullscreenPlayer).
 //
 //  [FEAT-261108-03] M4: a session belongs to the chat whose shell ran
 //  `apple-player play` (from the caller's fs_context). Its video AVPlayer is
@@ -172,7 +172,7 @@ private final class FloatingPlayerPresenter: PlayerPresenter {
         }
     }
 
-    // MARK: - Audio (delegates to GlobalAudioPlayer + MinisAudioPreviewView)
+    // MARK: - Audio (delegates to GlobalAudioPlayer + Mulan2AudioPreviewView)
 
     private static func openAudioSession(_ session: PlayerSession, float: Bool, completion: @escaping (NSDictionary?, NSString?) -> Void) {
         // Use GlobalAudioPlayer for playback
@@ -193,14 +193,14 @@ private final class FloatingPlayerPresenter: PlayerPresenter {
             "chat_session": session.chatKey ?? "",
         ]
 
-        // Present MinisAudioPreviewView, or a floating audio bar
+        // Present Mulan2AudioPreviewView, or a floating audio bar
         if !(float && presentFloatingAudio(for: session)) {
             presentAudioUI(for: session)
         }
         completion(data, nil)
     }
 
-    // MARK: - Video (own AVPlayer + MinisVideoFullscreenPlayer)
+    // MARK: - Video (own AVPlayer + Mulan2VideoFullscreenPlayer)
 
     private static func openVideoSession(_ session: PlayerSession, float: Bool, completion: @escaping (NSDictionary?, NSString?) -> Void) {
         // Suspend silent audio keep-alive for full volume
@@ -535,7 +535,7 @@ private final class FloatingPlayerPresenter: PlayerPresenter {
     private static func presentAudioUI(for session: PlayerSession) {
         guard let topVC = topViewController() else { return }
 
-        let view = MinisAudioPreviewView(fileURL: session.fileURL)
+        let view = Mulan2AudioPreviewView(fileURL: session.fileURL)
         let hostingVC = UIHostingController(rootView: view)
         hostingVC.modalPresentationStyle = .pageSheet
         if let sheet = hostingVC.sheetPresentationController {
@@ -551,7 +551,7 @@ private final class FloatingPlayerPresenter: PlayerPresenter {
         guard let topVC = topViewController() else { return }
         guard let player = session.videoPlayer else { return }
 
-        let view = MinisVideoFullscreenPlayer(fileURL: session.fileURL, externalPlayer: player)
+        let view = Mulan2VideoFullscreenPlayer(fileURL: session.fileURL, externalPlayer: player)
         let hostingVC = ModalPlayerHostingController(rootView: view)
         hostingVC.modalPresentationStyle = .overFullScreen
         hostingVC.modalTransitionStyle = .crossDissolve

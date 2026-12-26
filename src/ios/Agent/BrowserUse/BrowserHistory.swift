@@ -38,7 +38,7 @@ final class BrowserHistoryStore: ObservableObject {
 
     private static var storeURL: URL {
         let dir = AppDirectories.applicationSupport
-            .appendingPathComponent("MinisChat", isDirectory: true)
+            .appendingPathComponent("Mulan2Chat", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("browser_history.json")
     }

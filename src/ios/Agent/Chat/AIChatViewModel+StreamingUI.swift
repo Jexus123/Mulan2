@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+StreamingUI.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, streaming UI gates: suspending / resuming streaming UI
 //  updates (deferred snapshot reload), the session-switch transition gate

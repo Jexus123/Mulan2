@@ -137,7 +137,7 @@ enum EnvVarRedactor {
 
     private static func loadAllValuesUncached() -> [String] {
         let libraryURL = AppDirectories.library
-        let fileURL = libraryURL.appendingPathComponent("MinisChat/env-vars.json")
+        let fileURL = libraryURL.appendingPathComponent("Mulan2Chat/env-vars.json")
         guard let data = try? Data(contentsOf: fileURL),
               let entries = try? JSONDecoder().decode([EnvVarEntry].self, from: data) else {
             return []
@@ -146,7 +146,7 @@ enum EnvVarRedactor {
         out.reserveCapacity(entries.count)
         for entry in entries {
             // [T-shortcut-envvar] Shortcut-stored variables carry text the
-            // user sent to Minis precisely so a session can read it (an SMS,
+            // user sent to Mulan2 precisely so a session can read it (an SMS,
             // a note); masking it would defeat the action. Not secrets.
             if EnvVarStore.isShortcutKey(entry.key) { continue }
             if let v = EnvVarStore.loadValueSync(forKey: entry.key), !v.isEmpty {

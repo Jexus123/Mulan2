@@ -1,6 +1,6 @@
 //
 //  ContentView+SessionActions.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, session actions: what a delete removes (DeleteInfo), deleting
 //  one or many sessions (also when deleted elsewhere), and regenerating a
@@ -49,8 +49,8 @@ extension ContentView {
     private nonisolated static func computeDeleteInfo(for ids: Set<String>, totalSessions: Int) -> DeleteInfo {
         let fm = FileManager.default
         let libBase = fm.urls(for: .libraryDirectory, in: .userDomainMask).first!
-        let minisBase = libBase.appendingPathComponent("MinisChat/minis", isDirectory: true)
-        let dbPath = libBase.appendingPathComponent("MinisChat/minis.db")
+        let mulan2Base = libBase.appendingPathComponent("Mulan2Chat/mulan2", isDirectory: true)
+        let dbPath = libBase.appendingPathComponent("Mulan2Chat/mulan2.db")
 
         var totalSize: Int64 = 0
 
@@ -61,7 +61,7 @@ extension ContentView {
             totalSize += dbSize * Int64(ids.count) / Int64(totalSessions)
         }
 
-        let m = SessionStorageCleanup.measure(ids, minisBase: minisBase)
+        let m = SessionStorageCleanup.measure(ids, mulan2Base: mulan2Base)
         totalSize += m.bytes
 
         return DeleteInfo(
@@ -202,7 +202,7 @@ extension ContentView {
         }
     }
 
-    /// Remove persistent minis files for a session (Library/MinisChat/minis/<sessionId>/).
+    /// Remove persistent mulan2 files for a session (Library/Mulan2Chat/mulan2/<sessionId>/).
     func regenerateTitle(for session: ChatSession) {
         regenerateTitle(sessionId: session.id)
     }

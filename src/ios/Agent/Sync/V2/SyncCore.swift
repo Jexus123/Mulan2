@@ -298,7 +298,7 @@ final class SyncCore {
                 }
             }
         }
-        m.start(queue: DispatchQueue(label: "com.openminis.sync.pathMonitor"))
+        m.start(queue: DispatchQueue(label: "com.mulan2.sync.pathMonitor"))
         pathMonitor = m
     }
 
@@ -316,7 +316,7 @@ final class SyncCore {
     // MARK: - Zone purge bracket
 
     /// [T-icloud-zone-delete-resurrect] Hold the engine still while the user
-    /// deletes one of the `minis-*` zones from the Zones inventory. The
+    /// deletes one of the `mulan2-*` zones from the Zones inventory. The
     /// transport keeps `saveZone` changes pending for all three, so a delete
     /// that is not bracketed like this lands and is then immediately undone by
     /// the engine re-creating the zone.
@@ -397,7 +397,7 @@ final class SyncCore {
     /// hydrator, each delete as its id. A registered builder that returns nil
     /// (the local row is gone, or it is not to be uploaded - a provider kept
     /// on this device) clears that dirty row; an unregistered type keeps it.
-    /// `sendNow` sends what this returns; the MinisMac local-only self-test
+    /// `sendNow` sends what this returns; the Mulan2Mac local-only self-test
     /// runs it on its own dirty rows.
     func assembleOutbound(_ dirty: [ChatStore.DirtyRecord]) async -> SyncOutboundBatch {
         // Build a PortableRecord for every dirty row whose recordType is
@@ -483,7 +483,7 @@ final class SyncCore {
         isSending = true; defer { isSending = false }
 
         // Drain any pending file changes recorded by the iSH fakefs
-        // change tracker (shell tools writing under /var/minis/<subdir>)
+        // change tracker (shell tools writing under /var/mulan2/<subdir>)
         // and translate them into SessionFile dirty rows. This must run
         // BEFORE loadDirtyRecords so the freshly-marked rows are picked
         // up in this push cycle. Cheap when nothing pending.
@@ -997,7 +997,7 @@ final class SyncCore {
 
     /// Drain pending file changes from `SessionFileChangeTracker` (events
     /// emitted by the iSH fakefs realfs hooks for any shell-tool write,
-    /// truncate, unlink, rename inside `/var/minis/<workspace|attachments|browser|offloads>/...`)
+    /// truncate, unlink, rename inside `/var/mulan2/<workspace|attachments|browser|offloads>/...`)
     /// and turn them into SessionFile v2 dirty rows.
     ///
     /// Called from `sendNow` immediately before reading dirty rows so the
@@ -1011,9 +1011,9 @@ final class SyncCore {
         // process opens write-mode but never writes. Entries whose
         // mtime hasn't caught up yet stay in the tracker for the next
         // push cycle — the actual write may still be in flight.
-        let baseURL = await ChatStore.shared.minisBaseURL
+        let baseURL = await ChatStore.shared.mulan2BaseURL
         let snapshot = await SessionFileChangeTracker.shared.drainAllWithMtimeFilter(
-            minisBaseURL: baseURL)
+            mulan2BaseURL: baseURL)
         guard !snapshot.isEmpty else { return }
 
         var totalUpsert = 0, totalDelete = 0

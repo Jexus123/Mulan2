@@ -1,6 +1,6 @@
 //
 //  AOJITSettingsView.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-ios-aojit] AOJIT: ahead-of-time compiled JIT translations for the Shell
 //  Container. The ARM64 JIT's translations of a few guest programs were
@@ -82,7 +82,7 @@ final class AOJITSettingsModel: ObservableObject {
         let target = image.build.package
         let packages = image.restorePackages.joined(separator: " ")
         Task.detached(priority: .userInitiated) {
-            let stage = "/var/cache/minis-aojit/bundled"
+            let stage = "/var/cache/mulan2-aojit/bundled"
             var code: Int32 = -1
             var output = ""
             do {
@@ -105,7 +105,7 @@ final class AOJITSettingsModel: ObservableObject {
                 case 11: self.fixError = AppLocalized("Nothing was changed: the installed build could not be downloaded as a rollback (offline, or the repository has another build). Try again online.")
                 case 12: self.fixError = AppLocalized("Nothing was changed: the dry run would also change other packages.\n\(tail)")
                 case 13: self.fixError = AppLocalized("The install failed and was rolled back to the previous build. Nothing else was changed.\n\(tail)")
-                case 14: self.fixError = AppLocalized("The install and the rollback both failed. The previous packages are kept: run “apk add /var/cache/minis-aojit/rollback/*.apk” in the terminal.\n\(tail)")
+                case 14: self.fixError = AppLocalized("The install and the rollback both failed. The previous packages are kept: run “apk add /var/cache/mulan2-aojit/rollback/*.apk” in the terminal.\n\(tail)")
                 default: self.fixError = AppLocalized("Restoring \(target) failed: \(tail)")
                 }
                 self.refresh()
@@ -176,7 +176,7 @@ struct AOJITSettingsSection: View {
             Button("Cancel", role: .cancel) {}
         } message: { image in
             Text(image.coreRole ?? "") + Text(verbatim: "\n\n")
-                + Text("This is a core system package: if it breaks, no program in the Shell Container can start. Minis first downloads the installed build for a rollback and does a dry run, stops without changing anything if other packages would be affected, and rolls back if the install fails. Back up files you cannot lose before continuing. The next apk upgrade may replace the restored build again.")
+                + Text("This is a core system package: if it breaks, no program in the Shell Container can start. Mulan2 first downloads the installed build for a rollback and does a dry run, stops without changing anything if other packages would be affected, and rolls back if the install fails. Back up files you cannot lose before continuing. The next apk upgrade may replace the restored build again.")
         }
     }
 
@@ -213,7 +213,7 @@ struct AOJITSettingsSection: View {
             }
             // Plan B only when the installed file is not in the family at all.
             if !image.restorePackages.isEmpty, case .mismatch = state {
-                Text("You can put back the build bundled with Minis.")
+                Text("You can put back the build bundled with Mulan2.")
                     .font(.caption2).foregroundStyle(.secondary)
                 Button(role: .destructive) {
                     pendingRestore = image

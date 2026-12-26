@@ -1,6 +1,6 @@
 //
 //  ChatStore+SyncRemoteRecords.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, the other synced records: sync devices, remote media, skills,
 //  memories, provider configs and env vars, clearing remote tables, single
@@ -439,31 +439,31 @@ extension ChatStore {
     /// Estimated size of all session files (attachments, offloads, workspace, browser).
     func estimateFilesSize() -> Int64 {
         let library = AppDirectories.library
-        let minisBase = library.appendingPathComponent("MinisChat/minis")
-        return directorySize(minisBase)
+        let mulan2Base = library.appendingPathComponent("Mulan2Chat/mulan2")
+        return directorySize(mulan2Base)
     }
 
     /// Estimated size of memory files.
     func estimateMemoriesSize() -> Int64 {
-        return directorySize(AIChatViewModel.minisMemoryPersistentDir)
+        return directorySize(AIChatViewModel.mulan2MemoryPersistentDir)
     }
 
     /// Estimated size of skills (db entries + skill files).
     func estimateSkillsSize() -> Int64 {
-        return directorySize(AIChatViewModel.minisSkillsPersistentDir)
+        return directorySize(AIChatViewModel.mulan2SkillsPersistentDir)
     }
 
     /// Estimated size of provider config JSON.
     func estimateProvidersSize() -> Int64 {
         let library = AppDirectories.library
-        let configURL = library.appendingPathComponent("MinisChat/provider-config.json")
+        let configURL = library.appendingPathComponent("Mulan2Chat/provider-config.json")
         return (try? configURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
     }
 
     /// Estimated size of env vars JSON.
     func estimateEnvVarsSize() -> Int64 {
         let library = AppDirectories.library
-        let envURL = library.appendingPathComponent("MinisChat/env-vars.json")
+        let envURL = library.appendingPathComponent("Mulan2Chat/env-vars.json")
         return (try? envURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
     }
 

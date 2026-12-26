@@ -1,15 +1,15 @@
 //
 //  FloatingWebContent.swift
-//  MinisApp
+//  Mulan2App
 //
-//  [FEAT-261108-03] A web page (http/https link, minis-open URL, or a local
+//  [FEAT-261108-03] A web page (http/https link, mulan2-open URL, or a local
 //  .html file) in a floating window.
 //
 //  The page is the preview's own WKWebView: WebViewHolder owns it and the
 //  floating window keeps the holder, so floating a page and opening it again
 //  neither reloads nor loses it. [G10] A tap on the icon opens the page's own
-//  preview again - the link sheet (MinisLinkPreviewView) or, for a local
-//  file, the HTML sheet (MinisHTMLPreviewView) - built on this same holder;
+//  preview again - the link sheet (Mulan2LinkPreviewView) or, for a local
+//  file, the HTML sheet (Mulan2HTMLPreviewView) - built on this same holder;
 //  the sheet's ReusableWebView claims the web view through WebViewPlacement
 //  (FEAT-261108-05), as any sheet does. The page keeps its user agent.
 //
@@ -26,7 +26,7 @@ final class FloatingWebContent: FloatingContent {
     let url: URL
     let isLocalFile: Bool
     /// [G11] The page was floated from the full-screen browser
-    /// (MinisSafariView), not from its sheet: it reopens in that form.
+    /// (Mulan2SafariView), not from its sheet: it reopens in that form.
     var opensFullScreen = false
 
     var kind: FloatingContentKind { .web }
@@ -43,7 +43,7 @@ final class FloatingWebContent: FloatingContent {
         self.isLocalFile = isLocalFile
     }
 
-    /// A page that is not loaded yet (minis-open --float).
+    /// A page that is not loaded yet (mulan2-open --float).
     convenience init(url: URL, isLocalFile: Bool) {
         self.init(holder: WebViewHolder(url: url, localFile: isLocalFile), url: url, isLocalFile: isLocalFile)
     }
@@ -55,15 +55,15 @@ final class FloatingWebContent: FloatingContent {
     /// the page).
     func makeOriginalPreview() -> FloatingOriginalPreview? {
         if opensFullScreen {
-            let view = MinisSafariView(url: url, localFile: isLocalFile, onCollapse: { [weak self] in
+            let view = Mulan2SafariView(url: url, localFile: isLocalFile, onCollapse: { [weak self] in
                 self?.switchForm(fullScreen: false)
             }, holder: holder)
             return FloatingOriginalPreview(view: AnyView(view), style: .fullScreen)
         }
         let expand: (WebViewHolder) -> Void = { [weak self] _ in self?.switchForm(fullScreen: true) }
         let view: AnyView = isLocalFile
-            ? AnyView(MinisHTMLPreviewView(fileURL: url, onExpand: expand, holder: holder))
-            : AnyView(MinisLinkPreviewView(url: url, browserPool: nil, onExpand: expand, holder: holder))
+            ? AnyView(Mulan2HTMLPreviewView(fileURL: url, onExpand: expand, holder: holder))
+            : AnyView(Mulan2LinkPreviewView(url: url, browserPool: nil, onExpand: expand, holder: holder))
         return FloatingOriginalPreview(view: view, style: .sheet)
     }
 

@@ -8,7 +8,7 @@ package main
 // Contract details are in netfs.h; the important ones here:
 //   - results are 0 or a POSITIVE LINUX errno;
 //   - calls may block, but return by their own deadline (netfs.Config);
-//   - MinisNetfsCancel(call) may arrive from another thread at any time,
+//   - Mulan2NetfsCancel(call) may arrive from another thread at any time,
 //     also before the call itself started or after it ended;
 //   - buffers handed in are only written before the call returns.
 
@@ -23,10 +23,10 @@ typedef struct {
     int64_t mtime_sec;
     int32_t mtime_nsec;
     int32_t is_dir;
-} minis_netfs_dirent;
+} mulan2_netfs_dirent;
 
-typedef void (*minis_netfs_log_fn)(const char *line);
-static void minis_netfs_call_log(minis_netfs_log_fn fn, const char *line) { if (fn) fn(line); }
+typedef void (*mulan2_netfs_log_fn)(const char *line);
+static void mulan2_netfs_call_log(mulan2_netfs_log_fn fn, const char *line) { if (fn) fn(line); }
 */
 import "C"
 
@@ -38,7 +38,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/OpenMinis/minis-rclone/netfs"
+	"github.com/cedrickfavour2000-source/mulan2-rclone/netfs"
 )
 
 // MARK: - Mount registry
@@ -71,14 +71,14 @@ var (
 	// one answers ENOTCONN.
 	netfsHandles = map[uint64]string{}
 	netfsNext    uint64 = 1
-	netfsLog     C.minis_netfs_log_fn
+	netfsLog     C.mulan2_netfs_log_fn
 )
 
-// MinisNetfsSetLogger registers where state-change lines go (the app forwards
+// Mulan2NetfsSetLogger registers where state-change lines go (the app forwards
 // them to iSH's netfs_log_transition, i.e. dmesg).
 //
-//export MinisNetfsSetLogger
-func MinisNetfsSetLogger(fn C.minis_netfs_log_fn) {
+//export Mulan2NetfsSetLogger
+func Mulan2NetfsSetLogger(fn C.mulan2_netfs_log_fn) {
 	netfsMu.Lock()
 	netfsLog = fn
 	netfsMu.Unlock()
@@ -92,7 +92,7 @@ func netfsEmit(line string) {
 		return
 	}
 	cs := C.CString(line)
-	C.minis_netfs_call_log(fn, cs)
+	C.mulan2_netfs_call_log(fn, cs)
 	C.free(unsafe.Pointer(cs))
 }
 
@@ -117,12 +117,12 @@ func transitionLine(from, to netfs.State, st netfs.Status) string {
 	return ""
 }
 
-// MinisNetfsConfigure creates (or replaces) the mount object for id from a
+// Mulan2NetfsConfigure creates (or replaces) the mount object for id from a
 // JSON config. Credentials travel here, in memory; they never reach iSH or
 // any file. Does not touch the network. Returns 0 or EINVAL.
 //
-//export MinisNetfsConfigure
-func MinisNetfsConfigure(cfgJSON *C.char) C.int {
+//export Mulan2NetfsConfigure
+func Mulan2NetfsConfigure(cfgJSON *C.char) C.int {
 	var c netfsConfigJSON
 	if err := json.Unmarshal([]byte(C.GoString(cfgJSON)), &c); err != nil || c.ID == "" {
 		return netfs.EINVAL
@@ -143,12 +143,12 @@ func MinisNetfsConfigure(cfgJSON *C.char) C.int {
 	return 0
 }
 
-// MinisNetfsAttach binds an iSH mount to a configured mount object. options
+// Mulan2NetfsAttach binds an iSH mount to a configured mount object. options
 // carries "id=<id>" (plus display-only options); it is shown in /proc/mounts,
 // so it never holds a secret.
 //
-//export MinisNetfsAttach
-func MinisNetfsAttach(source *C.char, options *C.char, outHandle *C.uint64_t) C.int {
+//export Mulan2NetfsAttach
+func Mulan2NetfsAttach(source *C.char, options *C.char, outHandle *C.uint64_t) C.int {
 	id := ""
 	for _, opt := range strings.Split(C.GoString(options), ",") {
 		if v, ok := strings.CutPrefix(strings.TrimSpace(opt), "id="); ok {
@@ -167,8 +167,8 @@ func MinisNetfsAttach(source *C.char, options *C.char, outHandle *C.uint64_t) C.
 	return 0
 }
 
-//export MinisNetfsDetach
-func MinisNetfsDetach(handle C.uint64_t) {
+//export Mulan2NetfsDetach
+func Mulan2NetfsDetach(handle C.uint64_t) {
 	netfsMu.Lock()
 	delete(netfsHandles, uint64(handle))
 	netfsMu.Unlock()
@@ -219,10 +219,10 @@ func callEnd(id uint64) {
 	callsMu.Unlock()
 }
 
-// MinisNetfsCancel asks call to return EINTR. Never blocks.
+// Mulan2NetfsCancel asks call to return EINTR. Never blocks.
 //
-//export MinisNetfsCancel
-func MinisNetfsCancel(call C.uint64_t) {
+//export Mulan2NetfsCancel
+func Mulan2NetfsCancel(call C.uint64_t) {
 	id := uint64(call)
 	callsMu.Lock()
 	defer callsMu.Unlock()
@@ -252,8 +252,8 @@ func errnoOf(e *netfs.Error) C.int {
 
 // MARK: - Operations
 
-//export MinisNetfsStat
-func MinisNetfsStat(handle C.uint64_t, path *C.char, call C.uint64_t, key C.uint64_t,
+//export Mulan2NetfsStat
+func Mulan2NetfsStat(handle C.uint64_t, path *C.char, call C.uint64_t, key C.uint64_t,
 	size *C.uint64_t, mtimeSec *C.int64_t, mtimeNsec *C.int32_t, isDir *C.int32_t) C.int {
 	m := netfsMount(handle)
 	if m == nil {
@@ -275,12 +275,12 @@ func MinisNetfsStat(handle C.uint64_t, path *C.char, call C.uint64_t, key C.uint
 	return 0
 }
 
-// MinisNetfsReadDir returns a malloc'd array; release it with
-// MinisNetfsFreeDirents.
+// Mulan2NetfsReadDir returns a malloc'd array; release it with
+// Mulan2NetfsFreeDirents.
 //
-//export MinisNetfsReadDir
-func MinisNetfsReadDir(handle C.uint64_t, path *C.char, call C.uint64_t, key C.uint64_t,
-	out **C.minis_netfs_dirent, count *C.size_t) C.int {
+//export Mulan2NetfsReadDir
+func Mulan2NetfsReadDir(handle C.uint64_t, path *C.char, call C.uint64_t, key C.uint64_t,
+	out **C.mulan2_netfs_dirent, count *C.size_t) C.int {
 	m := netfsMount(handle)
 	if m == nil {
 		return netfs.ENOTCONN
@@ -296,7 +296,7 @@ func MinisNetfsReadDir(handle C.uint64_t, path *C.char, call C.uint64_t, key C.u
 	if alloc == 0 {
 		alloc = 1
 	}
-	arr := (*C.minis_netfs_dirent)(C.calloc(C.size_t(alloc), C.size_t(unsafe.Sizeof(C.minis_netfs_dirent{}))))
+	arr := (*C.mulan2_netfs_dirent)(C.calloc(C.size_t(alloc), C.size_t(unsafe.Sizeof(C.mulan2_netfs_dirent{}))))
 	if arr == nil {
 		return netfs.EIO
 	}
@@ -321,15 +321,15 @@ func MinisNetfsReadDir(handle C.uint64_t, path *C.char, call C.uint64_t, key C.u
 	return 0
 }
 
-//export MinisNetfsFreeDirents
-func MinisNetfsFreeDirents(arr *C.minis_netfs_dirent) {
+//export Mulan2NetfsFreeDirents
+func Mulan2NetfsFreeDirents(arr *C.mulan2_netfs_dirent) {
 	C.free(unsafe.Pointer(arr))
 }
 
-// MinisNetfsRead reads at most one block; *outN may be short.
+// Mulan2NetfsRead reads at most one block; *outN may be short.
 //
-//export MinisNetfsRead
-func MinisNetfsRead(handle C.uint64_t, path *C.char, offset C.uint64_t, buf unsafe.Pointer, length C.size_t,
+//export Mulan2NetfsRead
+func Mulan2NetfsRead(handle C.uint64_t, path *C.char, offset C.uint64_t, buf unsafe.Pointer, length C.size_t,
 	call C.uint64_t, key C.uint64_t, outN *C.size_t) C.int {
 	m := netfsMount(handle)
 	if m == nil {
@@ -349,10 +349,10 @@ func MinisNetfsRead(handle C.uint64_t, path *C.char, offset C.uint64_t, buf unsa
 	return 0
 }
 
-// MinisNetfsStatus writes /proc/fs/netfs/<name> text. Never blocks.
+// Mulan2NetfsStatus writes /proc/fs/netfs/<name> text. Never blocks.
 //
-//export MinisNetfsStatus
-func MinisNetfsStatus(handle C.uint64_t, buf *C.char, size C.size_t) C.int {
+//export Mulan2NetfsStatus
+func Mulan2NetfsStatus(handle C.uint64_t, buf *C.char, size C.size_t) C.int {
 	m := netfsMount(handle)
 	if m == nil {
 		return netfs.ENOTCONN
@@ -387,10 +387,10 @@ func statusText(st netfs.Status) string {
 		st.Ops.Stat, st.Ops.ReadDir, st.Ops.Read, st.Ops.Timeouts, st.Ops.FastFails, st.Ops.StaleServed)
 }
 
-// MinisNetfsKick lets an offline mount probe at once (network back).
+// Mulan2NetfsKick lets an offline mount probe at once (network back).
 //
-//export MinisNetfsKick
-func MinisNetfsKick(id *C.char) {
+//export Mulan2NetfsKick
+func Mulan2NetfsKick(id *C.char) {
 	netfsMu.Lock()
 	m := netfsByID[C.GoString(id)]
 	netfsMu.Unlock()
@@ -399,10 +399,10 @@ func MinisNetfsKick(id *C.char) {
 	}
 }
 
-// MinisNetfsResetBudget starts a new tool call's budget for key.
+// Mulan2NetfsResetBudget starts a new tool call's budget for key.
 //
-//export MinisNetfsResetBudget
-func MinisNetfsResetBudget(key C.uint64_t) {
+//export Mulan2NetfsResetBudget
+func Mulan2NetfsResetBudget(key C.uint64_t) {
 	netfsMu.Lock()
 	ms := make([]*netfs.Mount, 0, len(netfsByID))
 	for _, m := range netfsByID {
@@ -419,7 +419,7 @@ func MinisNetfsResetBudget(key C.uint64_t) {
 // The app reads network mounts directly, not through iSH: same mount object,
 // same caches and breaker as the guest's netfs (design §3). These answer in
 // JSON so the Swift side needs no C structs. Strings returned are malloc'ed;
-// free them with MinisNetfsFreeString. Budget key 0: no per-command budget
+// free them with Mulan2NetfsFreeString. Budget key 0: no per-command budget
 // (the app lists one directory or reads one file per action).
 
 func cJSON(v any) *C.char {
@@ -451,27 +451,27 @@ func toEntryJSON(e netfs.Entry) entryJSON {
 	return entryJSON{Name: e.Name, IsDir: e.IsDir, Size: e.Size, Mtime: e.ModTime.Unix()}
 }
 
-// MinisNetfsFreeString frees a string returned by the functions below.
+// Mulan2NetfsFreeString frees a string returned by the functions below.
 //
-//export MinisNetfsFreeString
-func MinisNetfsFreeString(s *C.char) {
+//export Mulan2NetfsFreeString
+func Mulan2NetfsFreeString(s *C.char) {
 	C.free(unsafe.Pointer(s))
 }
 
-// MinisNetfsRemove drops the mount object for id (mount deleted). An iSH
+// Mulan2NetfsRemove drops the mount object for id (mount deleted). An iSH
 // mount still attached to it answers ENOTCONN from then on.
 //
-//export MinisNetfsRemove
-func MinisNetfsRemove(id *C.char) {
+//export Mulan2NetfsRemove
+func Mulan2NetfsRemove(id *C.char) {
 	netfsMu.Lock()
 	delete(netfsByID, C.GoString(id))
 	netfsMu.Unlock()
 }
 
-// MinisNetfsListJSON lists a directory: {"errno":0,"entries":[…]} or an error.
+// Mulan2NetfsListJSON lists a directory: {"errno":0,"entries":[…]} or an error.
 //
-//export MinisNetfsListJSON
-func MinisNetfsListJSON(id *C.char, path *C.char) *C.char {
+//export Mulan2NetfsListJSON
+func Mulan2NetfsListJSON(id *C.char, path *C.char) *C.char {
 	m := netfsMountByID(id)
 	if m == nil {
 		return cJSON(errJSON{Errno: netfs.ENOTCONN, Message: "network mount not connected"})
@@ -490,10 +490,10 @@ func MinisNetfsListJSON(id *C.char, path *C.char) *C.char {
 	}{0, out})
 }
 
-// MinisNetfsStatJSON: {"errno":0,"entry":{…}} or an error.
+// Mulan2NetfsStatJSON: {"errno":0,"entry":{…}} or an error.
 //
-//export MinisNetfsStatJSON
-func MinisNetfsStatJSON(id *C.char, path *C.char) *C.char {
+//export Mulan2NetfsStatJSON
+func Mulan2NetfsStatJSON(id *C.char, path *C.char) *C.char {
 	m := netfsMountByID(id)
 	if m == nil {
 		return cJSON(errJSON{Errno: netfs.ENOTCONN, Message: "network mount not connected"})
@@ -508,13 +508,13 @@ func MinisNetfsStatJSON(id *C.char, path *C.char) *C.char {
 	}{0, toEntryJSON(ent)})
 }
 
-// MinisNetfsReadID reads up to length bytes at offset into buf (owned by the
+// Mulan2NetfsReadID reads up to length bytes at offset into buf (owned by the
 // caller, written only before this returns). Returns 0 or a Linux errno;
 // *outN = bytes read, 0 at end of file. May return fewer bytes than asked
 // (one block per call), like read(2).
 //
-//export MinisNetfsReadID
-func MinisNetfsReadID(id *C.char, path *C.char, offset C.uint64_t, buf unsafe.Pointer, length C.size_t,
+//export Mulan2NetfsReadID
+func Mulan2NetfsReadID(id *C.char, path *C.char, offset C.uint64_t, buf unsafe.Pointer, length C.size_t,
 	outN *C.size_t) C.int {
 	*outN = 0
 	m := netfsMountByID(id)
@@ -551,12 +551,12 @@ func unixOrZero(t time.Time) int64 {
 	return t.Unix()
 }
 
-// MinisNetfsStatusJSON is the mount's state for Settings and for the file
+// Mulan2NetfsStatusJSON is the mount's state for Settings and for the file
 // tools' error summaries ({"errno":107} when there is no such mount). Never
 // blocks, never touches the network.
 //
-//export MinisNetfsStatusJSON
-func MinisNetfsStatusJSON(id *C.char) *C.char {
+//export Mulan2NetfsStatusJSON
+func Mulan2NetfsStatusJSON(id *C.char) *C.char {
 	m := netfsMountByID(id)
 	if m == nil {
 		return cJSON(errJSON{Errno: netfs.ENOTCONN})
@@ -573,14 +573,14 @@ func MinisNetfsStatusJSON(id *C.char) *C.char {
 	})
 }
 
-// MinisNetfsTestJSON is Settings' "Test Connection": connects with the given
-// config (same JSON as MinisNetfsConfigure; nothing is stored) and lists the
+// Mulan2NetfsTestJSON is Settings' "Test Connection": connects with the given
+// config (same JSON as Mulan2NetfsConfigure; nothing is stored) and lists the
 // root. Blocks up to a metadata deadline; call off the main thread. On a
 // certificate failure the result carries the server's certificate, so the
 // user can trust it by fingerprint.
 //
-//export MinisNetfsTestJSON
-func MinisNetfsTestJSON(cfgJSON *C.char) *C.char {
+//export Mulan2NetfsTestJSON
+func Mulan2NetfsTestJSON(cfgJSON *C.char) *C.char {
 	var c netfsConfigJSON
 	if err := json.Unmarshal([]byte(C.GoString(cfgJSON)), &c); err != nil {
 		return cJSON(netfs.TestResult{Errno: netfs.EINVAL, Message: err.Error()})

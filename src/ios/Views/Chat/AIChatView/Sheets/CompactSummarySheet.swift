@@ -1,6 +1,6 @@
 //
 //  CompactSummarySheet.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  CompactSummarySheet shows a compaction summary with an optional revert
 //  action (opened from the message list); SelectableTextView renders the long
@@ -102,7 +102,7 @@ private struct SelectableTextView: UIViewRepresentable {
         // in SelectableMarkdownTextView.init. UITextView already defaults this
         // to [], so this changes no behavior today and does NOT address the
         // 1.14(8) DataDetectorsUI/Calculate watchdog hang (a system-framework
-        // stall during edit-menu construction, no Minis frames). It states the
+        // stall during edit-menu construction, no Mulan2 frames). It states the
         // policy so a future SDK default cannot silently opt this view in.
         tv.dataDetectorTypes = []
         tv.font = .systemFont(ofSize: 14)

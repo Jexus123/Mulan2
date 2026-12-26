@@ -1,6 +1,6 @@
 //
 //  BrowserUseManager+HeadlessGate.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FIX-261109-11] An agent browser tab nobody is looking at (on the hidden
 //  composer / global anchor) must not put system UI over what the user is
@@ -147,7 +147,7 @@ final class AgentTabWebView: WKWebView {
 /// can register it on every agent tab without a retain cycle.
 final class HeadlessUIReporter: NSObject, WKScriptMessageHandler {
     static let shared = HeadlessUIReporter()
-    static let handlerName = "minisHeadlessUI"
+    static let handlerName = "mulan2HeadlessUI"
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {

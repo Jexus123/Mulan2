@@ -1,6 +1,6 @@
 //
 //  RetryLogSheet.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  Retry marker in front of "<name> is thinking…" and the retry log sheet it
 //  opens [T-retry-log-sheet].

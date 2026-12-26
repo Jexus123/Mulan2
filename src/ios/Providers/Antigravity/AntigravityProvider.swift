@@ -255,7 +255,7 @@ final class AntigravityProvider: LLMProvider {
             return [:]
         }
 
-        // [OpenMinis#470] Gemini 3 and later by major version (gemini-4-argon-high
+        // [Mulan2#470] Gemini 3 and later by major version (gemini-4-argon-high
         // fell through to thinkingBudget, which Gemini 4 rejects). "minimal" only
         // where accepted: 3.7+ Flash and Gemini 4 reject it.
         if GeminiThinkingFamily.usesThinkingLevel(id) {
@@ -274,7 +274,7 @@ final class AntigravityProvider: LLMProvider {
     private func elevatedThinkingConfig(level: ThinkingLevel) -> [String: Any] {
         let id = model.id.lowercased()
         if id.contains("claude") { return [:] }  // Claude uses Anthropic-native thinking
-        if GeminiThinkingFamily.usesThinkingLevel(id) {  // [OpenMinis#470]
+        if GeminiThinkingFamily.usesThinkingLevel(id) {  // [Mulan2#470]
             let geminiLevel: String = switch level {
             case .off: "minimal"; case .low: "low"; case .medium: "medium"; case .high, .xhigh, .max, .ultra: "high"
             }

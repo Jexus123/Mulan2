@@ -1,6 +1,6 @@
 //
 //  FloatingImageContent.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [FEAT-261108-03] An image, or a set of images, in a floating window.
 //
@@ -41,7 +41,7 @@ final class FloatingImageContent: FloatingContent {
         loadPreviewImage()
     }
 
-    /// One image file (minis-open --float, a minis:// image link).
+    /// One image file (mulan2-open --float, a mulan2:// image link).
     convenience init(fileURL: URL) {
         // Decoded for display, like every chat preview (2048 px cap).
         let image = (try? Data(contentsOf: fileURL)).flatMap { downsampleImageData($0, maxPixelSize: 2048) }

@@ -5,7 +5,7 @@ import Network
 
 private let logger = AppLogger(category: "Network")
 
-// BEGIN network-alert-event (Foundation only; compiled by MinisTests/Standalone/NetworkAlertTests.swift)
+// BEGIN network-alert-event (Foundation only; compiled by Mulan2Tests/Standalone/NetworkAlertTests.swift)
 /// [FIX-261019-30] A "[Net][Alert]" / "[Net][Recovered]" line from the Go
 /// entry (deps/rclone-mobile/nethub/exitalert.go): a proxy or the Tailscale
 /// node failed several connections in a row, or works again.
@@ -93,7 +93,7 @@ final class NetworkAlertCenter: ObservableObject {
             let ok = path.status == .satisfied
             Task { @MainActor in NetworkAlertCenter.shared.online = ok }
         }
-        pathMonitor.start(queue: DispatchQueue(label: "minis.network-alert.path"))
+        pathMonitor.start(queue: DispatchQueue(label: "mulan2.network-alert.path"))
         settingsSub = NetworkHub.shared.$settings.sink { [weak self] s in
             Task { @MainActor in self?.prune(s) }
         }

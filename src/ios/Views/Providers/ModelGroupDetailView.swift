@@ -88,7 +88,7 @@ struct ModelGroupDetailView: View {
                 if let group {
                     Button {
                         Pasteboard.string = "group:\(group.id)"
-                        MinisToast.show(AppLocalized("Copied: \(group.name)"))
+                        Mulan2Toast.show(AppLocalized("Copied: \(group.name)"))
                     } label: {
                         Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
                     }

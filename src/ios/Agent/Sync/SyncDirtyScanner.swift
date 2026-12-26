@@ -43,7 +43,7 @@ final class SyncDirtyScanner {
     private var knownModDates: [String: Date] = [:]
 
     private var skillsDir: URL {
-        AIChatViewModel.minisSkillsPersistentDir
+        AIChatViewModel.mulan2SkillsPersistentDir
     }
 
     private init() {}
@@ -99,7 +99,7 @@ final class SyncDirtyScanner {
     /// Return the max file modification date for a given skill ID.
     /// Used by CloudSyncEngine to detect filesystem changes not reflected in the DB.
     static func maxModDate(inSkill skillId: String) -> Date {
-        let dir = AIChatViewModel.minisSkillsPersistentDir.appendingPathComponent(skillId)
+        let dir = AIChatViewModel.mulan2SkillsPersistentDir.appendingPathComponent(skillId)
         return SyncDirtyScanner.shared.maxModDate(in: dir)
     }
 
@@ -228,8 +228,8 @@ final class SyncDirtyScanner {
         }
 
         // [T-mcp-per-server-sync] mcp-servers/servers.json lives in the
-        // MinisConfig persistent dir (bind-mounted at /var/minis/mcp-servers),
-        // and is also written by the in-guest minis-mcp-cli — so an mtime scan
+        // Mulan2Config persistent dir (bind-mounted at /var/mulan2/mcp-servers),
+        // and is also written by the in-guest mulan2-mcp-cli — so an mtime scan
         // is the only way to catch CLI edits. The mtime is only the cheap
         // trigger: the actual dirty marking is per-server, done by
         // MCPStore.scanExternalChanges() against its persisted semantic
@@ -268,7 +268,7 @@ final class SyncDirtyScanner {
     static let memoryBaselineKey = MemoryScanBaseline.key
 
     private func scanMemoryFiles() async {
-        let memDir = AIChatViewModel.minisMemoryPersistentDir
+        let memDir = AIChatViewModel.mulan2MemoryPersistentDir
         guard fm.fileExists(atPath: memDir.path),
               let files = try? fm.contentsOfDirectory(at: memDir,
                                                        includingPropertiesForKeys: [.contentModificationDateKey],
@@ -338,7 +338,7 @@ enum MemoryOverwriteBackup {
 
     static var directory: URL {
         FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MinisChat", isDirectory: true)
+            .appendingPathComponent("Mulan2Chat", isDirectory: true)
             .appendingPathComponent("MemoryOverwriteBackups", isDirectory: true)
     }
 
@@ -416,7 +416,7 @@ enum MemoryScanBaseline {
 
 // BEGIN MemoryFileSyncRules
 /// [FIX-261107-02] (INV-261107-01 RC3) Which sync record a file in
-/// /var/minis/memory is, and what the dirty scanner does with it. Pure: the
+/// /var/mulan2/memory is, and what the dirty scanner does with it. Pure: the
 /// standalone tests compile this block.
 enum MemoryFileSyncRules {
     struct Record: Equatable {
@@ -504,8 +504,8 @@ enum MemoryFileSyncRules {
 /// that left the V1 engine running, the scan works as before.
 enum WholeFileConfigScan {
     static let files: [(path: String, recordType: String, recordId: String)] = [
-        ("MinisChat/provider-config.json", "ProviderConfig", "provider-config"),
-        ("MinisChat/env-vars.json", "EnvVar", "env-vars"),
+        ("Mulan2Chat/provider-config.json", "ProviderConfig", "provider-config"),
+        ("Mulan2Chat/env-vars.json", "EnvVar", "env-vars"),
     ]
 
     static func isLive(v2Enabled: Bool, migrationStatus: String?) -> Bool {

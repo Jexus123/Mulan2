@@ -1,6 +1,6 @@
 //
 //  AIChatView+ComposerControls.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  AIChatView, composer controls: the attachments "+" button, the bottom row
 //  (slash, edit-exit, language badge, read-aloud toggle, mic, send), the input
@@ -442,7 +442,7 @@ extension AIChatView {
                 // Unlike the hints above, this one points at a Setting rather
                 // than an in-composer gesture, and so takes no soul name — the
                 // Return Key preference (Settings -> Appearance) is global.
-                AppLocalized("Minis can make the Return key send or insert a newline"),
+                AppLocalized("Mulan2 can make the Return key send or insert a newline"),
             ],
             // [T-ios-composer-placeholder-rotation] Rotate on the very first
             // focus too, but only when there is already a conversation to

@@ -1,6 +1,6 @@
 //
 //  ChatStore+BackupRestore.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, backup restore writes (docs/backup-restore-design.md section
 //  8): restoring sessions, messages and compaction markers, and clearing

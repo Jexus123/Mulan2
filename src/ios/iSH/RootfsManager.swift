@@ -1,6 +1,6 @@
 //
 //  RootfsManager.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Manages Alpine Linux rootfs installation and paths
 //
@@ -13,10 +13,10 @@ class RootfsManager {
     static let shared = RootfsManager()
     private let logger = AppLogger(category: "RootfsManager")
 
-    /// [T-mcp-cli-help-and-readonly-ios] Guest path of the bundled minis-mcp-cli
+    /// [T-mcp-cli-help-and-readonly-ios] Guest path of the bundled mulan2-mcp-cli
     /// Python lib. Its files are mounted read-only (see applyDefaultMountOverlay).
-    private static let mcpCliLibDir = "/usr/local/lib/minis-mcp-cli"
-    private static let mcpCliLibPrefix = "/usr/local/lib/minis-mcp-cli/"
+    private static let mcpCliLibDir = "/usr/local/lib/mulan2-mcp-cli"
+    private static let mcpCliLibPrefix = "/usr/local/lib/mulan2-mcp-cli/"
 
     /// [T-rootfs-reset-terminal-crash] Set once `reset()` deletes the rootfs
     /// directory from disk. The `ISHKernel` singleton boots exactly once per
@@ -175,7 +175,7 @@ class RootfsManager {
         guard !isInstalled else {
             logger.info("[Rootfs] already installed (\(currentArch)) at \(rootfsPath.path)")
             repairGhostDirectoriesBeforeBoot()
-            registerMinisBaseBeforeBoot()
+            registerMulan2BaseBeforeBoot()
             return
         }
 
@@ -202,15 +202,15 @@ class RootfsManager {
         // Write architecture tag so we detect mismatches on future launches
         try currentArch.write(to: archTagPath, atomically: true, encoding: .utf8)
 
-        // Pre-create /var/minis/ shared directory structure
-        let minisSubdirs = ["var/minis/attachments", "var/minis/offloads", "var/minis/workspace", "var/minis/skills", "var/minis/shared",
-                            Self.minisMountsDataSubpath]
-        for subdir in minisSubdirs {
+        // Pre-create /var/mulan2/ shared directory structure
+        let mulan2Subdirs = ["var/mulan2/attachments", "var/mulan2/offloads", "var/mulan2/workspace", "var/mulan2/skills", "var/mulan2/shared",
+                            Self.mulan2MountsDataSubpath]
+        for subdir in mulan2Subdirs {
             let dirPath = dataPath.appendingPathComponent(subdir)
             try? FileManager.default.createDirectory(at: dirPath, withIntermediateDirectories: true)
         }
         // [FIX-261027-19] Created on the host only; register them.
-        registerMinisBaseBeforeBoot()
+        registerMulan2BaseBeforeBoot()
 
         // Flag fresh install so first-boot tasks (e.g. mirror auto-detect) can trigger.
         UserDefaults.standard.set(true, forKey: "rootfs.freshInstall")
@@ -244,36 +244,36 @@ class RootfsManager {
         }
     }
 
-    /// `/var/minis/mounts` under `data/`.
-    private static let minisMountsDataSubpath = "var/minis/mounts"
+    /// `/var/mulan2/mounts` under `data/`.
+    private static let mulan2MountsDataSubpath = "var/mulan2/mounts"
 
-    /// [FIX-261027-19] Give `/var/minis` and the directories under it that the
+    /// [FIX-261027-19] Give `/var/mulan2` and the directories under it that the
     /// host made (the install's pre-created buckets, the mount points
-    /// ensureMinisSymlinks and the mounts code create) their meta.db rows
+    /// ensureMulan2Symlinks and the mounts code create) their meta.db rows
     /// before the kernel boots. Until now only performMount registered
-    /// `/var/minis`, and only when a chat session mounts its folders: a
+    /// `/var/mulan2`, and only when a chat session mounts its folders: a
     /// terminal that is not a chat's (the Mac's Terminal window) saw
-    /// `ls /var/minis` fail with ENOENT although the directory was on the host,
-    /// and FakefsGhostDirRepair skips `/var/minis` on purpose. Only the
+    /// `ls /var/mulan2` fail with ENOENT although the directory was on the host,
+    /// and FakefsGhostDirRepair skips `/var/mulan2` on purpose. Only the
     /// directories themselves are registered, not what is in them (bound or
     /// routed per session, which performMount handles); host symlinks (a
     /// bind mount in place) are left alone. Cheap and idempotent, so it runs
     /// on every boot.
-    private func registerMinisBaseBeforeBoot() {
+    private func registerMulan2BaseBeforeBoot() {
         guard !ISHKernel.shared.isBooted else { return }
-        // The mounted-folder code makes /var/minis/mounts after the boot
+        // The mounted-folder code makes /var/mulan2/mounts after the boot
         // (performMountedFolderSymlinkRefresh), which left it out of the first
         // boot's registration. It is only ever a plain directory of mount
         // points, never replaced by a bind mount, so make it here, first.
         try? FileManager.default.createDirectory(
-            at: dataPath.appendingPathComponent(Self.minisMountsDataSubpath), withIntermediateDirectories: true)
-        switch FakefsTreeRegistrar(rootfs: rootfsPath).registerMountPoints(under: "/var/minis") {
+            at: dataPath.appendingPathComponent(Self.mulan2MountsDataSubpath), withIntermediateDirectories: true)
+        switch FakefsTreeRegistrar(rootfs: rootfsPath).registerMountPoints(under: "/var/mulan2") {
         case let .registered(inserted, _, _) where inserted > 0:
-            logger.info("[Rootfs] registered \(inserted) /var/minis directories in meta.db")
+            logger.info("[Rootfs] registered \(inserted) /var/mulan2 directories in meta.db")
         case .registered:
             break
         case let .failed(reason):
-            logger.warning("[Rootfs] could not register /var/minis in meta.db (rolled back): \(reason)")
+            logger.warning("[Rootfs] could not register /var/mulan2 in meta.db (rolled back): \(reason)")
         }
     }
 
@@ -410,7 +410,7 @@ class RootfsManager {
                 // `attributesOfItem` is unreliable for the +x case. Fall
                 // back to a path-based heuristic: anything shipped under
                 // a standard *bin directory is forced to 0755 so scripts
-                // like /usr/local/bin/minis-open are always executable.
+                // like /usr/local/bin/mulan2-open are always executable.
                 var posixMode: UInt16 = 0o644
                 if let attrs = try? fm.attributesOfItem(atPath: fileURL.path),
                    let num = attrs[.posixPermissions] as? NSNumber {
@@ -420,7 +420,7 @@ class RootfsManager {
                 if binDirs.contains(where: { relativePath.hasPrefix($0) }) {
                     posixMode = 0o755
                 }
-                // [T-mcp-cli-help-and-readonly-ios] The bundled minis-mcp-cli
+                // [T-mcp-cli-help-and-readonly-ios] The bundled mulan2-mcp-cli
                 // Python lib is app-managed and shipped read-only so users
                 // cannot tamper with it from inside iSH (e.g. `vi`). Register
                 // these regular files as 0o444 (read-only) — iSH's access_check
@@ -444,7 +444,7 @@ class RootfsManager {
         }
 
         // [T-mcp-cli-help-and-readonly-ios] The per-file loop above stamped the
-        // minis-mcp-cli lib FILES read-only (0o444), but ensureParentDirsInMetaDB
+        // mulan2-mcp-cli lib FILES read-only (0o444), but ensureParentDirsInMetaDB
         // creates the containing directories with the default writable mode
         // (0o040755) — which would still let the guest create/delete files
         // inside them. Re-register the lib directories as 0o555 (read+execute,
@@ -918,7 +918,7 @@ private class ZIPArchive {
 /// Runs before the kernel boots, so it never writes `meta.db` alongside the
 /// kernel's own connection. It walks the directories under `data/` in
 /// preorder over sorted names, does not follow symlinks, and skips
-/// `/var/minis` (bound per session, mounted folders) and the virtual file
+/// `/var/mulan2` (bound per session, mounted folders) and the virtual file
 /// system mount points. Each row stands on its own - a half-registered
 /// subtree is a correct state, just an incomplete one - so the work is
 /// committed in chunks of `chunkRows`, and the directory count and the time
@@ -962,7 +962,7 @@ struct FakefsGhostDirRepair {
     /// directory-only version (1) marked done is checked again.
     static let stateVersion = 2
     /// Guest paths whose host directories are not fakefs content.
-    static let skippedLinuxPaths: Set<String> = ["/var/minis", "/proc", "/sys", "/dev"]
+    static let skippedLinuxPaths: Set<String> = ["/var/mulan2", "/proc", "/sys", "/dev"]
 
     let rootfs: URL
     var maxDirectories = 20_000

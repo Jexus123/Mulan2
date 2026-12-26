@@ -1,6 +1,6 @@
 //
 //  ContentView+SectionHeaders.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, section headers: the multi-select row, date and folder section
 //  headers (folder card, collapse, menu), folder picker items, and folder

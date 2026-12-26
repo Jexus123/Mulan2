@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+Speech.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, speech output: speed / pause, read a reply from the start,
 //  speak text, dynamic cloud-TTS windowing (feedDynamicTTS with its coherent
@@ -446,7 +446,7 @@ extension AIChatViewModel {
 }
 
 // BEGIN TurnSpeechGate
-/// [T-shortcut-speech-mode] Per-turn read-aloud choice (OpenMinis#463).
+/// [T-shortcut-speech-mode] Per-turn read-aloud choice (Mulan2#463).
 ///
 /// A Shortcut can ask for one run to be spoken or kept silent without touching
 /// the app-wide "Read Replies" switch (`VoiceOutputState.isEnabled`), which is

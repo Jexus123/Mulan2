@@ -464,7 +464,7 @@ enum ContextSizeMeter {
     // MARK: Provider rejections
 
     /// Phrases providers use to refuse an over-length request. Matches Android's
-    /// ContextOverflowGuard, plus the wording in OpenMinis#133.
+    /// ContextOverflowGuard, plus the wording in Mulan2#133.
     static let overflowMarkers = [
         "maximum context length", "context length exceeded", "context_length_exceeded",
         "reduce the length of the messages", "too many tokens", "prompt is too long",
@@ -503,7 +503,7 @@ enum ContextSizeMeter {
     /// Markers that a byte-size rejection also matches.
     static let byteAmbiguousMarkers: Set<String> = ["exceeds the maximum", "request too large"]
 
-    // MARK: [FIX-261029-04] Byte-size rejections (OpenMinis#485)
+    // MARK: [FIX-261029-04] Byte-size rejections (Mulan2#485)
 
     /// What a provider refused for its BYTE size: the whole body, or an image.
     enum RequestTooLargeKind: Equatable { case payload, image }
@@ -1210,7 +1210,7 @@ enum ContextTrimPlanner {
         let shown = lines.suffix(indexMaxLines)
         let hidden = lines.count - shown.count
         var s = "\(AIChatViewModel.offloadedStubEnvelope)\n"
-        s += "[Minis context] \(collapsed.count) earlier step(s) of this task were collapsed to save context. "
+        s += "[Mulan2 context] \(collapsed.count) earlier step(s) of this task were collapsed to save context. "
         s += "Their full records stay in the chat history; large outputs are on disk at the paths shown. "
         s += "Do not redo a step listed as ok - read its output path if you need the details.\n"
         s += "Tool calls collapsed: \(counts.map { "\($0.name) \($0.count)" }.joined(separator: ", "))\n"

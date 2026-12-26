@@ -1,6 +1,6 @@
 //
 //  HealthKitOffload.h
-//  MinisApp
+//  Mulan2App
 //
 //  Native offload handler for `apple-healthkit` — HealthKit queries.
 //

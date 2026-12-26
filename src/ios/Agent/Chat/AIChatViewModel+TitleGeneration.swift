@@ -827,7 +827,7 @@ extension AIChatViewModel {
     ///
     /// Resolution order:
     ///   1. The user's explicit `appLanguage` (Settings → Language, also
-    ///      writable via minis-config `appearance.language`). Honors changes
+    ///      writable via mulan2-config `appearance.language`). Honors changes
     ///      made after launch — `Bundle.main.preferredLocalizations` is
     ///      computed once at launch from `AppleLanguages` and does NOT update
     ///      when `setLanguage(...)` rewrites that key at runtime, so reading
@@ -861,7 +861,7 @@ extension AIChatViewModel {
 
 /// The folder-offer lines for the title prompt: `"name" — desc`, then up to
 /// `titlesPerFolder` titles of the folder's recent chats as examples. Pure
-/// (no store, no defaults) so MinisTests/Standalone/AutoGroupFolderTitlesTests
+/// (no store, no defaults) so Mulan2Tests/Standalone/AutoGroupFolderTitlesTests
 /// .swift can compile and run it as is.
 ///
 /// Size is bounded three ways: at most `maxFolders` folders (the most recently

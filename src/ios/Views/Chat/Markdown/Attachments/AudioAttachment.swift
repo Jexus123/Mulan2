@@ -1,6 +1,6 @@
 //
 //  AudioAttachment.swift
-//  Minis - markdown renderer module (Views/Chat/Markdown)
+//  Mulan2 - markdown renderer module (Views/Chat/Markdown)
 //
 //  Layer: Attachments.
 //
@@ -52,8 +52,8 @@ final class AudioAttachment: NSTextAttachment {
         } else {
             cleanSource = source
         }
-        if let url = URL(string: cleanSource), url.scheme == "minis" {
-            resolvedURL = resolveMinisFileURLForNativeText(url: url)
+        if let url = URL(string: cleanSource), url.scheme == "mulan2" {
+            resolvedURL = resolveMulan2FileURLForNativeText(url: url)
         } else if let url = URL(string: cleanSource) {
             resolvedURL = url
         }

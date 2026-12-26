@@ -118,7 +118,7 @@ private enum AntigravityModelsCache {
 
     private static var cacheDir: URL {
         AppDirectories.caches
-            .appendingPathComponent("com.openminis.app.antigravity-models-cache", isDirectory: true)
+            .appendingPathComponent("com.mulan2.app.antigravity-models-cache", isDirectory: true)
     }
 
     private static func cacheKey(for credential: String) -> String {

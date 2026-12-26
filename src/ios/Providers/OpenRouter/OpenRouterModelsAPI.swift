@@ -14,7 +14,7 @@ enum OpenRouterModelsAPI {
             return FetchedModelList(models: cached, kind: .vendor(complete: false))
         }
 
-        // [T-openrouter-voice-catalog] OpenMinis#280. The default list holds
+        // [T-openrouter-voice-catalog] Mulan2#280. The default list holds
         // only chat models; speech and transcription models are listed solely
         // by their output_modalities filters. Fetch all three at once and tag
         // each model with the list it came from.
@@ -55,8 +55,8 @@ enum OpenRouterModelsAPI {
         var request = URLRequest(url: URL(string: URLBuilding.join(baseURL, path))!)
         request.httpMethod = "GET"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("https://github.com/OpenMinis/OpenMinis", forHTTPHeaderField: "HTTP-Referer")
-        request.setValue("Minis App", forHTTPHeaderField: "X-Title")
+        request.setValue("https://github.com/cedrickfavour2000-source/Mulan2", forHTTPHeaderField: "HTTP-Referer")
+        request.setValue("Mulan2 App", forHTTPHeaderField: "X-Title")
         logger.info("Fetching OpenRouter models \(path)")
 
         let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
@@ -192,7 +192,7 @@ private enum OpenRouterModelsCache {
             // speech / transcription catalogs were merged in hold no voice
             // models and no voiceRole, and would otherwise be served for up to
             // 7 more days — the fix would look like it did nothing.
-            .appendingPathComponent("com.openminis.app.openrouter-models-cache-v2", isDirectory: true)
+            .appendingPathComponent("com.mulan2.app.openrouter-models-cache-v2", isDirectory: true)
     }
 
     private static func cacheKey(for credential: String) -> String {

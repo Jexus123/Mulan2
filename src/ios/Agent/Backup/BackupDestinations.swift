@@ -36,7 +36,7 @@ final class CancellationFlag: @unchecked Sendable {
 ///
 /// This is also why network destinations need no networking code: the user
 /// mounts an SMB / AFP / WebDAV / cloud folder in Files, authorises it once in
-/// Minis, and iOS's FileProvider handles the protocol. From here it is an
+/// Mulan2, and iOS's FileProvider handles the protocol. From here it is an
 /// ordinary directory.
 @MainActor
 enum BackupDestinations {
@@ -117,7 +117,7 @@ enum BackupDestinations {
     /// exist so the AGENT can read and write a user's Obsidian vault, Scriptable
     /// scripts and so on — they are working directories, not places to drop
     /// backup archives. Listing them all as destinations put four unrelated
-    /// folders in front of the user and invited them to scatter `.minisbak`
+    /// folders in front of the user and invited them to scatter `.mulan2bak`
     /// files through directories they use for something else.
     ///
     /// So this section shows only what was added through "Add Destination…".
@@ -159,7 +159,7 @@ enum BackupDestinations {
     /// still writable.
     ///
     /// `effectiveWritable` covers both halves of the existing model: the OS
-    /// probe (`isWritable`) and the user's own "don't let Minis write here"
+    /// probe (`isWritable`) and the user's own "don't let Mulan2 write here"
     /// switch (`userAllowWrite`). Offering a read-only mount as a destination
     /// would only produce a failure at the end of a long export.
     static var eligibleFolders: [MountedFolderEntry] {
@@ -204,7 +204,7 @@ enum BackupDestinations {
     /// steady state for a laptop that is asleep, not an error worth aborting
     /// the whole delivery over.
     ///
-    /// The local copy in Minis ▸ Backups is written before this runs and is
+    /// The local copy in Mulan2 ▸ Backups is written before this runs and is
     /// never affected by what happens here.
     /// [review I1] Async, and the copy itself runs OFF the main actor.
     ///
@@ -357,7 +357,7 @@ enum BackupDestinations {
 
     // MARK: - Reading packages back
 
-    /// A `.minisbak` found inside a mounted destination.
+    /// A `.mulan2bak` found inside a mounted destination.
     struct FoundPackage: Identifiable {
         var id: URL { url }
         let url: URL

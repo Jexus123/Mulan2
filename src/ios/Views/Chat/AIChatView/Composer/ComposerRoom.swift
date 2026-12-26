@@ -1,6 +1,6 @@
 //
 //  ComposerRoom.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  [FIX-261025-25] How much of the chat page is visible, and how tall a part
 //  of the composer may grow inside it.

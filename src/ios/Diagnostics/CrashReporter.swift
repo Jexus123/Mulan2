@@ -157,7 +157,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
     let runId = UUID().uuidString
 
     static let heartbeatInterval: TimeInterval = 10
-    private let heartbeatQueue = DispatchQueue(label: "com.minis.crashHeartbeat", qos: .utility)
+    private let heartbeatQueue = DispatchQueue(label: "com.mulan2.crashHeartbeat", qos: .utility)
     private var heartbeatTimer: DispatchSourceTimer?
     /// heartbeatQueue only.
     private var lastHeartbeatCPU: (cpuSeconds: Double, at: Date)?
@@ -319,7 +319,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         CrashSignalHandler.install()
         // [FEAT-261107-03] Whether this run keeps the shell runtime off
         // (diagnostics switch), for the crash context.
-        minis_diag_gauge_set(.shellDisabled, ISHKernel.isShellRuntimeDisabledForDiagnostics() ? 1 : 0)
+        mulan2_diag_gauge_set(.shellDisabled, ISHKernel.isShellRuntimeDisabledForDiagnostics() ? 1 : 0)
         // [FEAT-261107-07] Why the guard pages are off for this build, if
         // the fail-safe switched them off.
         if let report = CrashSignalHandler.guardPagesAutoOffReport() {
@@ -363,7 +363,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
     /// TweakInject, …). Detection only — no enforcement, no exit, no UI. The
     /// marker list is matched against the full image path lowercased, so both
     /// runtime-injected (/usr/lib/TweakInject/…) and repackaged-into-bundle
-    /// (Minis.app/Frameworks/SomeTweak.dylib via CydiaSubstrate) variants hit.
+    /// (Mulan2.app/Frameworks/SomeTweak.dylib via CydiaSubstrate) variants hit.
     /// Cached after the first scan: the loaded-image set relevant to this
     /// check is fixed at process start.
     private static var cachedInjectedDylibs: [String]?
@@ -1065,7 +1065,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         let dateStr = df.string(from: crashDate)
 
         var report = """
-        === Minis Crash Report ===
+        === Mulan2 Crash Report ===
         Date:    \(dateStr)
         Type:    \(type)
         Build:   \(displayBuild)
@@ -1090,7 +1090,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         let foreign = Self.detectInjectedDylibs()
         if !foreign.isEmpty {
             report += "\n⚠️ Injected: \(foreign.joined(separator: ", "))"
-            report += "\n         (third-party tweak/hook libraries loaded in-process — crashes may originate there, not in Minis)"
+            report += "\n         (third-party tweak/hook libraries loaded in-process — crashes may originate there, not in Mulan2)"
         }
 
         if let phase = lastPhase {
@@ -1315,7 +1315,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
     private func pruneOldReports() {
         let fm = FileManager.default
         let dir = crashReportsDir
-        // Only prune crash reports (crash-*.log). Running logs (minis-*.log) now
+        // Only prune crash reports (crash-*.log). Running logs (mulan2-*.log) now
         // share this directory and are pruned by LoggingManager, not here.
         guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.creationDateKey])
             .filter({ $0.pathExtension == "log" && $0.lastPathComponent.hasPrefix("crash-") })

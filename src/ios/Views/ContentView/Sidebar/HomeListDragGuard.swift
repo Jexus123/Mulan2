@@ -1,6 +1,6 @@
 //
 //  HomeListDragGuard.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  [FIX-261018-18] Hold the home list's data still while a drag and drop
 //  is in flight.

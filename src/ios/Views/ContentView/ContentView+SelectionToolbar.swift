@@ -1,6 +1,6 @@
 //
 //  ContentView+SelectionToolbar.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, multi-select toolbar: bulk actions on the selected sessions
 //  (move to group, export, delete, force sync / pull).

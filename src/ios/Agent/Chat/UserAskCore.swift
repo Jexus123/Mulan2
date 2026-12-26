@@ -1,12 +1,12 @@
 //
 //  UserAskCore.swift
-//  Minis
+//  Mulan2
 //
 //  [T-user-ask] Pure model of the `user_ask` tool: request parsing and
 //  validation, answers, result encoding, the timeout table, the ask state
 //  machine and the notification category set. No UIKit, no app state — the
 //  runtime (UserAskCenter), the card and the store build on it, and
-//  MinisTests/Standalone/UserAskCoreTests.swift compiles this file by itself.
+//  Mulan2Tests/Standalone/UserAskCoreTests.swift compiles this file by itself.
 //
 
 import Foundation
@@ -634,9 +634,9 @@ enum UserAskNotificationPlan {
     /// [T-user-ask-confirm-notif-uniform] One confirm category for every
     /// risk: Cancel / Allow. `risk` only colours the card and the
     /// notification title; it never changes which actions the user gets.
-    static let confirmCategory = "minis.confirm"
-    static let openOnlyCategory = "minis.ask.open"
-    static let dynamicPrefix = "minis.ask."
+    static let confirmCategory = "mulan2.confirm"
+    static let openOnlyCategory = "mulan2.ask.open"
+    static let dynamicPrefix = "mulan2.ask."
     static let actionOther = "other"
     static let actionCancel = "confirm.cancel"
     static let actionAllow = "confirm.allow"

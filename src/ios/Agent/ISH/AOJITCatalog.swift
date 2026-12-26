@@ -1,6 +1,6 @@
 //
 //  AOJITCatalog.swift
-//  MinisApp
+//  Mulan2App
 //
 //  [T-ios-aojit] The AOT images linked into the app (AOJITImage.catalog),
 //  how to probe a guest module against them, and the runtime report parser.

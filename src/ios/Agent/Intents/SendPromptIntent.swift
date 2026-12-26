@@ -3,11 +3,11 @@ import Foundation
 import UniformTypeIdentifiers
 import UserNotifications
 
-/// Sends a prompt to the Minis AI agent and returns immediately with structured session info.
+/// Sends a prompt to the Mulan2 AI agent and returns immediately with structured session info.
 /// The agent continues running in the background — use Get Session Status to poll for completion.
 struct SendPromptIntent: AppIntent {
     static var title: LocalizedStringResource = "Send Prompt"
-    static var description = IntentDescription("Sends a prompt to the Minis AI agent. Returns session info immediately while the task runs in the background.")
+    static var description = IntentDescription("Sends a prompt to the Mulan2 AI agent. Returns session info immediately while the task runs in the background.")
     static var openAppWhenRun = false
 
     // [T-shortcuts-automation-no-prompt-field] `requestValueDialog` alone marks
@@ -19,7 +19,7 @@ struct SendPromptIntent: AppIntent {
     // makes the text field appear. `inputConnectionBehavior` additionally lets
     // the field accept the previous action's output as a variable.
     @Parameter(title: "Prompt",
-               requestValueDialog: "What would you like to ask Minis?",
+               requestValueDialog: "What would you like to ask Mulan2?",
                inputConnectionBehavior: .connectToPreviousIntentResult)
     var prompt: String
 
@@ -109,7 +109,7 @@ struct SendPromptIntent: AppIntent {
         // intent (`openAppWhenRun = false`) never builds — so on a cold or
         // force-quit launch nothing acquired the security scopes, `activeURLs`
         // stayed empty, and the external-mount snapshot the agent reads was
-        // empty too. `/var/minis/mounts/<name>` was simply absent until the user
+        // empty too. `/var/mulan2/mounts/<name>` was simply absent until the user
         // opened the app once.
         //
         // Bounded so a slow FileProvider cannot stall the Shortcut: on expiry the
@@ -194,7 +194,7 @@ struct SendPromptIntent: AppIntent {
                 prompt: prompt,
                 responseText: reason
             )
-            return .result(value: rejected, dialog: IntentDialog(stringLiteral: AppLocalized("Minis could not accept the prompt (\(reason)).")))
+            return .result(value: rejected, dialog: IntentDialog(stringLiteral: AppLocalized("Mulan2 could not accept the prompt (\(reason)).")))
         }
 
         // Resolve actual model from session binding (matches what the agent loop uses)
@@ -222,7 +222,7 @@ struct SendPromptIntent: AppIntent {
             let promptPreview = String(prompt.prefix(50))
             ShortcutNotification.post(
                 id: "shortcut-start-\(sid)",
-                title: AppLocalized("Minis Task Started"),
+                title: AppLocalized("Mulan2 Task Started"),
                 body: "\(modelName): \(promptPreview)\(prompt.count > 50 ? "…" : "")",
                 sessionId: sid
             )
@@ -250,7 +250,7 @@ struct SendPromptIntent: AppIntent {
                     prompt: prompt,
                     responseText: Self.extractResponseText(from: vm)
                 )
-                return .result(value: partial, dialog: IntentDialog(stringLiteral: AppLocalized("Minis is still working on it. I'll notify you when it's done.")))
+                return .result(value: partial, dialog: IntentDialog(stringLiteral: AppLocalized("Mulan2 is still working on it. I'll notify you when it's done.")))
             }
 
             let responseText = Self.extractResponseText(from: vm)
@@ -260,7 +260,7 @@ struct SendPromptIntent: AppIntent {
             if sendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(sid)",
-                    title: AppLocalized("Minis Task Completed"),
+                    title: AppLocalized("Mulan2 Task Completed"),
                     body: "\(modelName): \(String(responseText.prefix(200)))",
                     sessionId: sid
                 )
@@ -299,7 +299,7 @@ struct SendPromptIntent: AppIntent {
             if capturedSendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(capturedSid)",
-                    title: AppLocalized("Minis Task Completed"),
+                    title: AppLocalized("Mulan2 Task Completed"),
                     body: "\(capturedModelName): \(summary)",
                     sessionId: capturedSid
                 )
@@ -329,7 +329,7 @@ struct SendPromptIntent: AppIntent {
     // the "Show More" section — `\.$files` first so the attachment slot is the
     // first thing surfaced when chaining from a previous action.
     static var parameterSummary: some ParameterSummary {
-        Summary("Send \(\.$prompt) to Minis") {
+        Summary("Send \(\.$prompt) to Mulan2") {
             \.$files
             \.$session
             \.$model
@@ -374,7 +374,7 @@ struct SendPromptIntent: AppIntent {
 }
 
 /// [T-shortcut-speech-mode] "Read Replies" choice on the Shortcuts actions
-/// (OpenMinis#463): speak or silence one run without changing the app's own
+/// (Mulan2#463): speak or silence one run without changing the app's own
 /// Read replies switch. Raw values are stored in saved shortcuts — never rename.
 /// The parameter is never required and defaults to `.auto`, so a shortcut saved
 /// before it existed keeps exactly its old behaviour.

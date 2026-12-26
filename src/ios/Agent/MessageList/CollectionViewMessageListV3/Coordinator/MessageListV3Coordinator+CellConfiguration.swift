@@ -1,6 +1,6 @@
 //
 //  MessageListV3Coordinator+CellConfiguration.swift
-//  Minis - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
+//  Mulan2 - V3 chat message list (Agent/MessageList/CollectionViewMessageListV3)
 //
 //  The cell provider body (configureCell): picks the bridged view for each
 //  MessageListItem, seeds first-display heights, and creates or reuses the
@@ -8,7 +8,7 @@
 //
 //  Seam: one `extension CollectionViewMessageListV3.Coordinator`. Members keep
 //  the 8-space indent of the class body they came from, so text searches and
-//  the source-pinning tests in MinisTests/Standalone still match. Stored state
+//  the source-pinning tests in Mulan2Tests/Standalone still match. Stored state
 //  is declared in MessageListV3Coordinator.swift (search "Stored state of
 //  +CellConfiguration" there, or the prelude at the top of the class).
 //

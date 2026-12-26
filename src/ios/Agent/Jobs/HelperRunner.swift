@@ -352,7 +352,7 @@ extension AIChatViewModel {
     /// True for a helper (child) vm.
     var isHelper: Bool { helperConfig != nil }
 
-    /// [T-p2-shared-workspace] The session whose `/var/minis` bucket this vm's
+    /// [T-p2-shared-workspace] The session whose `/var/mulan2` bucket this vm's
     /// shell and file tools operate in. A helper works in its PARENT's
     /// workspace — it shares the
     /// parent's files — so what it writes is what the parent (and the user)
@@ -583,9 +583,9 @@ extension AIChatViewModel {
                                           subAgentName: subAgent.name,
                                           subAgentInstructions: subAgent.instructions)
         child.helperConfig?.budgetMinutes = minutes
-        // [FIX-261107-23] Now that it is a helper, its /var/minis is the
+        // [FIX-261107-23] Now that it is a helper, its /var/mulan2 is the
         // parent's sandbox: loadSession mounted the child's own folders.
-        child.mountMinis(for: childId)
+        child.mountMulan2(for: childId)
         // No long-term memory for helpers (design §4.3 drops memory_write;
         // flipping the session toggle drops both tools AND the memory
         // injection so prompt and tool list stay consistent — see report).
@@ -1177,7 +1177,7 @@ extension AIChatViewModel {
         JobInsuranceNotification.schedule(
             jobId: job.id,
             at: startedAt.addingTimeInterval(TimeInterval(minutes * 60 + 60)),
-            title: AppLocalized("Minis agent"),
+            title: AppLocalized("Mulan2 agent"),
             body: String(format: AppLocalized("The agent \"%@\" may have finished or been interrupted. Open to check."), title),
             userInfo: ["sessionId": job.target.parentSessionId ?? "", "childSessionId": childId, "helperJobId": job.id])
 
@@ -1366,7 +1366,7 @@ extension AIChatViewModel {
         JobInsuranceNotification.schedule(
             jobId: job.id,
             at: clock.deadline.addingTimeInterval(Self.helperWrapUpGraceSeconds + 60),
-            title: AppLocalized("Minis agent"),
+            title: AppLocalized("Mulan2 agent"),
             body: String(format: AppLocalized("The agent \"%@\" may have finished or been interrupted. Open to check."), job.title),
             userInfo: ["sessionId": job.target.parentSessionId ?? "", "childSessionId": cid, "helperJobId": job.id])
         logger.info("[subagent_task] EXTEND job=\(job.id.prefix(8)) +\(minutes)m total=\(clock.totalMinutes)m ext=\(clock.extensions) revived=\(wasWrappingUp)")
@@ -1769,7 +1769,7 @@ extension AIChatViewModel {
     }
 
     /// System-prompt preamble for a helper vm — replaces the SOUL identity
-    /// section. Mirrors the `minis-model-use` wording that fixed OpenMinis#103
+    /// section. Mirrors the `mulan2-model-use` wording that fixed Mulan2#103
     /// (identity pollution): describe the environment, do not assign identity.
     var helperIdentitySection: String {
         guard let cfg = helperConfig else { return "" }
@@ -2319,9 +2319,9 @@ extension AIChatViewModel {
                                           subAgentName: subAgent.name,
                                           subAgentInstructions: subAgent.instructions)
         child.helperConfig?.budgetMinutes = minutes
-        // [FIX-261107-23] Now that it is a helper, its /var/minis is the
+        // [FIX-261107-23] Now that it is a helper, its /var/mulan2 is the
         // parent's sandbox: loadSession mounted the child's own folders.
-        child.mountMinis(for: childId)
+        child.mountMulan2(for: childId)
         // [FEAT-261028-04] A cached child vm may still carry the last run's
         // wrap-up state; the resumed run starts on a clean clock.
         child.helperWrapUpRequested = false

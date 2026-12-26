@@ -1,8 +1,8 @@
 //
 //  ModelUseOffload.h
-//  MinisApp
+//  Mulan2App
 //
-//  Native offload handler for `minis-model-use`.
+//  Native offload handler for `mulan2-model-use`.
 //  Lists, searches, and invokes LLM models from the terminal.
 //
 

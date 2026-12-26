@@ -4,8 +4,8 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.openminis.app.liveactivity-refresh</string>
-		<string>com.openminis.app.continued.*</string>
+		<string>com.mulan2.app.liveactivity-refresh</string>
+		<string>com.mulan2.app.continued.*</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -23,14 +23,14 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Minis Backup</string>
+			<string>Mulan2 Backup</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.openminis.app.minisbak</string>
+				<string>com.mulan2.app.mulan2bak</string>
 			</array>
 		</dict>
 	</array>
@@ -170,15 +170,15 @@
 			<string>Claude OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.openminis.app</string>
+				<string>com.mulan2.app</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>Minis Share</string>
+			<string>Mulan2 Share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>minis</string>
+				<string>mulan2</string>
 			</array>
 		</dict>
 		<dict>
@@ -186,7 +186,7 @@
 			<string>MCP OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>minis-mcp</string>
+				<string>mulan2-mcp</string>
 			</array>
 		</dict>
 	</array>
@@ -195,26 +195,26 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NFCReaderUsageDescription</key>
-	<string>Minis uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
+	<string>Mulan2 uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>Minis uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
+	<string>Mulan2 uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Minis uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
+	<string>Mulan2 uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Minis uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>Mulan2 uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Minis uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>Mulan2 uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSBonjourServices</key>
-	<!-- The only Bonjour types iOS lets Minis browse or advertise (minis-bonjour).
+	<!-- The only Bonjour types iOS lets Mulan2 browse or advertise (mulan2-bonjour).
 	     Grouped by category; categories and descriptions shown by
-	     `minis-bonjour types` live in PeerBridgeRules.typeCatalog. -->
+	     `mulan2-bonjour types` live in PeerBridgeRules.typeCatalog. -->
 	<array>
-		<!-- Remote control and Apple device pairing (minis-bonjour since FEAT-261018-12) -->
+		<!-- Remote control and Apple device pairing (mulan2-bonjour since FEAT-261018-12) -->
 		<string>_ictrl._tcp</string>
 		<string>_remotepairing-pairable-host._tcp</string>
 		<string>_remotepairing._tcp</string>
@@ -251,37 +251,37 @@
 		<string>_workstation._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Minis uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>Mulan2 uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Minis uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>Mulan2 uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Minis needs camera access to take photos for AI conversations.</string>
+	<string>Mulan2 needs camera access to take photos for AI conversations.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Minis uses Face ID to protect locked chat sessions so only you can view their contents.</string>
+	<string>Mulan2 uses Face ID to protect locked chat sessions so only you can view their contents.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Minis uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
+	<string>Mulan2 uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Minis uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
+	<string>Mulan2 uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
 	<key>NSHomeKitUsageDescription</key>
-	<string>Minis uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
+	<string>Mulan2 uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Minis uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
+	<string>Mulan2 uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow Minis to use your location while tasks run in the background, such as scheduled tasks that need your current location, like a weather reminder. Your location is sent only to the AI provider you've chosen.</string>
+	<string>Allow Mulan2 to use your location while tasks run in the background, such as scheduled tasks that need your current location, like a weather reminder. Your location is sent only to the AI provider you've chosen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Minis uses your location when a task needs it, such as checking the weather, finding places nearby, or planning a route. Your location is sent only to the AI provider you've chosen for that conversation.</string>
+	<string>Mulan2 uses your location when a task needs it, such as checking the weather, finding places nearby, or planning a route. Your location is sent only to the AI provider you've chosen for that conversation.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Minis needs microphone access for voice-to-text input in chat.</string>
+	<string>Mulan2 needs microphone access for voice-to-text input in chat.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Minis needs permission to save videos and images to your photo library.</string>
+	<string>Mulan2 needs permission to save videos and images to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Minis needs photo library access to attach images to AI conversations.</string>
+	<string>Mulan2 needs photo library access to attach images to AI conversations.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Minis uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>Mulan2 uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>Minis uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>Mulan2 uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Minis uses speech recognition to convert your voice into text messages.</string>
+	<string>Mulan2 uses speech recognition to convert your voice into text messages.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
@@ -302,18 +302,18 @@
 				<string>public.archive</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Minis Backup</string>
+			<string>Mulan2 Backup</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.openminis.app.minisbak</string>
+			<string>com.mulan2.app.mulan2bak</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>minisbak</string>
+					<string>mulan2bak</string>
 				</array>
 				<key>public.mime-type</key>
 				<array>
-					<string>application/x-minisbak</string>
+					<string>application/x-mulan2bak</string>
 				</array>
 			</dict>
 		</dict>

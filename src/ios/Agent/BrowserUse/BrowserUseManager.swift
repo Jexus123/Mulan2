@@ -55,7 +55,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
     var hasInflightDownloads: Bool { !inflightDownloads.isEmpty }
 
     /// Returns the chat session id owning this browser — wired by BrowserTabPool.
-    /// Downloads are saved into that session's /var/minis/workspace/ directory.
+    /// Downloads are saved into that session's /var/mulan2/workspace/ directory.
     var sessionIdProvider: (() -> String?)?
 
     /// Returns this tab's pool id — wired by BrowserTabPool. Diagnostics only,
@@ -181,9 +181,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
     // MARK: - WebView Factory
 
-    /// Shared scheme handler for `minis://` URLs across all browser tabs
+    /// Shared scheme handler for `mulan2://` URLs across all browser tabs
     /// and in-app previews that embed a WKWebView.
-    static let sharedMinisSchemeHandler = MinisURLSchemeHandler()
+    static let sharedMulan2SchemeHandler = Mulan2URLSchemeHandler()
 
     /// Resolve the effective UA string. For `.custom` with an empty custom string,
     /// fall back to mobile Safari so WebKit never reverts to its default UA.
@@ -202,10 +202,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
         config.processPool = sharedProcessPool
         config.websiteDataStore = .default()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
-        config.setURLSchemeHandler(Self.sharedMinisSchemeHandler, forURLScheme: "minis")
+        config.setURLSchemeHandler(Self.sharedMulan2SchemeHandler, forURLScheme: "mulan2")
 
         // Bridge JS window.print() to the native iOS print dialog. Injected on
-        // every page (minis:// and external http/https) at document start so a
+        // every page (mulan2:// and external http/https) at document start so a
         // print button works even if it fires before the page finishes loading.
         config.userContentController.addUserScript(printBridgeScript())
 
@@ -290,7 +290,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// full screen, autoplay attributes).
     static let headlessMediaToken = UUID().uuidString.replacingOccurrences(of: "-", with: "")
 
-    /// Starts headless in every frame. `window.__minisMediaSet(token, bool)`
+    /// Starts headless in every frame. `window.__mulan2MediaSet(token, bool)`
     /// switches it (from WebViewPlacement via evaluateJavaScript); the top
     /// frame passes the state to its child frames by postMessage, and a new
     /// child frame asks its parent. While headless: play() resolves without
@@ -320,10 +320,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// readText reject NotAllowedError - each reported to HeadlessUIReporter.
     static let headlessMediaScriptSource = """
     (function () {
-      if (window.__minisMediaSet) { return; }
-      var TOKEN = '__MINIS_MEDIA_TOKEN__';
+      if (window.__mulan2MediaSet) { return; }
+      var TOKEN = '__MULAN2_MEDIA_TOKEN__';
       var headless = true;
-      var MUTED = '__minisMutedWhileHeadless';
+      var MUTED = '__mulan2MutedWhileHeadless';
       var MP = HTMLMediaElement.prototype;
       var origPlay = MP.play;
       var origPause = MP.pause;
@@ -364,7 +364,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         noFullscreen(HTMLVideoElement.prototype, 'webkitEnterFullScreen', false);
       }
       function report(kind) {
-        try { window.webkit.messageHandlers.minisHeadlessPermission.postMessage(kind); } catch (e) {}
+        try { window.webkit.messageHandlers.mulan2HeadlessPermission.postMessage(kind); } catch (e) {}
       }
       var GP = window.Geolocation && Geolocation.prototype;
       if (GP) {
@@ -419,7 +419,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         };
       });
       function reportUI(kind) {
-        try { window.webkit.messageHandlers.minisHeadlessUI.postMessage(kind); } catch (e) {}
+        try { window.webkit.messageHandlers.mulan2HeadlessUI.postMessage(kind); } catch (e) {}
       }
       function isFileInput(el) {
         return el instanceof HTMLInputElement && String(el.type).toLowerCase() === 'file';
@@ -461,7 +461,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
       function tellFrames() {
         try {
           for (var i = 0; i < window.frames.length; i++) {
-            try { window.frames[i].postMessage({ __minisMedia: TOKEN, headless: headless }, '*'); } catch (e) {}
+            try { window.frames[i].postMessage({ __mulan2Media: TOKEN, headless: headless }, '*'); } catch (e) {}
           }
         } catch (e) {}
       }
@@ -479,40 +479,40 @@ final class BrowserUseManager: NSObject, ObservableObject {
         }
         tellFrames();
       }
-      Object.defineProperty(window, '__minisMediaSet', {
+      Object.defineProperty(window, '__mulan2MediaSet', {
         value: function (token, on) { if (token === TOKEN) { set(on); } },
         enumerable: false, configurable: false, writable: false
       });
       window.addEventListener('message', function (e) {
         var d = e.data;
-        if (!d || d.__minisMedia !== TOKEN) { return; }
+        if (!d || d.__mulan2Media !== TOKEN) { return; }
         e.stopImmediatePropagation();
         if (d.ask) {
-          try { e.source.postMessage({ __minisMedia: TOKEN, headless: headless }, '*'); } catch (x) {}
+          try { e.source.postMessage({ __mulan2Media: TOKEN, headless: headless }, '*'); } catch (x) {}
           return;
         }
         if (window !== window.top && e.source === window.parent) { set(d.headless); }
       }, true);
       if (window !== window.top) {
-        try { window.parent.postMessage({ __minisMedia: TOKEN, ask: 1 }, '*'); } catch (e) {}
+        try { window.parent.postMessage({ __mulan2Media: TOKEN, ask: 1 }, '*'); } catch (e) {}
       }
     })();
     """
 
     private static func headlessMediaScript() -> WKUserScript {
-        let js = headlessMediaScriptSource.replacingOccurrences(of: "__MINIS_MEDIA_TOKEN__", with: headlessMediaToken)
+        let js = headlessMediaScriptSource.replacingOccurrences(of: "__MULAN2_MEDIA_TOKEN__", with: headlessMediaToken)
         return WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: false)
     }
 
     /// The page-world call that switches the script (true = headless).
     static func headlessMediaCall(_ headless: Bool) -> String {
-        "window.__minisMediaSet && window.__minisMediaSet('\(headlessMediaToken)', \(headless)); undefined"
+        "window.__mulan2MediaSet && window.__mulan2MediaSet('\(headlessMediaToken)', \(headless)); undefined"
     }
     #endif
 
     // MARK: - Print Support
 
-    nonisolated static let printMessageHandlerName = "minisPrint"
+    nonisolated static let printMessageHandlerName = "mulan2Print"
 
     /// Override `window.print()` to message the native side so we can present the
     /// iOS system print dialog (WKWebView ignores `window.print()` by default).
@@ -553,7 +553,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let printController = UIPrintInteractionController.shared
         let printInfo = UIPrintInfo.printInfo()
         printInfo.outputType = .general
-        printInfo.jobName = pageTitle.isEmpty ? "Minis" : pageTitle
+        printInfo.jobName = pageTitle.isEmpty ? "Mulan2" : pageTitle
         printController.printInfo = printInfo
         printController.printFormatter = webView.viewPrintFormatter()
         printController.present(animated: true) { _, completed, error in
@@ -1052,10 +1052,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
             return .error("Invalid URL: \(urlString)")
         }
 
-        // Only allow HTTP(S) and minis:// schemes for direct navigation
+        // Only allow HTTP(S) and mulan2:// schemes for direct navigation
         let scheme = url.scheme?.lowercased() ?? ""
-        if !["http", "https", "minis"].contains(scheme) {
-            return .error("Cannot navigate to \(scheme):// URLs. Only http://, https://, and minis:// are supported.")
+        if !["http", "https", "mulan2"].contains(scheme) {
+            return .error("Cannot navigate to \(scheme):// URLs. Only http://, https://, and mulan2:// are supported.")
         }
 
         logger.info("[NavTiming] load_start url=\(url.absoluteString.prefix(100))")
@@ -1548,10 +1548,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let safeDomain = rootDomain.replacingOccurrences(of: ".", with: "_")
         let envFilename = "env_cookies_\(safeDomain)_\(timestamp).sh"
         let offloadsDir = RootfsManager.shared.dataPath
-            .appendingPathComponent("var/minis/offloads", isDirectory: true)
+            .appendingPathComponent("var/mulan2/offloads", isDirectory: true)
         try? FileManager.default.createDirectory(at: offloadsDir, withIntermediateDirectories: true)
         let envFileURL = offloadsDir.appendingPathComponent(envFilename)
-        let envGuestPath = "/var/minis/offloads/\(envFilename)"
+        let envGuestPath = "/var/mulan2/offloads/\(envFilename)"
 
         var envLines: [String] = ["#!/bin/sh"]
         var cookieHeaderParts: [String] = []
@@ -2401,7 +2401,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         // The user script keeps top-level `return`/`await` by staying the body
         // of its own async function, which we then await.
         """
-        const __minisNormalize = (function () {
+        const __mulan2Normalize = (function () {
             const MAX_DEPTH = 32;
             function norm(v, depth, seen) {
                 if (v === null || v === undefined) return null;
@@ -2456,10 +2456,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
                 try { return norm(v, 0, new WeakSet()); } catch (e) { return v; }
             };
         })();
-        const __minisResult = await (async () => {
+        const __mulan2Result = await (async () => {
         \(script)
         })();
-        return __minisNormalize(__minisResult);
+        return __mulan2Normalize(__mulan2Result);
         """
     }
 
@@ -2685,7 +2685,7 @@ extension BrowserUseManager: WKNavigationDelegate {
         preferences: WKWebpagePreferences,
         decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void
     ) {
-        let allowedSchemes: Set<String> = ["http", "https", "about", "blob", "minis"]
+        let allowedSchemes: Set<String> = ["http", "https", "about", "blob", "mulan2"]
 
         // <a download> anchors (including blob: URLs) mark the action as a
         // download — route it through WKDownload instead of navigating.
@@ -2708,7 +2708,7 @@ extension BrowserUseManager: WKNavigationDelegate {
                 if let cont = self.navigationContinuation {
                     self.navigationContinuation = nil
                     cont.resume(throwing: URLError(.unsupportedURL, userInfo: [
-                        NSLocalizedDescriptionKey: "Blocked navigation to \(scheme):// — only http(s) and minis:// are allowed in the browser."
+                        NSLocalizedDescriptionKey: "Blocked navigation to \(scheme):// — only http(s) and mulan2:// are allowed in the browser."
                     ]))
                 }
             }
@@ -2824,7 +2824,7 @@ extension BrowserUseManager: WKDownloadDelegate {
                 completionHandler(nil)
                 return
             }
-            let dir = AIChatViewModel.minisWorkspacePersistentDir(for: sid)
+            let dir = AIChatViewModel.mulan2WorkspacePersistentDir(for: sid)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
             // Unique filename: name.ext, name-1.ext, name-2.ext, …
@@ -3136,33 +3136,33 @@ extension BrowserUseManager: WKScriptMessageHandler {
     }
 }
 
-// MARK: - MinisURLSchemeHandler
+// MARK: - Mulan2URLSchemeHandler
 
-/// Handles `minis://` URLs in WKWebView by resolving them to local files.
-/// Supports `minis://workspace/file.html`, `minis://shared/...`, etc.
-final class MinisURLSchemeHandler: NSObject, WKURLSchemeHandler {
-    private let logger = AppLogger(category: "MinisScheme")
+/// Handles `mulan2://` URLs in WKWebView by resolving them to local files.
+/// Supports `mulan2://workspace/file.html`, `mulan2://shared/...`, etc.
+final class Mulan2URLSchemeHandler: NSObject, WKURLSchemeHandler {
+    private let logger = AppLogger(category: "Mulan2Scheme")
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
         let url = urlSchemeTask.request.url!
-        logger.info("[MinisScheme] start \(url.absoluteString)")
+        logger.info("[Mulan2Scheme] start \(url.absoluteString)")
 
-        guard let fileURL = AIChatViewModel.resolveMinisURL(url) else {
-            logger.warning("[MinisScheme] not found: \(url.absoluteString)")
+        guard let fileURL = AIChatViewModel.resolveMulan2URL(url) else {
+            logger.warning("[Mulan2Scheme] not found: \(url.absoluteString)")
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
             return
         }
 
         guard let data = try? Data(contentsOf: fileURL) else {
-            logger.warning("[MinisScheme] read failed: \(fileURL.path)")
+            logger.warning("[Mulan2Scheme] read failed: \(fileURL.path)")
             urlSchemeTask.didFailWithError(URLError(.cannotOpenFile))
             return
         }
 
         let mimeType = Self.mimeType(for: fileURL.pathExtension)
-        // [T-ios-minis-fetch-status-zero] Must be an HTTPURLResponse, not a bare
+        // [T-ios-mulan2-fetch-status-zero] Must be an HTTPURLResponse, not a bare
         // URLResponse. A plain URLResponse carries no status code, so JS running
-        // in a minis:// page saw `response.status === 0` and `response.ok ===
+        // in a mulan2:// page saw `response.status === 0` and `response.ok ===
         // false` from fetch() even though the bytes arrived fine — the resource
         // loaded, but any code that checked `res.ok` before using it bailed out.
         // The charset rides in Content-Type here; HTTPURLResponse derives
@@ -3180,7 +3180,7 @@ final class MinisURLSchemeHandler: NSObject, WKURLSchemeHandler {
         urlSchemeTask.didReceive(response)
         urlSchemeTask.didReceive(data)
         urlSchemeTask.didFinish()
-        logger.info("[MinisScheme] served \(url.absoluteString) → \(fileURL.lastPathComponent) (\(data.count) bytes, \(mimeType))")
+        logger.info("[Mulan2Scheme] served \(url.absoluteString) → \(fileURL.lastPathComponent) (\(data.count) bytes, \(mimeType))")
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {
@@ -3285,7 +3285,7 @@ final class BrowserDownloadCenter: ObservableObject {
                              progress: progress, state: .downloading,
                              startedAt: Date(), onCancel: onCancel))
         queueAgentEvent(sessionId: sessionId, filename: filename,
-                        line: "\(filename): download started → saving to minis://workspace/\(filename)")
+                        line: "\(filename): download started → saving to mulan2://workspace/\(filename)")
         return id
     }
 
@@ -3295,7 +3295,7 @@ final class BrowserDownloadCenter: ObservableObject {
         entries[idx].seen = false
         let e = entries[idx]
         queueAgentEvent(sessionId: e.sessionId, filename: e.filename,
-                        line: "\(e.filename): download COMPLETED (\(sizeText)) → minis://workspace/\(e.filename) (shell path: /var/minis/workspace/\(e.filename))")
+                        line: "\(e.filename): download COMPLETED (\(sizeText)) → mulan2://workspace/\(e.filename) (shell path: /var/mulan2/workspace/\(e.filename))")
     }
 
     func failed(id: UUID, reason: String) {
@@ -3354,7 +3354,7 @@ final class BrowserDownloadCenter: ObservableObject {
             let done = ByteCountFormatter.string(fromByteCount: p.completedUnitCount, countStyle: .file)
             let total = p.totalUnitCount > 0
                 ? ByteCountFormatter.string(fromByteCount: p.totalUnitCount, countStyle: .file) : "?"
-            return "\(e.filename): downloading \(pct) (\(done) / \(total)) → saving to minis://workspace/\(e.filename)"
+            return "\(e.filename): downloading \(pct) (\(done) / \(total)) → saving to mulan2://workspace/\(e.filename)"
         }
         // A live progress line supersedes the same file's queued "started" line.
         lines += events.filter { !inflightNames.contains($0.filename) }.map(\.line)
@@ -3366,7 +3366,7 @@ final class BrowserDownloadCenter: ObservableObject {
             + "\nDo NOT re-download these files with curl/wget in shell_execute. "
             + "Completed files are already fully saved at the given path; for in-progress "
             + "downloads, wait and check again (e.g. via a later browser_use call or "
-            + "shell `ls -l /var/minis/workspace/`) instead of downloading in parallel."
+            + "shell `ls -l /var/mulan2/workspace/`) instead of downloading in parallel."
     }
 
     private func queueAgentEvent(sessionId: String, filename: String, line: String) {

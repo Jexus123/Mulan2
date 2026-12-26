@@ -1,6 +1,6 @@
 //
 //  ChatStore+SessionList.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, the session list: safe column readers, listSessions with its
 //  incremental cache and row decoding, remote-device filtering, and the
@@ -501,7 +501,7 @@ extension ChatStore {
     /// `NSString substringWithRange` / `_xzm_xzone_malloc`.
     ///
     /// Extract plain text preview from a parts_json string.
-    /// [T-sessions-cli-truncate] Full-text extraction for minis-sessions-cli
+    /// [T-sessions-cli-truncate] Full-text extraction for mulan2-sessions-cli
     /// `messages` (loadMessagePage). Unlike extractTextFromPartsJSON (the
     /// 100-char single-part plain-text PREVIEW helper for the session list),
     /// this joins EVERY text part, keeps markdown intact, and applies no

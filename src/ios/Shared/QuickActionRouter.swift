@@ -1,6 +1,6 @@
 //
 //  QuickActionRouter.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Home-screen Quick Actions (long-press app icon → "New Chat",
 //  "Chat with Voice", "Chat with Camera").
@@ -40,17 +40,17 @@ final class QuickActionRouter: ObservableObject {
     // MARK: - Shortcut item types (also referenced from AppDelegate)
 
     enum ShortcutType {
-        static let newChat = "me.wsen.minis.newChat"
-        static let voiceChat = "me.wsen.minis.voiceChat"
-        static let cameraChat = "me.wsen.minis.cameraChat"
+        static let newChat = "me.wsen.mulan2.newChat"
+        static let voiceChat = "me.wsen.mulan2.voiceChat"
+        static let cameraChat = "me.wsen.mulan2.cameraChat"
     }
 
     /// Run a Quick Action. Shared by the long-press menu and
-    /// `minis://action/<name>` ([T-deeplink-quick-action]), so both get the
+    /// `mulan2://action/<name>` ([T-deeplink-quick-action]), so both get the
     /// same cold-launch handling: `QuickActionWorkflow` holds the follow-up
     /// (voice / camera) until the new chat is on screen, and `newChatTrigger`
     /// is observed by ContentView both on change and on appear.
-    func perform(_ action: MinisQuickAction, source: String) {
+    func perform(_ action: Mulan2QuickAction, source: String) {
         logger.info("perform action=\(action.rawValue) source=\(source)")
         switch action {
         case .newChat:

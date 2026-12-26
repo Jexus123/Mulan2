@@ -267,7 +267,7 @@ extension AIChatViewModel {
             // already present on the ChatMessage are skipped.
             let rel = ref.relativePath as NSString
             liveCardMetas.append(AttachmentMeta(
-                path: "/var/minis/\((rel.deletingLastPathComponent as NSString).lastPathComponent)/\(rel.lastPathComponent)",
+                path: "/var/mulan2/\((rel.deletingLastPathComponent as NSString).lastPathComponent)/\(rel.lastPathComponent)",
                 size: Data(entry.text.utf8).count,
                 modified: Date(),
                 displayName: ref.originalFileName,
@@ -315,7 +315,7 @@ extension AIChatViewModel {
             let fileId = UUID().uuidString
             plan[id] = fileId
             metas.append(AttachmentMeta(
-                path: "/var/minis/\(PastePlaceholder.mediaSubdir)/\(fileId).txt",
+                path: "/var/mulan2/\(PastePlaceholder.mediaSubdir)/\(fileId).txt",
                 size: Data(entry.text.utf8).count,
                 modified: Date(),
                 displayName: PastePlaceholder.mediaRefFileName(for: id),
@@ -747,7 +747,7 @@ extension AIChatViewModel {
                 continue
             }
             try? fm.setAttributes([.creationDate: fileDate, .modificationDate: fileDate], ofItemAtPath: destURL.path)
-            let linuxPath = "/var/minis/attachments/uploads/\(safeName)"
+            let linuxPath = "/var/mulan2/attachments/uploads/\(safeName)"
             let meta = AttachmentMeta(path: linuxPath, size: fileSize, modified: fileDate)
             metas.append(meta)
             logger.info("📎[QUEUE-DRAIN]   saved \(safeName): \(fileSize) bytes → \(linuxPath)")
@@ -784,7 +784,7 @@ extension AIChatViewModel {
         if !metas.isEmpty {
             var xml = "<user-attached-files>\n"
             for meta in metas {
-                xml += "  <file path=\"\(meta.path)\" url=\"\(meta.minisURL)\" size=\"\(meta.size)\" modified=\"\(nowStr)\" />\n"
+                xml += "  <file path=\"\(meta.path)\" url=\"\(meta.mulan2URL)\" size=\"\(meta.size)\" modified=\"\(nowStr)\" />\n"
             }
             xml += "</user-attached-files>"
             parts.append(.text(xml))

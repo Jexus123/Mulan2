@@ -1,6 +1,6 @@
 //
 //  ContentView+Export.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, export: streams the selected sessions to JSON or plain text,
 //  zips them, and hands the file to ExportPreviewSheet.
@@ -31,7 +31,7 @@ extension ContentView {
 
             // Per-export workspace under tmp
             let tmpRoot = FileManager.default.temporaryDirectory
-                .appendingPathComponent("minis-export-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("mulan2-export-\(UUID().uuidString)", isDirectory: true)
             let workDir = tmpRoot.appendingPathComponent("payload", isDirectory: true)
             do {
                 try FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
@@ -46,7 +46,7 @@ extension ContentView {
                     .replacingOccurrences(of: "/", with: "-")
                     .replacingOccurrences(of: ":", with: "-")
             } else {
-                baseName = "minis-sessions-\(ids.count)"
+                baseName = "mulan2-sessions-\(ids.count)"
             }
             let payloadURL = workDir.appendingPathComponent("\(baseName).\(ext)")
 
@@ -333,7 +333,7 @@ extension ContentView {
                 done += 1
                 if msg.isToolResultOnly { continue }
 
-                let role = msg.role == .user ? "User" : "Minis"
+                let role = msg.role == .user ? "User" : "Mulan2"
                 let time = timeFmt.string(from: msg.createdAt)
                 var parts: [String] = []
                 for part in msg.parts {

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/OpenMinis/minis-rclone/backends"
+	_ "github.com/cedrickfavour2000-source/mulan2-rclone/backends"
 	"github.com/rclone/rclone/backend/webdav/api"
 	"golang.org/x/net/webdav"
 )

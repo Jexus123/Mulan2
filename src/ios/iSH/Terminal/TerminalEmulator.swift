@@ -1,6 +1,6 @@
 //
 //  TerminalEmulator.swift
-//  MinisApp
+//  Mulan2App
 //
 //  Core terminal emulator: connects ANSIParser → TerminalBuffer, handles all sequences
 //
@@ -64,8 +64,8 @@ final class TerminalEmulator: ObservableObject {
     /// Set by the view model that owns this emulator.
     var onResponse: ((Data) -> Void)?
 
-    /// Where an OSC 1337 `MinisOpenURL` link goes when set (main queue);
-    /// nil hands it to `MinisOpenURLBroker`, as the iOS terminal does.
+    /// Where an OSC 1337 `Mulan2OpenURL` link goes when set (main queue);
+    /// nil hands it to `Mulan2OpenURLBroker`, as the iOS terminal does.
     var onOpenURL: ((URL) -> Void)?
 
     // MARK: - Current SGR State
@@ -582,9 +582,9 @@ final class TerminalEmulator: ObservableObject {
             break
         case 2: // Set Window Title
             title = payload
-        case 1337: // iTerm2 proprietary — used by /usr/local/bin/minis-open
-            // Payload looks like `MinisOpenURL=https://example.com`. Forward
-            // the URL to MinisOpenURLBroker so the host can present the in-app
+        case 1337: // iTerm2 proprietary — used by /usr/local/bin/mulan2-open
+            // Payload looks like `Mulan2OpenURL=https://example.com`. Forward
+            // the URL to Mulan2OpenURLBroker so the host can present the in-app
             // WKWebView preview. ANSIParser already stripped the ESC]…BEL
             // envelope, so `payload` is just `key=value` here.
             handleITermOSC(payload: payload)
@@ -594,12 +594,12 @@ final class TerminalEmulator: ObservableObject {
     }
 
     private func handleITermOSC(payload: String) {
-        // Payload is `key=value` — we only recognise `MinisOpenURL=<url>`,
-        // emitted by `/usr/local/bin/minis-open` in the rootfs overlay, and
-        // its `--float` form `MinisOpenFloat=<url>` ([FEAT-261108-03]); the
+        // Payload is `key=value` — we only recognise `Mulan2OpenURL=<url>`,
+        // emitted by `/usr/local/bin/mulan2-open` in the rootfs overlay, and
+        // its `--float` form `Mulan2OpenFloat=<url>` ([FEAT-261108-03]); the
         // terminal belongs to no chat, so a floating request opens as usual.
         guard let eq = payload.firstIndex(of: "="),
-              payload[..<eq] == "MinisOpenURL" || payload[..<eq] == "MinisOpenFloat" else { return }
+              payload[..<eq] == "Mulan2OpenURL" || payload[..<eq] == "Mulan2OpenFloat" else { return }
         let urlString = String(payload[payload.index(after: eq)...])
         guard !urlString.isEmpty, let url = URL(string: urlString) else { return }
         // The native Mac terminal takes the URL itself (its tabs open web
@@ -613,8 +613,8 @@ final class TerminalEmulator: ObservableObject {
         // through a `Task { @MainActor }` keeps the compiler happy without
         // an explicit `DispatchQueue.main` dance.
         Task { @MainActor in
-            guard MinisOpenURLBroker.isSupportedScheme(url.scheme) else { return }
-            MinisOpenURLBroker.shared.offer(url)
+            guard Mulan2OpenURLBroker.isSupportedScheme(url.scheme) else { return }
+            Mulan2OpenURLBroker.shared.offer(url)
         }
     }
 

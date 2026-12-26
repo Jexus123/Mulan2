@@ -1,6 +1,6 @@
 //
 //  AIChatViewModel+ContextUsage.swift
-//  Minis - chat view model (Agent/Chat)
+//  Mulan2 - chat view model (Agent/Chat)
 //
 //  AIChatViewModel, context usage and model capabilities: session token
 //  totals, the composer's context-usage glow / hint (publishContextUsage and

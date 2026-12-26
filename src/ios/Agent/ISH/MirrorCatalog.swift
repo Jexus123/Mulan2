@@ -1,8 +1,8 @@
 //
 //  MirrorCatalog.swift
-//  MinisApp
+//  Mulan2App
 //
-//  The package mirrors Minis knows for Alpine APK, Python pip and Node.js npm.
+//  The package mirrors Mulan2 knows for Alpine APK, Python pip and Node.js npm.
 //  The speed test and its screens are Views/Rootfs/MirrorSpeedTestView.swift.
 //
 

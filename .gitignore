@@ -107,7 +107,7 @@ src/android/app/src/main/assets/bashism/
 
 # Xcode debugger state (breakpoints) — personal dev state, never track.
 # "**/" because a pattern with an inner slash is anchored to this directory
-# and never matched src/ios/Minis.xcodeproj/xcshareddata/xcdebugger/.
+# and never matched src/ios/Mulan2.xcodeproj/xcshareddata/xcdebugger/.
 **/xcshareddata/xcdebugger/
 
 # Python bytecode from the test/build scripts

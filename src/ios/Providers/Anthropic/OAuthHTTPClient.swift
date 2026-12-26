@@ -85,7 +85,7 @@ final class OAuthHTTPClient: HTTPClient {
         config.timeoutIntervalForRequest = anthropicRequestIdleTimeout
         config.protocolClasses = [OAuthURLProtocol.self]
         config.httpAdditionalHeaders = (config.httpAdditionalHeaders ?? [:]).merging(
-            ["X-Minis-OAuth-UUID": rid, NetworkSessionFactory.tagHeader: networkTag]) { _, new in new }
+            ["X-Mulan2-OAuth-UUID": rid, NetworkSessionFactory.tagHeader: networkTag]) { _, new in new }
         let session = URLSession(configuration: config)
         self.outerSession = session
         self.underlying = URLSessionHTTPClientAdapter(urlSession: session)
@@ -655,7 +655,7 @@ func makeInnerProtocolSession(delegate: URLSessionDelegate, tag: String) -> URLS
     config.timeoutIntervalForRequest = anthropicRequestIdleTimeout
     // [T-net-ios-phase3] The inner session does the real network I/O, so it is
     // the one that follows Settings > Network. The tag rides on the outer
-    // request (X-Minis-Net-Tag, set by the HTTP client) and is stripped in
+    // request (X-Mulan2-Net-Tag, set by the HTTP client) and is stripped in
     // startLoading before the request leaves; no tag = default route.
     // [FEAT-261107-08] Made by AnthropicSessionPool, once per pooled route
     // (or per request with reuse off); its delegate is the pool's task router.
@@ -711,8 +711,8 @@ private final class OAuthURLProtocol: URLProtocol, URLSessionDataDelegate {
         logger.info("[URLProtocol] Intercepted: \(mutable.httpMethod ?? "?") \(mutable.url?.absoluteString ?? "?")")
 
         // Look up the correct TokenBox for this request via the UUID header
-        let oauthUUID = mutable.value(forHTTPHeaderField: "X-Minis-OAuth-UUID") ?? ""
-        mutable.setValue(nil, forHTTPHeaderField: "X-Minis-OAuth-UUID")  // strip before sending
+        let oauthUUID = mutable.value(forHTTPHeaderField: "X-Mulan2-OAuth-UUID") ?? ""
+        mutable.setValue(nil, forHTTPHeaderField: "X-Mulan2-OAuth-UUID")  // strip before sending
 
         guard let tokenBox = TokenBoxRegistry.shared.box(for: oauthUUID) else {
             logger.error("[URLProtocol] No TokenBox found for UUID \(oauthUUID)")
@@ -749,10 +749,10 @@ private final class OAuthURLProtocol: URLProtocol, URLSessionDataDelegate {
         // [FIX-261110-02] Order and set follow Claude Code 2.1.321 (CLIProxyAPI
         // b4e7dbd2, measured native captures): context-management precedes
         // prompt-caching-scope, thinking-token-count is sent on every request
-        // except the max_tokens=1 quota probe (Minis sends none of those) and
+        // except the max_tokens=1 quota probe (Mulan2 sends none of those) and
         // sits ahead of effort, and extended-cache-ttl stays last. The
         // feature-gated betas (per-turn-control, timing, message-threads,
-        // mid-conversation-*, advisor-tool, …) are not added: Minis never sends
+        // mid-conversation-*, advisor-tool, …) are not added: Mulan2 never sends
         // the body fields that make the real CLI send them.
         let mimicryBetas = [
             "claude-code-20250219",
@@ -1190,8 +1190,8 @@ enum RequestBodyPatcher {
 
     /// [T-anthropic-toolimages-cross-request] Header the request token travels
     /// on. Stripped before the request leaves the device, the same way
-    /// `X-Minis-OAuth-UUID` is.
-    static let requestTokenHeader = "X-Minis-Request-Token"
+    /// `X-Mulan2-OAuth-UUID` is.
+    static let requestTokenHeader = "X-Mulan2-Request-Token"
 
     private static let tokenLock = NSLock()
     private static var _pendingRequestToken: String?

@@ -28,7 +28,7 @@ final class ConfigRegistry {
     private var collections: [String: ConfigCollection] = [:]
     private var didRegisterBuiltins = false
 
-    /// Idempotent. Called from `MinisApp.onAppear`. Splitting initial
+    /// Idempotent. Called from `Mulan2App.onAppear`. Splitting initial
     /// load from the singleton init avoids touching managers (whose
     /// own init may have side effects) before the app is ready.
     func registerBuiltinsIfNeeded() {
@@ -52,7 +52,7 @@ final class ConfigRegistry {
         if let f = fields[path] { return f }
         guard let (base, id, leaf) = Self.splitCollectionPath(path),
               let coll = collections[base] else { return nil }
-        // [T-config-path-dotted-id] OpenMinis#390. Match by LEAF, not by the
+        // [T-config-path-dotted-id] Mulan2#390. Match by LEAF, not by the
         // whole path. The collection builds its canonical path from its own
         // spelling of the id (an alias such as subagents' `general`, or the
         // pre-#390 `~d`-escaped model id), which the caller's spelling need not
@@ -61,7 +61,7 @@ final class ConfigRegistry {
         return coll.fields(for: id).first { Self.leaf(of: $0.path) == leaf }
     }
 
-    /// [T-config-path-dotted-id] OpenMinis#390. Split a collection child path
+    /// [T-config-path-dotted-id] Mulan2#390. Split a collection child path
     /// into (base, id, leaf): the topic runs to the FIRST dot, the field starts
     /// after the LAST dot, and everything in between is the entry id — dots and
     /// slashes included.
@@ -94,7 +94,7 @@ final class ConfigRegistry {
         return String(path[path.index(after: last)...])
     }
 
-    /// [T-config-path-dotted-id] OpenMinis#390. The `reason` for an
+    /// [T-config-path-dotted-id] Mulan2#390. The `reason` for an
     /// `unknown_path` answer, saying which part was wrong and how to find the
     /// right one. The error code stays `unknown_path`; only the text changes.
     /// Keep the wording in step with Android `ConfigRegistry.explainUnknownPath`.
@@ -103,7 +103,7 @@ final class ConfigRegistry {
         let topicKnown = collections[base] != nil
             || fields.values.contains { $0.access != .hidden && ($0.path == base || $0.path.hasPrefix(base + ".")) }
         guard !base.isEmpty, topicKnown else {
-            return "No topic '\(base)'. Run `minis-config list-topics`."
+            return "No topic '\(base)'. Run `mulan2-config list-topics`."
         }
         guard let coll = collections[base],
               let dot = path.firstIndex(of: ".") else {
@@ -129,7 +129,7 @@ final class ConfigRegistry {
     }
 
     nonisolated private static func noEntryReason(base: String, id: String) -> String {
-        "No entry '\(id)' under '\(base)'. Run `minis-config get \(base)` and use an entry_id verbatim — ids may contain dots and slashes, no escaping needed: \(base).<entry_id>.<field>."
+        "No entry '\(id)' under '\(base)'. Run `mulan2-config get \(base)` and use an entry_id verbatim — ids may contain dots and slashes, no escaping needed: \(base).<entry_id>.<field>."
     }
 
     func collection(basePath: String) -> ConfigCollection? {
@@ -152,7 +152,7 @@ final class ConfigRegistry {
     }
 
     /// All registered top-level field paths (excluding hidden), used by
-    /// `minis-config list-all` and the `--help` topic enumerator.
+    /// `mulan2-config list-all` and the `--help` topic enumerator.
     func allVisibleFieldPaths() -> [String] {
         fields.values
             .filter { $0.access != .hidden }

@@ -1,6 +1,6 @@
 //
 //  UIViewHelpers.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  UIView helper: the nearest view controller in the responder chain (private
 //  to this file).

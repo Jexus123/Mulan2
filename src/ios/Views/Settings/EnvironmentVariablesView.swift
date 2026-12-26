@@ -23,12 +23,12 @@ struct EnvironmentVariablesView: View {
     /// any) and whether to call out its "Enabled" switch (it is off).
     @State private var deepLinkValue: String?
     @State private var highlightEnabledFor: String?
-    /// [OpenMinis/OpenMinis#548] Import: the parsed rows shown in the preview,
+    /// [cedrickfavour2000-source/Mulan2#548] Import: the parsed rows shown in the preview,
     /// the file picker, and the message after a failed parse or an import.
     @State private var importPreview: ImportPreviewData?
     @State private var showingImportFile = false
     @State private var importMessage: String?
-    /// [OpenMinis/OpenMinis#548] Export sheet (import-spec §8).
+    /// [cedrickfavour2000-source/Mulan2#548] Export sheet (import-spec §8).
     @State private var showingExport = false
 
     private var filteredEntries: [EnvVarEntry] {
@@ -85,7 +85,7 @@ struct EnvironmentVariablesView: View {
                 }
                 .disabled(store.waitingForProtectedData)
             }
-            // [OpenMinis/OpenMinis#548] Import from the clipboard or a file
+            // [cedrickfavour2000-source/Mulan2#548] Import from the clipboard or a file
             // (.env or JSON); both open the preview, nothing is written first.
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -104,7 +104,7 @@ struct EnvironmentVariablesView: View {
                 }
                 .disabled(store.waitingForProtectedData)
             }
-            // [OpenMinis/OpenMinis#548] Export: template / base64 / plain,
+            // [cedrickfavour2000-source/Mulan2#548] Export: template / base64 / plain,
             // to the save panel or the clipboard (EnvVarExportSheet).
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -525,7 +525,7 @@ private struct EnvVarBadge: View {
 }
 
 
-// MARK: - Import [OpenMinis/OpenMinis#548]
+// MARK: - Import [cedrickfavour2000-source/Mulan2#548]
 
 /// The rows of one import and the stored values of the keys they share with
 /// the list (read once, for the preview's conflict view).
@@ -595,7 +595,7 @@ extension EnvironmentVariablesView {
     }
 }
 
-// MARK: - Export [OpenMinis/OpenMinis#548]
+// MARK: - Export [cedrickfavour2000-source/Mulan2#548]
 
 /// The export sheet (import-spec §8): pick template / base64 (default) /
 /// plain, see how many variables go out, then save to a file through the
@@ -694,7 +694,7 @@ private struct EnvVarExportSheet: View {
         case .template:
             return AppLocalized("Names and notes only, no values. Nothing secret leaves the device.", comment: "Env var export mode footer")
         case .base64:
-            return AppLocalized("Every value base64-encoded, so line breaks and spaces survive a move to another Minis. Encoded, not encrypted.", comment: "Env var export mode footer")
+            return AppLocalized("Every value base64-encoded, so line breaks and spaces survive a move to another Mulan2. Encoded, not encrypted.", comment: "Env var export mode footer")
         case .plain:
             return AppLocalized("Simple values as plain text for docker, dotenv or source; values with spaces, line breaks or symbols stay base64-encoded.", comment: "Env var export mode footer")
         }

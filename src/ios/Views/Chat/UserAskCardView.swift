@@ -1,6 +1,6 @@
 //
 //  UserAskCardView.swift
-//  Minis
+//  Mulan2
 //
 //  [T-user-ask] The user_ask card in the chat. Same family as the sub-agent
 //  card (HelperBlockView: 12pt continuous corners, tinted fill, 0.8pt tinted
@@ -42,7 +42,7 @@ private enum UserAskTint {
 
 // MARK: - Typography
 
-// Kept byte-identical with MinisTests/Standalone/UserAskTypographyTests.swift.
+// Kept byte-identical with Mulan2Tests/Standalone/UserAskTypographyTests.swift.
 // BEGIN UserAskTypography
 /// [T-user-ask-font-scale] Every text size on the user_ask card, derived from
 /// the chat body size - FontSettings.scaledMessage(bodyReference), the same
@@ -975,7 +975,7 @@ private struct UserAskResolvedCard: View {
     private static func shortStatus(_ s: UserAskResultStatus) -> String {
         switch s {
         case .answered, .other: return AppLocalized("Answered")
-        case .delegated: return AppLocalized("Left to Minis")
+        case .delegated: return AppLocalized("Left to Mulan2")
         case .approved: return AppLocalized("Allowed once")
         case .denied: return AppLocalized("Cancelled")
         case .timeout: return AppLocalized("Timed out")
@@ -985,7 +985,7 @@ private struct UserAskResolvedCard: View {
     }
 
     /// One line of what the user actually said, question by question: the
-    /// chosen labels or typed text; "Left to Minis" when delegated; a cancel
+    /// chosen labels or typed text; "Left to Mulan2" when delegated; a cancel
     /// reason for a confirm.
     private var digest: String {
         // [T-in-chat-search] Shared with the search (ChatSearchDisplayText).
@@ -1308,7 +1308,7 @@ enum UserAskSummary {
         let given = answer.filter { !$0.isEmpty }.joined(separator: ", ")
         switch status {
         case .answered, .other: return (given.isEmpty ? AppLocalized("Answered") : given, false)
-        case .delegated: return (AppLocalized("Left to Minis"), false)
+        case .delegated: return (AppLocalized("Left to Mulan2"), false)
         case .approved: return (AppLocalized("Allow"), false)
         case .denied: return (AppLocalized("Cancel"), true)
         case .timeout: return (AppLocalized("Timed out"), true)

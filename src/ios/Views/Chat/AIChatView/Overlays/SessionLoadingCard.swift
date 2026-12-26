@@ -1,6 +1,6 @@
 //
 //  SessionLoadingCard.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  LoadingDotsView (the three-dot loading indicator used across the session
 //  entry path) and SessionLoadingCard (shown while a session's messages load).

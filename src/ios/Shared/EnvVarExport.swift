@@ -1,15 +1,15 @@
 import Foundation
 
-// [OpenMinis/OpenMinis#548] Environment variable export, per
+// [cedrickfavour2000-source/Mulan2#548] Environment variable export, per
 // src/shared/envvars/import-spec.md §8 (and §2 for the base64 prefix).
 //
 // Pure text building: no UI, no store, no file I/O. The caller reads the
 // values from EnvVarStore (Keychain) and hands the text straight to the
 // system save panel or the clipboard - it is never written into the app
 // container, where the agent's shell could read it. There is no CLI export
-// and never will be (minis-config output goes into the model context).
+// and never will be (mulan2-config output goes into the model context).
 //
-// MinisTests/Standalone/EnvVarExportTests.swift compiles this file on its own
+// Mulan2Tests/Standalone/EnvVarExportTests.swift compiles this file on its own
 // against src/shared/envvars/export-cases.json.
 
 enum EnvVarExport {
@@ -50,7 +50,7 @@ enum EnvVarExport {
     /// `# <note>` line and its `KEY=...` line; lines joined with "\n" and a
     /// single trailing newline.
     static func render(_ entries: [Entry], mode: ExportMode) -> String {
-        var lines = ["# minis-env-export v1 values=\(mode.headerValue)"]
+        var lines = ["# mulan2-env-export v1 values=\(mode.headerValue)"]
         for entry in entries {
             let note = singleLineNote(entry.note)
             if !note.isEmpty { lines.append("# \(note)") }
@@ -113,6 +113,6 @@ enum EnvVarExport {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyyMMdd-HHmm"
         let suffix = mode == .template ? "-template" : ""
-        return "minis-env-\(f.string(from: date))\(suffix).env"
+        return "mulan2-env-\(f.string(from: date))\(suffix).env"
     }
 }

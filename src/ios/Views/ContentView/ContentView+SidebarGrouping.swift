@@ -1,6 +1,6 @@
 //
 //  ContentView+SidebarGrouping.swift
-//  Minis - home screen (session list, navigation, settings entry)
+//  Mulan2 - home screen (session list, navigation, settings entry)
 //
 //  ContentView, sidebar grouping: filtering and grouping sessions into
 //  Pinned / date buckets / folder sections, projected to `[SidebarGroup]` so

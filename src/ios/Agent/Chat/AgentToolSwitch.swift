@@ -13,7 +13,7 @@ import Foundation
 // [T-sub-agents-v1] The agents switch is OWNED BY the Sub Agents page, which is
 // where its definitions live; this page shows Browser Use alone and does not
 // cross-reference it. The storage key is unchanged, so the two bypass guards
-// that read it directly (minis-scheduled child-of-current, and the dispatcher's
+// that read it directly (mulan2-scheduled child-of-current, and the dispatcher's
 // refusal of a stale subagent_task call) follow automatically.
 //
 // Every other registered tool (shell_execute, file_read/write/edit,
@@ -24,7 +24,7 @@ import Foundation
 // Off means removed, not refused: `makeAgentTools()` leaves the definition
 // out of the schema and the system prompt drops the sentences that
 // advertise it, so the model never learns the tool exists. The dispatcher
-// and the `minis-browser-use` CLI bridge keep a belt-and-braces refusal for
+// and the `mulan2-browser-use` CLI bridge keep a belt-and-braces refusal for
 // a request built before the switch flipped. A helper (child agent) obeys
 // the same switches — delegation passed its own gate, but a switch can flip
 // mid-run and the child's next turn must honour it (T-tools-master-switch).

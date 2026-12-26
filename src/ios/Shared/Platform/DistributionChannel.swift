@@ -1,7 +1,7 @@
 import Foundation
 
-/// [FIX-261106-07] Where this copy of Minis came from, for Settings > About
-/// and bug reports (MinisTests/Standalone/DistributionChannelTests.swift).
+/// [FIX-261106-07] Where this copy of Mulan2 came from, for Settings > About
+/// and bug reports (Mulan2Tests/Standalone/DistributionChannelTests.swift).
 ///
 /// The usual test: a TestFlight build carries an App Store receipt named
 /// `sandboxReceipt`, an App Store build one named `receipt`; a build

@@ -1,6 +1,6 @@
 //
 //  WebViewPlacement.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
 //  [FEAT-261108-05] The one owner that decides which container a WKWebView
 //  sits in, and the only place that moves it.
@@ -816,7 +816,7 @@ final class WebViewPlacement {
 /// or user agent) without a retain cycle.
 final class HeadlessPermissionReporter: NSObject, WKScriptMessageHandler {
     static let shared = HeadlessPermissionReporter()
-    static let handlerName = "minisHeadlessPermission"
+    static let handlerName = "mulan2HeadlessPermission"
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// [FIX-261106-05] Restore decisions that the restore page promises, as pure
-/// logic (MinisTests/Standalone/BackupRestoreRulesTests.swift). Lives in
+/// logic (Mulan2Tests/Standalone/BackupRestoreRulesTests.swift). Lives in
 /// Shared/Platform, a synchronized folder of both app targets, so no project
 /// file change is needed; the importer that uses it is in Agent/Backup.
 ///

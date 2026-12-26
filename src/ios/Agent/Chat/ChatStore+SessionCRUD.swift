@@ -1,6 +1,6 @@
 //
 //  ChatStore+SessionCRUD.swift
-//  Minis - chat persistence (Agent/Chat)
+//  Mulan2 - chat persistence (Agent/Chat)
 //
 //  ChatStore, creating sessions and the part_flags bitmask (what a message
 //  contains) that list previews are computed from.

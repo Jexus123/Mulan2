@@ -75,7 +75,7 @@ struct CrashDiagnosticsView: View {
         }
     }
 
-    /// [FEAT-261107-03] For a crash investigation (INV-261107-03): run Minis
+    /// [FEAT-261107-03] For a crash investigation (INV-261107-03): run Mulan2
     /// without its local shell to see whether a crash still happens.
     @ViewBuilder
     private var shellRuntimeSection: some View {
@@ -88,7 +88,7 @@ struct CrashDiagnosticsView: View {
         } header: {
             Text("Advanced")
         } footer: {
-            Text("For crash testing only. When on, Minis does not start its local shell the next time it opens. Chats still work, but shell commands, the terminal and anything else that runs in the shell report that this switch is on. Restart Minis after changing it.")
+            Text("For crash testing only. When on, Mulan2 does not start its local shell the next time it opens. Chats still work, but shell commands, the terminal and anything else that runs in the shell report that this switch is on. Restart Mulan2 after changing it.")
         }
         // [FEAT-261107-04] The read-only guard pages, on by default.
         Section {
@@ -96,10 +96,10 @@ struct CrashDiagnosticsView: View {
             // [FEAT-261107-07] Off automatically for this run (the user's
             // switch is left as it is; it still wins when it is off).
             if CrashSignalHandler.guardPagesMode() == 2 && !guardPagesOff {
-                Label("Turned off automatically: Minis crashed on a guard page", systemImage: "exclamationmark.triangle")
+                Label("Turned off automatically: Mulan2 crashed on a guard page", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
                 if guardAutoOffCleared {
-                    Text("Guard pages turn back on the next time Minis opens.")
+                    Text("Guard pages turn back on the next time Mulan2 opens.")
                         .foregroundStyle(.secondary)
                 } else {
                     Button("Turn Guard Pages Back On") {
@@ -109,7 +109,7 @@ struct CrashDiagnosticsView: View {
                 }
             }
         } footer: {
-            Text("On by default. A few read-only pages in Minis's memory stop a stray write the moment it happens and record which code made it, so a crash report names the culprit. If Minis keeps crashing right after it opens, turn this off and restart Minis.")
+            Text("On by default. A few read-only pages in Mulan2's memory stop a stray write the moment it happens and record which code made it, so a crash report names the culprit. If Mulan2 keeps crashing right after it opens, turn this off and restart Mulan2.")
         }
     }
 
@@ -183,7 +183,7 @@ private struct CrashDiagnosticsShareSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> UIActivityViewController {
         // [T-share-sheet-uti] Same sanitising as the log share sheet.
-        UIActivityViewController(activityItems: [MinisShareSheet.sanitizedShareURL(url) ?? url], applicationActivities: nil)
+        UIActivityViewController(activityItems: [Mulan2ShareSheet.sanitizedShareURL(url) ?? url], applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }

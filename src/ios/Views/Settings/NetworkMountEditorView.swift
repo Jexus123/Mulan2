@@ -1,6 +1,6 @@
 //
 //  NetworkMountEditorView.swift
-//  Minis - network mounts (Settings › Mounted Folders)
+//  Mulan2 - network mounts (Settings › Mounted Folders)
 //
 //  Add or edit a network disk: server type and connection fields (the same
 //  catalog backup servers use), the folder to show, Test Connection, and
@@ -167,7 +167,7 @@ struct NetworkMountEditorView: View {
             Text(AppLocalized("Name"))
         } footer: {
             Text(String(format: AppLocalized("Appears in the terminal and to the assistant as %@. Letters, numbers, - and _."),
-                        "/var/minis/mounts/\(name.isEmpty ? "…" : name)"))
+                        "/var/mulan2/mounts/\(name.isEmpty ? "…" : name)"))
         }
     }
 
@@ -506,7 +506,7 @@ struct NetworkMountEditorView: View {
         case "auth": return AppLocalized("The server rejected the user name or password.")
         case "refused": return AppLocalized("The server refused the connection. Check the address and port.")
         case "connect":
-            return AppLocalized("The server can't be reached. Check the address, that you're on the same network, and that Minis may access the local network (Settings › Privacy & Security › Local Network).")
+            return AppLocalized("The server can't be reached. Check the address, that you're on the same network, and that Mulan2 may access the local network (Settings › Privacy & Security › Local Network).")
         case "timeout": return AppLocalized("The server didn't answer in time.")
         case "not-found": return AppLocalized("That folder doesn't exist on the server.")
         // [T-netmount-403-per-path] Logged in, but this folder is off limits.

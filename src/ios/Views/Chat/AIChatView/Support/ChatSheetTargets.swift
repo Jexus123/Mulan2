@@ -1,8 +1,8 @@
 //
 //  ChatSheetTargets.swift
-//  Minis - chat page (AIChatView)
+//  Mulan2 - chat page (AIChatView)
 //
-//  Sheet items for the downloads panel: MinisFolderBrowseTarget (open the file
+//  Sheet items for the downloads panel: Mulan2FolderBrowseTarget (open the file
 //  browser at a folder) and DownloadLocateTarget (highlight a downloaded file).
 //
 //  Map of the AIChatView files: AIChatView/AIChatView.swift.
@@ -22,7 +22,7 @@ import WebKit
 /// [T-browser-download-ux-v2] Sheet item for "Show in Files" from the
 /// downloads panel: opens the file browser rooted at the session workspace
 /// and highlights this filename.
-struct MinisFolderBrowseTarget: Identifiable {
+struct Mulan2FolderBrowseTarget: Identifiable {
     let root: URL
     let folder: URL
     let label: String
