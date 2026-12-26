@@ -1,0 +1,47 @@
+name: checks
+
+# Linux-runnable guards only. The iOS and Android builds need macOS/Xcode and
+# the Android SDK/NDK respectively, so they are not covered here; these steps
+# are the checks that used to be manual-only, and the allowlist drift they
+# caught (see the commit that added this file) is what motivated them.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # iOS standalone-test data guard and the AF_NETLINK stub guard.
+      # These gate scripts/ios-unit-tests.sh on a Mac.
+      - name: Static check (tests must not reach real app data)
+        run: python3 scripts/ios-unit-tests/static_check.py
+
+      - name: Netlink stub guard
+        run: python3 scripts/ios-unit-tests/netlink_stub_guard.py
+
+      - name: Compile helper scripts
+        run: python3 -m py_compile scripts/*.py scripts/ios-unit-tests/*.py
+
+      - name: Shell syntax
+        run: bash -n deps/*.sh scripts/*.sh
+
+      # stdlib-unittest suites for the shipped minis-mcp-cli package.
+      # test_call_timeout.py and test_first_start_timeout.py target the
+      # Windows copy (src/windows/...), which is not in this repository,
+      # so they are intentionally not run here.
+      - name: minis-mcp-cli tests
+        working-directory: scripts/tests/minis-mcp-cli
+        run: |
+          python3 -m pip install --quiet httpx
+          for t in test_call_args.py test_http_reinit.py test_httpx_late_install.py test_pool_stdio_cap.py test_startup_timeout.py; do
+            echo "== $t"
+            python3 "$t"
+          done
