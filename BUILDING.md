@@ -313,7 +313,15 @@ from the customization file; see [Build-time customization](#build-time-customiz
 
 ## Licensing note
 
-Mulan2 is **GPLv3** because it links iSH (GPLv3) and PRoot (GPLv2). If you
-change how the native dependencies are built, keep FFmpeg on its LGPL
-configuration and preserve the vendored `LICENSE` files. See
-[LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Code authored for the Mulan2 fork is **MIT-licensed** (see [LICENSE](LICENSE)).
+Mulan2 is a fork of OpenMinis: upstream code remains GPL-3.0 (full text in
+[LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)), and the app links/builds
+GPL/LGPL components — iSH (GPL-3.0), PRoot and its loaders (GPL-2.0), BusyBox
+in the Alpine rootfs (GPL-2.0), and FFmpeg/LAME/talloc (LGPL). Those
+components keep their own licences and notices; see
+[LICENSING.md](LICENSING.md) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+If you change how the native dependencies are built, keep FFmpeg on its LGPL
+configuration (no `--enable-gpl`/`--enable-nonfree`) and preserve every
+vendored `LICENSE`/`COPYING` file. The full app is intentionally kept
+complete — no sandbox, media, or networking component has been removed for
+licensing reasons.

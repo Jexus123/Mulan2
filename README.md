@@ -1,1 +1,207 @@
-like this like that via front and back 
+# Mulan2
+
+**Mulan2** is a private fork. Code authored for this fork is MIT-licensed (see [LICENSE](LICENSE)); upstream OpenMinis code and third-party components remain under their own licences, with all notices preserved. See [LICENSING.md](LICENSING.md) for the full audit.
+
+[![License: MIT (Mulan2 fork code)](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android-lightgrey.svg)](#beta-programme)
+
+**Your private, on-device AI agent.**
+
+Mulan2 brings leading models — Claude, GPT, Gemini and more — into a native
+mobile experience, and gives them a real computer to work with: a full Linux
+shell running on your device, browser automation, extensible skills, persistent
+memory, and deep system integration.
+
+Mulan2's own fork code is MIT-licensed. Upstream OpenMinis code remains GPL-3.0 and bundled third-party components keep their own licences; see [License](#license) below and [LICENSING.md](LICENSING.md). Nothing in the app has been removed — the full iOS and Android apps are kept complete.
+
+**We believe that in the age of AI, technical design and code are no longer
+where a product's advantage lies. The best agent emerges from a tight feedback
+loop with the people who use it — their expectations and their reports are
+what converge on the product.**
+
+<a href="https://apps.apple.com/app/id6759188481">
+  <img alt="Download on the App Store" height="48" src="assets/badge-appstore.svg" />
+</a>
+&nbsp;
+<a href="https://github.com/cedrickfavour2000-source/Mulan2/releases">
+  <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
+</a>
+
+![Mulan2 on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
+
+---
+
+## What it does
+
+| | |
+|---|---|
+| **Bring your own model** | Claude, GPT, Gemini and other providers, via your own API keys or account sign-in. |
+| **A real Linux shell** | A sandboxed Alpine Linux environment runs on-device — the agent can install packages, run scripts, and work with real files. |
+| **Device integration** | Health, Calendar, Reminders, Contacts, HomeKit, Bluetooth, Clipboard, Media, Alarms and more, exposed to the agent as tools. |
+| **Browser automation** | The agent can browse and interact with the web on your behalf. |
+| **Skills & memory** | Extensible skills plus persistent memory across sessions. |
+| **Workspaces** | Organise work into separate contexts, addressable via `mulan2://workspace/`. |
+| **Native offloads** | Heavy or platform-specific work is handed to native code instead of the sandbox. |
+
+---
+
+## What you can do with Mulan2
+
+A few things people actually use it for:
+
+- **Photograph a meal, log the nutrition** — Mulan2 identifies the dishes, estimates
+  calories and macros, and writes them to Apple Health.
+- **Wake up to your timeline** — Shortcuts triggers Mulan2 to fetch your X timeline,
+  summarise it, synthesise speech, and play it as your alarm.
+- **Turn group chatter into tasks** — pull messages from a Telegram group, extract
+  bugs and action items, deduplicate them, and file them into Apple Reminders.
+- **Mount your Obsidian vault** — research, clean up and write Markdown notes back
+  into the vault as a normal workspace.
+- **Share anything into a calendar event** — send a page or message to Mulan2 via the
+  iOS Share Sheet and it creates the event, time and place included.
+
+## Skills
+
+A **skill** is a folder with a `SKILL.md` file — instructions, and optionally scripts,
+references and assets — that the agent loads on demand when a request matches it.
+Metadata stays in context for triggering; the body and bundled resources load only
+when the skill is actually used.
+
+Mulan2 keeps the Mulan2 tool system, but it does not require skills written specifically
+for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run in
+Mulan2 as-is.** Skills that have been adapted to Mulan2 tools simply run better —
+they can reach the Linux shell, device integrations and native offloads directly.
+
+## Beta programme
+
+App Store releases can lag behind: every update waits on review, and we hold
+builds back when stability warrants it. The TestFlight build is where fixes
+and new features land first.
+
+**→ [Join the TestFlight beta](https://testflight.apple.com/join/3BdkA5c3)**
+
+On Android, the [releases page](https://github.com/cedrickfavour2000-source/Mulan2/releases)
+always carries the latest APK.
+
+---
+
+## Building from source
+
+Mulan2 ships a Linux sandbox inside the app, so the native dependencies (iSH on
+iOS, PRoot on Android, FFmpeg, LAME, rclone) and the Alpine rootfs are **built
+from source** rather than committed as binaries.
+
+**→ See [BUILDING.md](BUILDING.md) for the full first-build guide.**
+
+The short version:
+
+```sh
+git clone --recurse-submodules https://github.com/cedrickfavour2000-source/Mulan2.git
+cd Mulan2
+
+# iOS  — needs Go 1.25+ and Xcode's Metal Toolchain
+#        (xcodebuild -downloadComponent MetalToolchain)
+#        order matters: FFmpeg links against LAME
+./deps/build_lame.sh && ./deps/build_ffmpeg.sh
+./deps/build_ish.sh && ./deps/prepare_alpine_rootfs.sh
+./deps/build_rclone_ios.sh
+open src/ios/Mulan2.xcodeproj
+
+# Android — needs NDK r28+, Go 1.25+ and gomobile
+./deps/build_proot.sh && ./scripts/prepare_android_sandbox.sh
+./deps/build_rclone_android.sh
+mkdir -p src/android/app/libs && cp deps/build/rclone/rclone.aar src/android/app/libs/
+cd src/android && ./gradlew :app:assembleDebug
+git remote add upstream https://github.com/OpenMinis/OpenMinis.git
+```
+
+`BUILDING.md` covers the toolchain requirements per platform, the build-time
+customization templates, and a troubleshooting section for the failure modes
+you are most likely to hit.
+
+---
+
+## Repository layout
+
+```
+src/ios/          iOS app (Swift / SwiftUI) + share, widget and file-provider extensions
+src/android/      Android app (Kotlin / Compose) + JNI native code
+src/shared/       Assets shared by both platforms
+deps/             Native dependency build scripts and vendored sources
+docs/specs/       Architecture and interface specifications
+scripts/          Rootfs preparation and developer tooling
+```
+
+---
+
+## Acknowledgements
+
+Mulan2 stands on a great deal of open-source work. Our thanks to the
+maintainers of these projects — the full inventory, with versions and license
+terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+**The sandbox** — the heart of the product:
+
+- **[iSH](https://github.com/ish-app/ish)** (GPLv3) — Linux usermode emulation on
+  iOS. We run [an ARM64 fork](https://github.com/OpenMinis/ish-arm64).
+- **[PRoot](https://github.com/termux/proot)** (GPLv2) — user-space chroot for the
+  Android sandbox, via [our fork](https://github.com/OpenMinis/proot);
+  **[talloc](https://talloc.samba.org)** (LGPLv3+) underpins it.
+- **[Alpine Linux](https://alpinelinux.org)** — the minirootfs the sandbox boots.
+
+**Media & text** — [FFmpeg](https://ffmpeg.org) (LGPL-2.1+),
+[LAME](https://lame.sourceforge.io) (LGPL), [cppjieba](https://github.com/yanyiwu/cppjieba) (MIT),
+[KaTeX](https://katex.org) (MIT).
+
+**iOS** — [SwiftAnthropic](https://github.com/jamesrochabrun/SwiftAnthropic),
+[SwiftMath](https://github.com/mgriebling/SwiftMath),
+[RealTimeCutVADLibrary](https://github.com/helloooideeeeea/RealTimeCutVADLibrary) (all MIT),
+[swift-cmark](https://github.com/swiftlang/swift-cmark) (BSD-2-Clause), and the
+Apple / Swift Server Workgroup packages (Apache-2.0).
+
+**Android** — [AndroidX & Jetpack Compose](https://developer.android.com/jetpack),
+[OkHttp](https://square.github.io/okhttp/), [Coil](https://coil-kt.github.io/coil/),
+[kotlinx](https://github.com/Kotlin) serialization & coroutines,
+[multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer),
+[Reorderable](https://github.com/Calvin-LL/Reorderable), [ACRA](https://github.com/ACRA/acra)
+(all Apache-2.0), and [Shizuku](https://github.com/RikkaApps/Shizuku-API) (MIT).
+
+---
+
+## License
+
+Code written for the Mulan2 fork is licensed under the **[MIT License](LICENSE)**,
+Copyright (c) 2026 Fedrick Uchechukwu Favour.
+
+Mulan2 is a fork of [OpenMinis](https://github.com/OpenMinis/OpenMinis). The
+upstream OpenMinis code remains under GPL-3.0 — the full upstream text is kept
+at [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt) — and a LICENSE file alone
+cannot relicense other authors' GPL code. Bundled third-party components keep
+their own licences (iSH GPL-3.0, PRoot GPL-2.0, FFmpeg/LAME/talloc LGPL,
+rclone MIT with MPL/LGPL Go dependencies, Apache-2.0/BSD/MIT libraries, and
+the Alpine/BusyBox packages in the sandbox rootfs).
+
+The complete inventory, what is already MIT-compatible, and exactly what a
+fully-MIT distribution would additionally require are in
+[LICENSING.md](LICENSING.md) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+All upstream and third-party notices are preserved in this repository.
+
+---
+
+## Community
+
+- **Telegram**: [Join the group](https://t.me/+2NzhOJuzRyI1YmM1)
+- **Issues**: Bug reports, feature requests and discussion via
+  [GitHub Issues](https://github.com/cedrickfavour2000-source/Mulan2/issues)
+
+Mulan2 is a private fork. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Installed identifiers
+
+The fork's installed identifiers were renamed with the product name: the iOS
+bundle/application-group/iCloud identifiers (`com.mulan2.app`,
+`group.com.mulan2.app`, `iCloud.com.mulan2.app`), the Android namespace and
+`applicationId` (`com.mulan2.app`), Xcode targets/schemes (`Mulan2`,
+`Mulan2Share`, `Mulan2FileProvider`, tests), the `mulan2://` URL scheme, and
+`/var/mulan2` workspace paths. Existing installs or data under the old
+identifiers are not migrated automatically.

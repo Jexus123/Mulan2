@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Mulan2, a private GPL-3.0 fork.
+Thanks for your interest in Mulan2, a private fork. Code authored for this fork is MIT-licensed; upstream and third-party code keeps its own licences (see [LICENSING.md](LICENSING.md)).
 
 ## Pull requests
 
@@ -30,8 +30,13 @@ The more of this you can give us, the faster it gets fixed:
 
 ## Using the source
 
-The code is GPLv3. You are free to fork it, modify it and run your own build —
-see [BUILDING.md](BUILDING.md). The licence obliges you to publish the source
-of anything you distribute, and to keep it under GPLv3.
+Code authored for this fork is MIT-licensed (see [LICENSE](LICENSE)) — you are
+free to fork it, modify it and run your own build; see [BUILDING.md](BUILDING.md).
+Upstream OpenMinis code remains GPL-3.0 and bundled third-party components keep
+their own licences, so anything you distribute that includes them must still
+comply with those licences (for GPL components, including keeping them under
+GPL and providing their source). The full picture is in
+[LICENSING.md](LICENSING.md), [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt), and
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 Changes made in this fork are kept here; licence notices must be preserved.
