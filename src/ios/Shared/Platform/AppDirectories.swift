@@ -36,4 +36,15 @@ enum AppDirectories {
         return url
         #endif
     }
+
+    /// Non-optional app-group container for call sites that must produce a
+    /// URL unconditionally (the FileProvider roots, the launch migration).
+    /// When the group container is unavailable — e.g. a dev/simulator build
+    /// without the app-group entitlement, where `containerURL(...)` returns
+    /// nil — falls back to the app's own Application Support directory so
+    /// launch cannot crash on a force-unwrap. Entitled builds return the
+    /// real group container, unchanged.
+    static func appGroupContainerOrFallback(_ groupID: String) -> URL {
+        appGroupContainer(groupID) ?? applicationSupport
+    }
 }

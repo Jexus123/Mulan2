@@ -13,9 +13,15 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
 
     /// Root directory for all FileProvider-visible files in the App Group container.
     static var providerRoot: URL {
+        // Fall back to this extension's own Application Support when the
+        // group container is unavailable (build without the app-group
+        // entitlement): entitled builds are unchanged, and the extension
+        // must not crash on the force-unwrap. (No AppDirectories in this
+        // target, so the fallback is resolved locally.)
         let container = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "group.com.mulan2.app"
-        )!
+        ) ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
         let url = container.appendingPathComponent("Mulan2FileProvider", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url

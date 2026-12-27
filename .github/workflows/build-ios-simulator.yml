@@ -16,11 +16,21 @@
 # returns INT_GPF immediately. The app launches for Capgo screenshots;
 # the embedded Linux sandbox is dead on the x86_64 slice. The arm64 slice
 # in the same fat binary is complete and unchanged.
+# flavor=arm64 skips every x86_64 slice (no stub involved) and packages
+# Mulan2-ios-simulator-arm64.ipa instead.
 
 name: build-ios-simulator
 
 on:
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: "universal-capgo = arm64+x86_64 fat IPA for Capgo x86sim (x86_64 iSH stub); arm64 = canonical arm64-only simulator IPA"
+        type: choice
+        options:
+          - universal-capgo
+          - arm64
+        default: universal-capgo
 
 jobs:
   ios-simulator:
@@ -70,6 +80,7 @@ jobs:
           cp -R deps/frameworks/iphonesimulator "$RUNNER_TEMP/universal/ff-arm64"
 
       - name: LAME + FFmpeg simulator (x86_64) and merge fat frameworks
+        if: inputs.flavor == 'universal-capgo'
         run: |
           LAME_ARCH=x86_64 ./deps/build_lame.sh --simulator
           FFMPEG_ARCH=x86_64 ./deps/build_ffmpeg.sh --simulator
@@ -90,21 +101,27 @@ jobs:
           ./deps/build_ffmpeg.sh --xcframeworks
 
       - name: iSH simulator (arm64 + x86_64, fat libs)
+        env:
+          FLAVOR: ${{ inputs.flavor }}
         run: |
           ./deps/build_ish.sh --simulator
           mkdir -p "$RUNNER_TEMP/universal/ish-arm64" "$RUNNER_TEMP/universal/ish-x86_64"
           for lib in libish libish_emu libfakefs libish_aot; do
             cp "deps/libs/iphonesimulator/$lib.a" "$RUNNER_TEMP/universal/ish-arm64/$lib.a"
           done
-          ISH_HOST_ARCH=x86_64 ./deps/build_ish.sh --simulator
-          for lib in libish libish_emu libfakefs libish_aot; do
-            cp "deps/libs/iphonesimulator/$lib.a" "$RUNNER_TEMP/universal/ish-x86_64/$lib.a"
-            lipo -create \
-              "$RUNNER_TEMP/universal/ish-arm64/$lib.a" \
-              "$RUNNER_TEMP/universal/ish-x86_64/$lib.a" \
-              -output "deps/libs/iphonesimulator/$lib.a"
-            file "deps/libs/iphonesimulator/$lib.a"
-          done
+          if [ "$FLAVOR" = "universal-capgo" ]; then
+            ISH_HOST_ARCH=x86_64 ./deps/build_ish.sh --simulator
+            for lib in libish libish_emu libfakefs libish_aot; do
+              cp "deps/libs/iphonesimulator/$lib.a" "$RUNNER_TEMP/universal/ish-x86_64/$lib.a"
+              lipo -create \
+                "$RUNNER_TEMP/universal/ish-arm64/$lib.a" \
+                "$RUNNER_TEMP/universal/ish-x86_64/$lib.a" \
+                -output "deps/libs/iphonesimulator/$lib.a"
+              file "deps/libs/iphonesimulator/$lib.a"
+            done
+          else
+            echo "arm64 flavor: iSH simulator libs stay arm64-only (real gadgets, no stub)"
+          fi
 
       - name: Alpine rootfs + rclone (universal simulator slice)
         run: |
@@ -112,6 +129,7 @@ jobs:
           ./deps/build_rclone_ios.sh
 
       - name: Drop x86_64 simulator exclusion (runner only)
+        if: inputs.flavor == 'universal-capgo'
         run: |
           sed -i '' '/EXCLUDED_ARCHS\[sdk=iphonesimulator\*\] = x86_64;/d' src/ios/Mulan2.xcodeproj/project.pbxproj
           if grep -n 'EXCLUDED_ARCHS\[sdk=iphonesimulator' src/ios/Mulan2.xcodeproj/project.pbxproj; then
@@ -120,28 +138,38 @@ jobs:
           fi
           echo "no x86_64 simulator exclusion remains"
 
-      - name: Build Mulan2 (unsigned, universal simulator)
+      - name: Build Mulan2 (unsigned, simulator)
+        env:
+          FLAVOR: ${{ inputs.flavor }}
         run: |
+          if [ "$FLAVOR" = "universal-capgo" ]; then ARCHS="arm64 x86_64"; else ARCHS="arm64"; fi
+          echo "building ARCHS=$ARCHS (flavor=$FLAVOR)"
           xcodebuild -project src/ios/Mulan2.xcodeproj -scheme Mulan2 \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+            CODE_SIGNING_ALLOWED=NO ARCHS="$ARCHS" ONLY_ACTIVE_ARCH=NO build
 
-      - name: Package universal simulator IPA for Capgo
+      - name: Package simulator IPA
+        env:
+          FLAVOR: ${{ inputs.flavor }}
         run: |
+          if [ "$FLAVOR" = "universal-capgo" ]; then IPA=Mulan2-ios-simulator-universal-capgo.ipa; else IPA=Mulan2-ios-simulator-arm64.ipa; fi
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Mulan2*/Build/Products/Debug-iphonesimulator/Mulan2.app' -maxdepth 6 -print -quit)
-          echo "APP=$APP"
+          echo "APP=$APP IPA=$IPA"
           test -n "$APP"
-          rm -rf Payload Mulan2-ios-simulator-universal-capgo.ipa
+          rm -rf Payload "$IPA"
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qr Mulan2-ios-simulator-universal-capgo.ipa Payload
-          ls -lh Mulan2-ios-simulator-universal-capgo.ipa
+          zip -qr "$IPA" Payload
+          ls -lh "$IPA"
 
-      - name: Verify universal slices
+      - name: Verify simulator slices
+        env:
+          FLAVOR: ${{ inputs.flavor }}
         run: |
           python3 - <<'PYEOF'
-          import plistlib, struct, zipfile
-          path = "Mulan2-ios-simulator-universal-capgo.ipa"
+          import os, plistlib, struct, zipfile
+          flavor = os.environ.get("FLAVOR", "universal-capgo")
+          path = "Mulan2-ios-simulator-universal-capgo.ipa" if flavor == "universal-capgo" else "Mulan2-ios-simulator-arm64.ipa"
           z = zipfile.ZipFile(path)
           bad = z.testzip()
           assert bad is None, f"zip corrupt at {bad}"
@@ -159,9 +187,10 @@ jobs:
               if struct.unpack("<I", data[:4])[0] == 0xFEEDFACF:
                   return {struct.unpack("<I", data[4:8])[0]}
               return set()
+          required = {0x01000007, 0x0100000C} if flavor == "universal-capgo" else {0x0100000C}
           def check(name):
               s = slices(z.read(name))
-              ok = {0x01000007, 0x0100000C}.issubset(s)
+              ok = required.issubset(s)
               print(("OK  " if ok else "FAIL"), name, sorted(hex(x) for x in s))
               return ok
           results = [check(f"{app}/Mulan2")]
@@ -181,12 +210,12 @@ jobs:
           print("bundle:", info.get("CFBundleIdentifier"), "| platform:", info.get("DTPlatformName"), "| sdk:", info.get("DTSDKName"), "| minos:", info.get("MinimumOSVersion"))
           assert info.get("CFBundleIdentifier") == "com.mulan2.app", "unexpected bundle id"
           assert str(info.get("DTPlatformName", "")).startswith("iphonesimulator"), "not a simulator build"
-          assert all(results), "universal slice check failed"
-          print("UNIVERSAL_OK")
+          assert all(results), f"slice check failed for flavor={flavor}"
+          print("SLICES_OK", flavor)
           PYEOF
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mulan2-ios-simulator-universal-capgo
-          path: Mulan2-ios-simulator-universal-capgo.ipa
+          name: ${{ inputs.flavor == 'universal-capgo' && 'Mulan2-ios-simulator-universal-capgo' || 'Mulan2-ios-simulator-arm64' }}
+          path: ${{ inputs.flavor == 'universal-capgo' && 'Mulan2-ios-simulator-universal-capgo.ipa' || 'Mulan2-ios-simulator-arm64.ipa' }}
           if-no-files-found: error

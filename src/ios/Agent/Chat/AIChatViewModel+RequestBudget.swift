@@ -511,7 +511,7 @@ extension AIChatViewModel {
     /// FileProvider extension. Keep ONLY user-facing subdirs (shared, skills,
     /// memory) here — anything else leaks into "On My iPhone → Mulan2".
     nonisolated static var mulan2AppGroupRoot: URL {
-        AppDirectories.appGroupContainer(SharedContainerStore.appGroupID)!
+        AppDirectories.appGroupContainerOrFallback(SharedContainerStore.appGroupID)
             .appendingPathComponent("Mulan2FileProvider", isDirectory: true)
     }
 
@@ -519,7 +519,7 @@ extension AIChatViewModel {
     /// to iOS Files (mounted-folders.json, FileProvider extension logs, etc).
     /// Sibling of `mulan2AppGroupRoot` inside the same App Group container.
     nonisolated static var mulan2ConfigRoot: URL {
-        let url = AppDirectories.appGroupContainer(SharedContainerStore.appGroupID)!
+        let url = AppDirectories.appGroupContainerOrFallback(SharedContainerStore.appGroupID)
             .appendingPathComponent("Mulan2Config", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
