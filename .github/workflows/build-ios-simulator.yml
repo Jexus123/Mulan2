@@ -29,14 +29,14 @@ jobs:
 
       - name: Homebrew packages (ninja, llvm, libarchive, pkg-config)
         run: |
-          for pkg in ninja llvm libarchive pkg-config; do
+          for pkg in ninja llvm libarchive pkg-config meson; do
             if ! brew list --versions "$pkg" >/dev/null 2>&1; then
               brew install "$pkg"
             fi
           done
 
       - name: Meson
-        run: python3 -m pip install --user meson || pip3 install meson
+        run: command -v meson || python3 -m pip install --user --break-system-packages meson
 
       - name: Go (for rclone, BUILDING.md wants 1.25+)
         uses: actions/setup-go@v5
