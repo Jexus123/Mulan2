@@ -27,7 +27,9 @@ set -e
 # The Xcode target picks the right directory per SDK through ISH_LIBS_DIR
 # (deps/libs for iphoneos, deps/libs/iphonesimulator for iphonesimulator), so
 # a Simulator build links the simulator copies without any manual switch.
-# There is no x86_64 simulator slice: Intel simulators are excluded in Xcode.
+# An x86_64 simulator slice (ISH_HOST_ARCH=x86_64, Capgo-emulator build
+# only) links the generated gadget stub from gen_ish_x86_64_stub.py: the
+# app runs, but the iSH sandbox never executes on x86_64.
 #
 # Output:
 #   deps/libs/      - Static libraries (.a files), device
@@ -231,6 +233,16 @@ build_ish() {
 
     cd "$ISH_DIR"
 
+    # CAPGO-SCREENSHOT STUB (x86_64 slice only): upstream ish-arm64 has no
+    # gadgets-x86_64 set for the arm64 guest, so meson would fail at
+    # gadgets-x86_64/entry.S. Generate the minimal stub set (fiber_enter
+    # returns INT_GPF; every gadget_* is a bare ret) into the submodule
+    # tree before configuring. The arm64 slice never takes this branch.
+    if [ "$ARCHS" == "x86_64" ]; then
+        log_warning "x86_64 host: generating Capgo-screenshot iSH gadget stub (sandbox dead on this slice)"
+        python3 "$SCRIPT_DIR/gen_ish_x86_64_stub.py" "$ISH_DIR"
+    fi
+
     # Configure meson build
     MESON_BUILDTYPE="release"
     # meson's `release` buildtype only implies -O3; it does NOT define NDEBUG
@@ -247,7 +259,8 @@ build_ish() {
     fi
 
     # Upstream meson gates -Djit=true to an aarch64 host; an x86_64 host
-    # slice builds the plain gadget engine (the app default either way).
+    # slice builds with jit=false against the generated gadget stub above
+    # (Capgo-screenshot build only; see gen_ish_x86_64_stub.py).
     JIT_ARGS="-Djit=true -Djit_emit=false"
     [ "$ARCHS" == "x86_64" ] && JIT_ARGS="-Djit=false"
 
