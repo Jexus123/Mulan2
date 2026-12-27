@@ -18,6 +18,12 @@ asbestos/guest-arm64/gadgets-x86_64/ inside the deps/ish submodule
     defined as a single `ret`. The block code stream is never entered
     (fiber_enter returns first), so these are unreachable; they exist
     so gen.o links.
+  * jit_control / jit_describe (the AOJIT runtime entry points the app
+    links against, declared in src/ios/iSH/ISHKernel.m): with jit=false
+    meson drops the real jit.c from this slice, so stubs are emitted
+    here too -- jit_control fails with -1 and jit_describe writes the
+    empty string / 0. They are only reachable through ISHKernel's AOJIT
+    toggles, which can never take effect while the sandbox is dead.
 
 The arm64 slice is untouched and remains the complete, canonical
 build. Only the x86_64 slice of the Capgo-emulator IPA carries this
@@ -90,6 +96,26 @@ def main() -> int:
             "    ret",
             "",
         ]
+    # AOJIT entry points (see docstring): jit=false drops the real jit.c
+    # from the x86_64 slice, but ISHKernel.o still references these.
+    lines += [
+        "    .globl _jit_control",
+        "_jit_control:",
+        "    movl $-1, %eax",
+        "    ret",
+        "",
+        "    .globl _jit_describe",
+        "_jit_describe:",
+        "    testq %rsi, %rsi",
+        "    je 1f",
+        "    testq %rdi, %rdi",
+        "    je 1f",
+        "    movb $0, (%rdi)",
+        "1:",
+        "    xorl %eax, %eax",
+        "    ret",
+        "",
+    ]
     (out_dir / "entry.S").write_text("\n".join(lines))
 
     placeholder = HEADER + "    .text\n"
@@ -97,7 +123,7 @@ def main() -> int:
         if fname != "entry.S":
             (out_dir / fname).write_text(placeholder)
 
-    print(f"stub: {len(gadgets)} gadget symbols + fiber_enter -> {out_dir}")
+    print(f"stub: {len(gadgets)} gadget symbols + fiber_enter + jit_control/jit_describe -> {out_dir}")
     return 0
 
 
