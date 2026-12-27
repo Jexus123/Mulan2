@@ -29,9 +29,9 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Homebrew packages (ninja, llvm, libarchive, pkg-config, meson, lld)
+      - name: Homebrew packages (ninja, llvm, libarchive, pkg-config, meson, lld, nasm)
         run: |
-          for pkg in ninja llvm libarchive pkg-config meson lld; do
+          for pkg in ninja llvm libarchive pkg-config meson lld nasm; do
             if ! brew list --versions "$pkg" >/dev/null 2>&1; then
               brew install "$pkg"
             fi
