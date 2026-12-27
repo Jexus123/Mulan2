@@ -27,13 +27,18 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Homebrew packages (ninja, llvm, libarchive, pkg-config)
+      - name: Homebrew packages (ninja, llvm, libarchive, pkg-config, meson, lld)
         run: |
-          for pkg in ninja llvm libarchive pkg-config meson; do
+          for pkg in ninja llvm libarchive pkg-config meson lld; do
             if ! brew list --versions "$pkg" >/dev/null 2>&1; then
               brew install "$pkg"
             fi
           done
+          # iSH's VDSO build calls Homebrew clang with -fuse-ld=lld, which
+          # fails ('invalid linker name') unless ld.lld sits beside clang.
+          if [ -x "$(brew --prefix lld)/bin/ld.lld" ]; then
+            ln -sf "$(brew --prefix lld)/bin/ld.lld" "$(brew --prefix llvm)/bin/ld.lld" || true
+          fi
 
       - name: Meson
         run: command -v meson || python3 -m pip install --user --break-system-packages meson
