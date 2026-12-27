@@ -1,12 +1,14 @@
-# GitHub Actions — unsigned iOS Simulator build of Mulan2 for the Capgo
-# emulator (ios-emulator.capgo.app).
+# GitHub Actions — unsigned universal (arm64 + x86_64) iOS Simulator build
+# of Mulan2 for the Capgo emulator (ios-emulator.capgo.app).
 #
-# This mirrors the simulator steps in .circleci/config.yml (555d2b8):
-# LAME -> FFmpeg -> iSH (all --simulator) -> Alpine rootfs -> rclone
-# (already builds device+simulator slices), then an unsigned Debug build
-# for generic/platform=iOS Simulator, packaged as a Payload IPA that a
-# simulator can install. Manual dispatch only (workflow_dispatch), so
-# ordinary pushes do not burn macOS minutes.
+# Capgo's simulator backend is x86sim (Intel), so the earlier arm64-only
+# simulator IPA installed but would not launch. This workflow builds every
+# native dependency for BOTH simulator slices and lipo-merges them into fat
+# binaries (LAME/FFmpeg frameworks, iSH static libs, rclone simulator slice),
+# drops the project's x86_64 simulator exclusion on the runner, then builds
+# the app with ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO and verifies that the
+# main executable, debug dylib and every embedded framework carry both
+# slices before uploading the artifact. Manual dispatch only.
 
 name: build-ios-simulator
 
@@ -34,8 +36,6 @@ jobs:
               brew install "$pkg"
             fi
           done
-          # iSH's VDSO build calls Homebrew clang with -fuse-ld=lld, which
-          # fails ('invalid linker name') unless ld.lld sits beside clang.
           if [ -x "$(brew --prefix lld)/bin/ld.lld" ]; then
             ln -sf "$(brew --prefix lld)/bin/ld.lld" "$(brew --prefix llvm)/bin/ld.lld" || true
           fi
@@ -54,33 +54,132 @@ jobs:
       - name: Build-time customization template
         run: cp src/ios/Configs/ProviderCustomization.xcconfig.example src/ios/Configs/ProviderCustomization.xcconfig
 
-      - name: Native dependencies (LAME -> FFmpeg -> iSH -> Alpine -> rclone, simulator slices)
+      - name: LAME + FFmpeg simulator (arm64)
         run: |
           ./deps/build_lame.sh --simulator
           ./deps/build_ffmpeg.sh --simulator
+          mkdir -p "$RUNNER_TEMP/universal"
+          rm -rf "$RUNNER_TEMP/universal/ff-arm64"
+          cp -R deps/frameworks/iphonesimulator "$RUNNER_TEMP/universal/ff-arm64"
+
+      - name: LAME + FFmpeg simulator (x86_64) and merge fat frameworks
+        run: |
+          LAME_ARCH=x86_64 ./deps/build_lame.sh --simulator
+          FFMPEG_ARCH=x86_64 ./deps/build_ffmpeg.sh --simulator
+          rm -rf "$RUNNER_TEMP/universal/ff-x86_64"
+          cp -R deps/frameworks/iphonesimulator "$RUNNER_TEMP/universal/ff-x86_64"
+          rm -rf deps/frameworks/iphonesimulator
+          cp -R "$RUNNER_TEMP/universal/ff-arm64" deps/frameworks/iphonesimulator
+          for fw in "$RUNNER_TEMP/universal/ff-arm64"/*.framework; do
+            name=$(basename "$fw" .framework)
+            lipo -create \
+              "$RUNNER_TEMP/universal/ff-arm64/$name.framework/$name" \
+              "$RUNNER_TEMP/universal/ff-x86_64/$name.framework/$name" \
+              -output "$RUNNER_TEMP/universal/$name.fat"
+            mv "$RUNNER_TEMP/universal/$name.fat" \
+              "deps/frameworks/iphonesimulator/$name.framework/$name"
+            file "deps/frameworks/iphonesimulator/$name.framework/$name"
+          done
+          ./deps/build_ffmpeg.sh --xcframeworks
+
+      - name: iSH simulator (arm64 + x86_64, fat libs)
+        run: |
           ./deps/build_ish.sh --simulator
+          mkdir -p "$RUNNER_TEMP/universal/ish-arm64" "$RUNNER_TEMP/universal/ish-x86_64"
+          for lib in libish libish_emu libfakefs; do
+            cp "deps/libs/iphonesimulator/$lib.a" "$RUNNER_TEMP/universal/ish-arm64/$lib.a"
+          done
+          ISH_HOST_ARCH=x86_64 ./deps/build_ish.sh --simulator
+          for lib in libish libish_emu libfakefs; do
+            cp "deps/libs/iphonesimulator/$lib.a" "$RUNNER_TEMP/universal/ish-x86_64/$lib.a"
+            lipo -create \
+              "$RUNNER_TEMP/universal/ish-arm64/$lib.a" \
+              "$RUNNER_TEMP/universal/ish-x86_64/$lib.a" \
+              -output "deps/libs/iphonesimulator/$lib.a"
+            file "deps/libs/iphonesimulator/$lib.a"
+          done
+
+      - name: Alpine rootfs + rclone (universal simulator slice)
+        run: |
           ./deps/prepare_alpine_rootfs.sh
           ./deps/build_rclone_ios.sh
 
-      - name: Build Mulan2 (unsigned, simulator)
+      - name: Drop x86_64 simulator exclusion (runner only)
+        run: |
+          sed -i '' '/EXCLUDED_ARCHS\[sdk=iphonesimulator\*\] = x86_64;/d' src/ios/Mulan2.xcodeproj/project.pbxproj
+          if grep -n 'EXCLUDED_ARCHS\[sdk=iphonesimulator' src/ios/Mulan2.xcodeproj/project.pbxproj; then
+            echo "x86_64 simulator exclusion still present" >&2
+            exit 1
+          fi
+          echo "no x86_64 simulator exclusion remains"
+
+      - name: Build Mulan2 (unsigned, universal simulator)
         run: |
           xcodebuild -project src/ios/Mulan2.xcodeproj -scheme Mulan2 \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build
+            CODE_SIGNING_ALLOWED=NO ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
 
-      - name: Package simulator IPA for Capgo
+      - name: Package universal simulator IPA for Capgo
         run: |
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Mulan2*/Build/Products/Debug-iphonesimulator/Mulan2.app' -maxdepth 6 -print -quit)
           echo "APP=$APP"
           test -n "$APP"
-          rm -rf Payload Mulan2-ios-simulator.ipa
+          rm -rf Payload Mulan2-ios-simulator-universal.ipa
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qr Mulan2-ios-simulator.ipa Payload
-          ls -lh Mulan2-ios-simulator.ipa
+          zip -qr Mulan2-ios-simulator-universal.ipa Payload
+          ls -lh Mulan2-ios-simulator-universal.ipa
+
+      - name: Verify universal slices
+        run: |
+          python3 - <<'PYEOF'
+          import plistlib, struct, zipfile
+          path = "Mulan2-ios-simulator-universal.ipa"
+          z = zipfile.ZipFile(path)
+          bad = z.testzip()
+          assert bad is None, f"zip corrupt at {bad}"
+          names = z.namelist()
+          apps = sorted({n.split("/")[1] for n in names if n.startswith("Payload/") and len(n.split("/")) > 1 and n.split("/")[1].endswith(".app")})
+          assert len(apps) == 1, f"expected exactly one Payload/*.app, got {apps}"
+          app = f"Payload/{apps[0]}"
+          def slices(data):
+              if len(data) < 8:
+                  return set()
+              magic = struct.unpack(">I", data[:4])[0]
+              if magic == 0xCAFEBABE:
+                  n = struct.unpack(">I", data[4:8])[0]
+                  return {struct.unpack(">I", data[8+i*20:12+i*20])[0] for i in range(n)}
+              if struct.unpack("<I", data[:4])[0] == 0xFEEDFACF:
+                  return {struct.unpack("<I", data[4:8])[0]}
+              return set()
+          def check(name):
+              s = slices(z.read(name))
+              ok = {0x01000007, 0x0100000C}.issubset(s)
+              print(("OK  " if ok else "FAIL"), name, sorted(hex(x) for x in s))
+              return ok
+          results = [check(f"{app}/Mulan2")]
+          if f"{app}/Mulan2.debug.dylib" in names:
+              results.append(check(f"{app}/Mulan2.debug.dylib"))
+          seen = set()
+          for n in names:
+              parts = n.split("/")
+              if len(parts) >= 4 and parts[0] == "Payload" and parts[2] == "Frameworks" and parts[3].endswith(".framework"):
+                  fw = parts[3][:-len(".framework")]
+                  if fw not in seen:
+                      seen.add(fw)
+                      b = f"{app}/Frameworks/{parts[3]}/{fw}"
+                      if b in names:
+                          results.append(check(b))
+          info = plistlib.loads(z.read(f"{app}/Info.plist"))
+          print("bundle:", info.get("CFBundleIdentifier"), "| platform:", info.get("DTPlatformName"), "| sdk:", info.get("DTSDKName"), "| minos:", info.get("MinimumOSVersion"))
+          assert info.get("CFBundleIdentifier") == "com.mulan2.app", "unexpected bundle id"
+          assert str(info.get("DTPlatformName", "")).startswith("iphonesimulator"), "not a simulator build"
+          assert all(results), "universal slice check failed"
+          print("UNIVERSAL_OK")
+          PYEOF
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mulan2-ios-simulator
-          path: Mulan2-ios-simulator.ipa
+          name: Mulan2-ios-simulator-universal
+          path: Mulan2-ios-simulator-universal.ipa
           if-no-files-found: error

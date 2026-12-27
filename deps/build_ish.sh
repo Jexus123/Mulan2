@@ -54,7 +54,8 @@ for arg in "$@"; do
         *) echo "Unknown argument: $arg (expected clean|debug|release, --simulator, --all)" >&2; exit 1 ;;
     esac
 done
-ARCHS="arm64"
+ISH_HOST_ARCH="${ISH_HOST_ARCH:-arm64}"
+ARCHS="$ISH_HOST_ARCH"
 IOS_DEPLOYMENT_TARGET="14.0"
 
 # Colors for output
@@ -175,6 +176,7 @@ select_platform() {
             ;;
         iphonesimulator)
             BUILD_DIR="$ISH_DIR/build-ios-sim"
+            [ "$ISH_HOST_ARCH" == "x86_64" ] && BUILD_DIR="$ISH_DIR/build-ios-sim-x86_64"
             PLATFORM_LIBS="$OUTPUT_LIBS/iphonesimulator"
             MIN_VERSION_FLAG="-mios-simulator-version-min=$IOS_DEPLOYMENT_TARGET"
             ;;
@@ -197,15 +199,15 @@ setup_cross_compile() {
     # Create cross-compilation file for meson
     cat > "$CROSS_FILE" << EOF
 [binaries]
-c = ['clang', '-arch', 'arm64', '-isysroot', '$IOS_SDK', '$MIN_VERSION_FLAG']
+c = ['clang', '-arch', '$ARCHS', '-isysroot', '$IOS_SDK', '$MIN_VERSION_FLAG']
 ar = 'ar'
 strip = 'strip'
 pkg-config = 'false'
 
 [host_machine]
 system = 'darwin'
-cpu_family = 'aarch64'
-cpu = 'aarch64'
+cpu_family = '$([ "$ARCHS" == "x86_64" ] && echo x86_64 || echo aarch64)'
+cpu = '$([ "$ARCHS" == "x86_64" ] && echo x86_64 || echo aarch64)'
 endian = 'little'
 
 [built-in options]

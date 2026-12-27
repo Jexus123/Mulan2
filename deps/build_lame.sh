@@ -94,20 +94,23 @@ if [ "$PLATFORM" == "iphonesimulator" ]; then
     (cd "$SOURCE_DIR" && { [ ! -f Makefile ] || make distclean >/dev/null 2>&1 || true; })
 fi
 
-log_info "Configuring LAME for $PLATFORM arm64..."
+LAME_ARCH="${LAME_ARCH:-arm64}"
+LAME_HOST="aarch64-apple-darwin"
+[ "$LAME_ARCH" == "x86_64" ] && LAME_HOST="x86_64-apple-darwin"
+log_info "Configuring LAME for $PLATFORM $LAME_ARCH..."
 
 IOS_SDK=$(xcrun --sdk "$PLATFORM" --show-sdk-path)
 CC="$(xcrun --sdk "$PLATFORM" -f clang)"
 
 export CC
-export CFLAGS="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK -fembed-bitcode -Oz -fPIC -Wno-implicit-function-declaration"
-export LDFLAGS="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK"
+export CFLAGS="-arch $LAME_ARCH $MIN_FLAG -isysroot $IOS_SDK -fembed-bitcode -Oz -fPIC -Wno-implicit-function-declaration"
+export LDFLAGS="-arch $LAME_ARCH $MIN_FLAG -isysroot $IOS_SDK"
 
 cd "$SOURCE_DIR"
 
 ./configure \
     --prefix="$LAME_BUILD_DIR" \
-    --host=aarch64-apple-darwin \
+    --host=$LAME_HOST \
     --disable-shared \
     --enable-static \
     --disable-frontend \

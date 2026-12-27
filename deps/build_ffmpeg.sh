@@ -55,6 +55,7 @@ for arg in "$@"; do
         *) echo "Unknown argument: $arg (expected clean, --simulator, --xcframeworks)" >&2; exit 1 ;;
     esac
 done
+FF_ARCH="${FFMPEG_ARCH:-arm64}"
 PATCH_SOURCE_DIR="$FFMPEG_DIR"   # the tree the patches are applied to
 MIN_FLAG="-miphoneos-version-min=$IOS_DEPLOYMENT_TARGET"
 PLIST_PLATFORM="iPhoneOS"
@@ -244,7 +245,7 @@ prepare_platform_source() {
 # Configure FFmpeg
 # ============================================================================
 configure_ffmpeg() {
-    log_info "Configuring FFmpeg for $PLATFORM arm64..."
+    log_info "Configuring FFmpeg for $PLATFORM $FF_ARCH..."
 
     IOS_SDK=$(xcrun --sdk "$PLATFORM" --show-sdk-path)
     CC="$(xcrun --sdk "$PLATFORM" -f clang)"
@@ -270,12 +271,12 @@ configure_ffmpeg() {
     ./configure \
         --prefix="$BUILD_DIR/install" \
         --enable-cross-compile \
-        --arch=arm64 \
+        --arch=$FF_ARCH \
         --target-os=darwin \
         --cc="$CC" \
         --sysroot="$IOS_SDK" \
-        --extra-cflags="-arch arm64 $MIN_FLAG -fembed-bitcode -DCONFIG_FFMPEG_MAIN=1 $LAME_CFLAGS" \
-        --extra-ldflags="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK $LAME_LDFLAGS" \
+        --extra-cflags="-arch $FF_ARCH $MIN_FLAG -fembed-bitcode -DCONFIG_FFMPEG_MAIN=1 $LAME_CFLAGS" \
+        --extra-ldflags="-arch $FF_ARCH $MIN_FLAG -isysroot $IOS_SDK $LAME_LDFLAGS" \
         --enable-pic \
         --enable-videotoolbox \
         --enable-hwaccel=h264_videotoolbox \
@@ -360,7 +361,7 @@ build_fftools() {
     )
 
     # Common CFLAGS: use the source tree for headers (has config.h, libav* headers, and libavdevice)
-    FFTOOLS_CFLAGS="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK"
+    FFTOOLS_CFLAGS="-arch $FF_ARCH $MIN_FLAG -isysroot $IOS_SDK"
     FFTOOLS_CFLAGS="$FFTOOLS_CFLAGS -I$FFMPEG_DIR -I$INSTALL_DIR/include"
     FFTOOLS_CFLAGS="$FFTOOLS_CFLAGS -DCONFIG_FFMPEG_MAIN=1 -Oz -fPIC"
     # Force-include the stdio redirect header so all fprintf/printf/fputs/vfprintf
@@ -380,7 +381,7 @@ build_fftools() {
     # Compile the stdio redirect implementation WITHOUT the -include flag
     # to avoid recursive macro expansion.
     log_info "  Compiling fftools/fftools_stdio_redirect.c..."
-    REDIRECT_CFLAGS="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK"
+    REDIRECT_CFLAGS="-arch $FF_ARCH $MIN_FLAG -isysroot $IOS_SDK"
     REDIRECT_CFLAGS="$REDIRECT_CFLAGS -I$FFMPEG_DIR -I$INSTALL_DIR/include -Oz -fPIC"
     $CC $REDIRECT_CFLAGS -c fftools/fftools_stdio_redirect.c -o "$FFTOOLS_OBJ_DIR/fftools_stdio_redirect.o"
     FFTOOLS_OBJS+=("$FFTOOLS_OBJ_DIR/fftools_stdio_redirect.o")
@@ -499,7 +500,7 @@ PLISTEOF
 
     # Link fftools static archive into the umbrella dylib
     # -force_load ensures all symbols (including ffmpeg_main) are included
-    $CC -arch arm64 \
+    $CC -arch $FF_ARCH \
         $MIN_FLAG \
         -isysroot "$IOS_SDK" \
         -dynamiclib \

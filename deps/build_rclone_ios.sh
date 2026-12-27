@@ -38,24 +38,31 @@ mkdir -p "$BUILD" "$OUT"
 cd "$SRC"
 
 build_slice() {
-  local sdk="$1" minflag="$2" tag="$3"
-  echo "==> $tag"
-  CC="$(xcrun --sdk "$sdk" -f clang) -isysroot $(xcrun --sdk "$sdk" --show-sdk-path) $minflag -arch arm64" \
-  CGO_ENABLED=1 GOOS=ios GOARCH=arm64 \
+  local sdk="$1" minflag="$2" tag="$3" arch="$4" goarch="$5"
+  echo "==> $tag ($arch)"
+  CC="$(xcrun --sdk "$sdk" -f clang) -isysroot $(xcrun --sdk "$sdk" --show-sdk-path) $minflag -arch $arch" \
+  CGO_ENABLED=1 GOOS=ios GOARCH=$goarch \
     go build -buildmode=c-archive -trimpath -ldflags="-s -w" ${GO_TAGS:+-tags "$GO_TAGS"} \
       -o "$BUILD/$tag/librclone.a" ./librclone
 }
 
 echo "==> $(go version) tags='${GO_TAGS}'"
 
-build_slice iphoneos          "-miphoneos-version-min=16.0"        device
-build_slice iphonesimulator   "-mios-simulator-version-min=16.0"   simulator
+build_slice iphoneos          "-miphoneos-version-min=16.0"        device           arm64  arm64
+build_slice iphonesimulator   "-mios-simulator-version-min=16.0"   simulator        arm64  arm64
+build_slice iphonesimulator   "-mios-simulator-version-min=16.0"   simulator-x86_64 x86_64 amd64
 
 # c-archive emits librclone.h next to each .a; both slices share one header.
-for t in device simulator; do
+for t in device simulator simulator-x86_64; do
   mkdir -p "$BUILD/$t/include"
   mv "$BUILD/$t/librclone.h" "$BUILD/$t/include/" 2>/dev/null || true
 done
+
+# Merge the two simulator slices into one fat archive so the simulator
+# slice of the XCFramework carries both arm64 and x86_64.
+lipo -create "$BUILD/simulator/librclone.a" "$BUILD/simulator-x86_64/librclone.a" \
+  -output "$BUILD/simulator/librclone-fat.a"
+mv "$BUILD/simulator/librclone-fat.a" "$BUILD/simulator/librclone.a"
 
 rm -rf "$OUT/Rclone.xcframework"
 xcodebuild -create-xcframework \
