@@ -15,7 +15,7 @@ on:
 
 jobs:
   ios-simulator:
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
