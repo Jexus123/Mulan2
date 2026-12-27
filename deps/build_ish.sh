@@ -246,6 +246,11 @@ build_ish() {
         MESON_NDEBUG="false"
     fi
 
+    # Upstream meson gates -Djit=true to an aarch64 host; an x86_64 host
+    # slice builds the plain gadget engine (the app default either way).
+    JIT_ARGS="-Djit=true -Djit_emit=false"
+    [ "$ARCHS" == "x86_64" ] && JIT_ARGS="-Djit=false"
+
     # Check if already configured
     if [ ! -f "$BUILD_DIR/build.ninja" ]; then
         log_info "Configuring meson build..."
@@ -264,8 +269,7 @@ build_ish() {
             -Dkernel=ish \
             -Dengine=asbestos \
             -Dguest_arch=arm64 \
-            -Djit=true \
-            -Djit_emit=false
+            $JIT_ARGS
     else
         # Reconfigure both options: an existing build-ios/ from before
         # b_ndebug was introduced would otherwise keep asserts enabled.
@@ -273,8 +277,7 @@ build_ish() {
         meson configure "$BUILD_DIR" \
             --buildtype="$MESON_BUILDTYPE" \
             -Db_ndebug="$MESON_NDEBUG" \
-            -Djit=true \
-            -Djit_emit=false
+            $JIT_ARGS
     fi
 
     # Build libraries
@@ -510,7 +513,7 @@ main() {
         # Always produced (a stub when there are no images), because the app
         # force-loads it: an image registers itself from a constructor, and a
         # plain -l would drop objects nothing references.
-        IOS_DEPLOYMENT_TARGET="$IOS_DEPLOYMENT_TARGET" PLATFORM="$PLATFORM" \
+        AOT_ARCH="$ARCHS" IOS_DEPLOYMENT_TARGET="$IOS_DEPLOYMENT_TARGET" PLATFORM="$PLATFORM" \
             bash "$SCRIPT_DIR/build_aot.sh"
     done
     print_summary

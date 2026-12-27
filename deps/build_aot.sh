@@ -27,6 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AOT_DIR="$SCRIPT_DIR/aot"
 MIN_IOS="${IOS_DEPLOYMENT_TARGET:-14.0}"
 PLATFORM="${PLATFORM:-iphoneos}"
+AOT_ARCH="${AOT_ARCH:-arm64}"
 case "$PLATFORM" in
     iphoneos)
         OBJ_DIR="$AOT_DIR/.build"
@@ -52,6 +53,12 @@ mkdir -p "$OBJ_DIR" "$OUT_DIR"
 shopt -s nullglob
 images=("$AOT_DIR"/aot_*.S)
 
+# The recorded images are arm64-host code; a non-arm64 slice gets the stub.
+if [ "$AOT_ARCH" != "arm64" ] && [ "${#images[@]}" -gt 0 ]; then
+    echo "ℹ️  skipping arm64 AOT images for $AOT_ARCH (stub archive instead)"
+    images=()
+fi
+
 objs=()
 pids=()
 for src in ${images[@]+"${images[@]}"}; do
@@ -63,7 +70,7 @@ for src in ${images[@]+"${images[@]}"}; do
         continue
     fi
     echo "🔧 assembling $(basename "$src") ($(du -h "$src" | cut -f1)) for $PLATFORM"
-    xcrun --sdk "$PLATFORM" clang -c -arch arm64 -isysroot "$SDK" \
+    xcrun --sdk "$PLATFORM" clang -c -arch $AOT_ARCH -isysroot "$SDK" \
         "$MIN_FLAG" -o "$obj.tmp" "$src" && mv "$obj.tmp" "$obj" &
     pids+=($!)
 done
@@ -73,7 +80,7 @@ if [ ${#objs[@]} -eq 0 ]; then
     # No images: a stub member so -force_load still has an archive to load.
     echo "ℹ️  no AOT images in $AOT_DIR, building an empty libish_aot.a"
     stub="$OBJ_DIR/aot_none.o"
-    echo 'void ish_aot_none(void) {}' | xcrun --sdk "$PLATFORM" clang -x c -c -arch arm64 \
+    echo 'void ish_aot_none(void) {}' | xcrun --sdk "$PLATFORM" clang -x c -c -arch $AOT_ARCH \
         -isysroot "$SDK" "$MIN_FLAG" -o "$stub" -
     objs=("$stub")
 fi
