@@ -131,7 +131,7 @@ jobs:
       - name: Drop x86_64 simulator exclusion (runner only)
         if: inputs.flavor == 'universal-capgo'
         run: |
-          sed -i '' '/EXCLUDED_ARCHS\[sdk=iphonesimulator\*\] = x86_64;/d' src/ios/Mulan2.xcodeproj/project.pbxproj
+          sed -i '' '/EXCLUDED_ARCHS\[sdk=iphonesimulator\*\]".*= x86_64;/d' src/ios/Mulan2.xcodeproj/project.pbxproj
           if grep -n 'EXCLUDED_ARCHS\[sdk=iphonesimulator' src/ios/Mulan2.xcodeproj/project.pbxproj; then
             echo "x86_64 simulator exclusion still present" >&2
             exit 1
