@@ -6,8 +6,8 @@
 // fails when this file is stale.
 
 enum Mulan2ManualPayload {
-    static let version = "manual-6b0d2491abcc"
-    static let macVersion = "manual-21731356fd0b"
+    static let version = "manual-89446c1a884b"
+    static let macVersion = "manual-91a4bde5e25b"
 
     /// (relative path, file body)
     static let files: [(String, String)] = [
@@ -93,8 +93,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - api key 同步: faq/icloud-sync.md
 - apikey: config/providers.md
 - apk: faq/ish-limits.md
-- apk repository: recipes/ios-dev-in-mulan2.md
-- apk 源: recipes/ios-dev-in-mulan2.md
 - app intents: recipes/shortcuts.md
 - app killed: cli/mulan2-scheduled.md, recipes/shortcuts.md
 - app shortcuts: recipes/shortcuts.md
@@ -378,7 +376,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - ips: faq/crash-logs-bug-report.md
 - is processing: errors/app-errors.md
 - ish: faq/ish-limits.md, platforms.md
-- ish-pkgs: recipes/ios-dev-in-mulan2.md
 - java: faq/ish-limits.md
 - java_tool_options: config/envvars.md, faq/ish-limits.md
 - jdk: faq/ish-limits.md
@@ -5655,7 +5652,7 @@ iCTRL (github.com/Mulan2/iCtrl, a separate Mulan2 project, not part of Mulan2) i
 """######),
         ("recipes/ios-dev-in-mulan2.md", ######"""
 # 在 Mulan2 里编译、签名、安装 iOS App / build, sign and install iOS apps in Mulan2
-keywords: ios-dev, iOS 开发, 编译 iOS, 打包 IPA, IPA, 签名, 自签, 重签, re-sign, sign, 证书, certificate, p12, 描述文件, provisioning profile, 免费 Apple ID, free Apple ID, 付费开发者, paid account, 7 天, 7-day, 续签, 安装到手机, install IPA, sideload, 侧载, clang, ObjC, Swift, SDK, iOS 27, Surge, LocalDevVPN, loopback, 回环, 配对文件, pairing file, RemotePairing, pair_host, mulan2-bonjour, -80045, -21669, -22421, 409, 风控, 3 个 App, ish-pkgs, apk 源, apk repository, ipatool, App Store 下载, 下载 IPA, idevice-tools
+keywords: ios-dev, iOS 开发, 编译 iOS, 打包 IPA, IPA, 签名, 自签, 重签, re-sign, sign, 证书, certificate, p12, 描述文件, provisioning profile, 免费 Apple ID, free Apple ID, 付费开发者, paid account, 7 天, 7-day, 续签, 安装到手机, install IPA, sideload, 侧载, clang, ObjC, Swift, SDK, iOS 27, Surge, LocalDevVPN, loopback, 回环, 配对文件, pairing file, RemotePairing, pair_host, mulan2-bonjour, -80045, -21669, -22421, 409, 风控, 3 个 App, ipatool, App Store 下载, 下载 IPA, idevice-tools
 kind: recipe
 platform: ios,macos
 source: src/ios/Agent/Session/SkillStore.swift, src/ios/Views/Skills/SkillsManagementView.swift, deps/ish/asbestos/guest-arm64/gen.c
@@ -5673,14 +5670,7 @@ Building, signing and installing iOS apps from Mulan2 is done with the official 
 - The 3-sideloaded-app limit of a free account is counted per device (a second Apple ID does not raise it), per the iCTRL README (recipes/ictrl-phone-control.md).
 - Error codes such as 409, `-21669`, `-80045`: see the skill's Key facts and `references/account.md`; run `python3 scripts/doctor.py` first.
 
-## ish-pkgs 源与 ipatool / the ish-pkgs apk repository
-Prebuilt aarch64 packages for the Mulan2 shell are published at github.com/OpenMinis/ish-pkgs (signed apk repository). Add it once:
-```sh
-wget -O /etc/apk/keys/ish-pkgs.rsa.pub https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main/ish-pkgs.rsa.pub
-echo "https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main" >> /etc/apk/repositories
-apk update && apk add ipatool
-```
-- Key fingerprint: sha256 `2db5bb598e9b98596be896a43117d4614e8c07f243ba476eeee9d89679022fdd`.
+## ipatool 与 idevice-tools / ipatool and idevice-tools
 - Packages: `ipatool` (search, purchase and download App Store IPAs, upstream majd/ipatool, patched), `pair-host`, `idevice-tools`.
 - ipatool in Mulan2: the repo says its App Store handshake needs a Mulan2 build with the iSH ADR/ADRP fix (late October 2026) - on an older build, update Mulan2 first. Non-interactive login uses a file keyring, passphrase from `IPATOOL_KEYCHAIN_PASSPHRASE` (default `mulan2`); `IPATOOL_MAC_ADDRESS` overrides the MAC (iOS hides the real one).
 - `idevice_id` / `iproxy` need usbmuxd, which the Mulan2 shell does not have: they abort at start. `pair_host`'s own mDNS announcement does not leave the phone; the ios-dev skill publishes it with `mulan2-bonjour`.
@@ -5692,7 +5682,7 @@ apk update && apk add ipatool
 - 本地编译成功但登录老有问题
 - 免费账号证书 7 天过期怎么办
 - 能写 Swift 吗
-- 怎么添加 apk 源 ish-pkgs / 怎么装 ipatool
+- 怎么装 ipatool
 - 用 ipatool 下载 App
 
 """######),
@@ -5878,8 +5868,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - api key 同步: faq/icloud-sync.md
 - apikey: config/providers.md
 - apk: faq/ish-limits.md
-- apk repository: recipes/ios-dev-in-mulan2.md
-- apk 源: recipes/ios-dev-in-mulan2.md
 - app intents: recipes/shortcuts.md
 - app killed: cli/mulan2-scheduled.md, recipes/shortcuts.md
 - app shortcuts: recipes/shortcuts.md
@@ -6148,7 +6136,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - ips: faq/crash-logs-bug-report.md
 - is processing: errors/app-errors.md
 - ish: faq/ish-limits.md, platforms.md
-- ish-pkgs: recipes/ios-dev-in-mulan2.md
 - java: faq/ish-limits.md
 - java_tool_options: config/envvars.md, faq/ish-limits.md
 - jdk: faq/ish-limits.md

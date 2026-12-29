@@ -31,8 +31,8 @@ git submodule update --init --recursive
 
 | Submodule | Repository | Used by |
 |---|---|---|
-| `deps/ish` | [OpenMinis/ish-arm64](https://github.com/OpenMinis/ish-arm64) | iOS sandbox kernel |
-| `deps/proot` | [OpenMinis/proot](https://github.com/OpenMinis/proot) | Android sandbox |
+| `deps/ish` | git submodule (see `.gitmodules`) | iOS sandbox kernel |
+| `deps/proot` | git submodule (see `.gitmodules`) | Android sandbox |
 
 ### Build-time customization
 

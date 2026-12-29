@@ -7,7 +7,7 @@ set -e
 # This script downloads Alpine Linux minirootfs (aarch64) and converts it to
 # iSH's fakefs format for use as a sandboxed ARM64 Linux environment.
 #
-# Repository: https://github.com/OpenMinis/ish-arm64 (branch: feature-arm64)
+# Source: the deps/ish submodule (see .gitmodules; branch: feature-arm64)
 #
 # Prerequisites:
 #   - Python 3 with meson (pip3 install meson)

@@ -4,7 +4,7 @@ set -e
 # ============================================================================
 # PRoot Android Build Script (upstream fork)
 # ============================================================================
-# Cross-compiles a statically-linked libtalloc and the OpenMinis/proot fork
+# Cross-compiles a statically-linked libtalloc and the proot fork
 # for Android aarch64 using the Android NDK, then installs the proot binary
 # AND its two ELF loaders into the app.
 #
@@ -23,7 +23,7 @@ set -e
 # back as "[Shell not running] (exit code: -1)". See the commit that restored
 # this install step for the on-device diagnosis.
 #
-# Repository: https://github.com/OpenMinis/proot (fork of termux/proot)
+# Source: the deps/proot submodule (see .gitmodules; fork of termux/proot)
 #
 # Prerequisites:
 #   - Android NDK r28+ (default path: ~/Library/Android/sdk/ndk/28.0.12433566,
@@ -261,7 +261,7 @@ build_talloc() {
 # ----------------------------------------------------------------------------
 build_proot() {
     if [ ! -d "$PROOT_DIR/src" ]; then
-        log_error "PRoot source missing at $PROOT_DIR. Did you clone OpenMinis/proot?"
+        log_error "PRoot source missing at $PROOT_DIR. Did you clone the proot submodule (deps/proot)?"
     fi
 
     log_info "Building proot (aarch64)..."

@@ -96,8 +96,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - api key 同步: faq/icloud-sync.md
 - apikey: config/providers.md
 - apk: faq/ish-limits.md
-- apk repository: recipes/ios-dev-in-mulan2.md
-- apk 源: recipes/ios-dev-in-mulan2.md
 - app intents: recipes/shortcuts.md
 - app killed: cli/mulan2-scheduled.md, recipes/shortcuts.md
 - app shortcuts: recipes/shortcuts.md
@@ -386,7 +384,6 @@ note: rg -i '<word>' /var/mulan2/docs/INDEX.md, then open the listed file
 - ips: faq/crash-logs-bug-report.md
 - is processing: errors/app-errors.md
 - ish: faq/ish-limits.md, platforms.md
-- ish-pkgs: recipes/ios-dev-in-mulan2.md
 - ishandroid: platforms.md
 - ishmacos: platforms.md
 - java: faq/ish-limits.md

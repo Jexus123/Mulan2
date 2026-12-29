@@ -60,7 +60,7 @@ class BrowserUseManager(
          * wrapped script never ran (it does not parse). The NUL keeps it apart
          * from anything a page script can resolve with.
          */
-        private const val EXECUTE_JS_DID_NOT_PARSE = "\u0000minis:execute_js-did-not-parse"
+        private const val EXECUTE_JS_DID_NOT_PARSE = "\u0000mulan2:execute_js-did-not-parse"
 
         /**
          * Cap full_page screenshot stretched viewport at 32768 px. Above this,

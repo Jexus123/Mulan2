@@ -8,7 +8,7 @@ set -e
 # for iOS (arm64) integration, using the ish-arm64 fork which emulates an
 # ARM64 Linux guest on iOS.
 #
-# Repository: https://github.com/OpenMinis/ish-arm64 (branch: feature-arm64)
+# Source: the deps/ish submodule (see .gitmodules; branch: feature-arm64)
 #
 # Prerequisites:
 #   - Xcode with iOS SDK
@@ -412,8 +412,6 @@ create_umbrella_header() {
 /*
  * iSH-ARM64 - Linux shell for iOS (ARM64 guest emulation)
  * Umbrella header for static library integration
- *
- * https://github.com/OpenMinis/ish-arm64
  */
 
 #ifndef ISH_H
