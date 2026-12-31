@@ -314,7 +314,7 @@ from the customization file; see [Build-time customization](#build-time-customiz
 ## Licensing note
 
 Code authored for the Mulan2 fork is **MIT-licensed** (see [LICENSE](LICENSE)).
-Mulan2 is a fork of OpenMinis: upstream code remains GPL-3.0 (full text in
+Upstream code remains GPL-3.0 (full text in
 [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)), and the app links/builds
 GPL/LGPL components — iSH (GPL-3.0), PRoot and its loaders (GPL-2.0), BusyBox
 in the Alpine rootfs (GPL-2.0), and FFmpeg/LAME/talloc (LGPL). Those

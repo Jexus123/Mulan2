@@ -1,6 +1,6 @@
 # Mulan2
 
-**Mulan2** is a private fork. Code authored for this fork is MIT-licensed (see [LICENSE](LICENSE)); upstream OpenMinis code and third-party components remain under their own licences, with all notices preserved. See [LICENSING.md](LICENSING.md) for the full audit.
+**Mulan2** is a fork. Code authored for this fork is MIT-licensed (see [LICENSE](LICENSE)); upstream code and third-party components remain under their own licences, with all notices preserved. See [LICENSING.md](LICENSING.md) for the full audit.
 
 [![License: MIT (Mulan2 fork code)](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android-lightgrey.svg)](#beta-programme)
@@ -12,7 +12,7 @@ mobile experience, and gives them a real computer to work with: a full Linux
 shell running on your device, browser automation, extensible skills, persistent
 memory, and deep system integration.
 
-Mulan2's own fork code is MIT-licensed. Upstream OpenMinis code remains GPL-3.0 and bundled third-party components keep their own licences; see [License](#license) below and [LICENSING.md](LICENSING.md). Nothing in the app has been removed — the full iOS and Android apps are kept complete.
+Mulan2's own fork code is MIT-licensed. Upstream code remains GPL-3.0 and bundled third-party components keep their own licences; see [License](#license) below and [LICENSING.md](LICENSING.md). Nothing in the app has been removed — the full iOS and Android apps are kept complete.
 
 **We believe that in the age of AI, technical design and code are no longer
 where a product's advantage lies. The best agent emerges from a tight feedback
@@ -171,8 +171,7 @@ Apple / Swift Server Workgroup packages (Apache-2.0).
 Code written for the Mulan2 fork is licensed under the **[MIT License](LICENSE)**,
 Copyright (c) 2026 Fedrick Uchechukwu Favour.
 
-Mulan2 is a fork of [OpenMinis](https://github.com/OpenMinis/OpenMinis). The
-upstream OpenMinis code remains under GPL-3.0 — the full upstream text is kept
+The upstream code remains under GPL-3.0 — the full upstream text is kept
 at [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt) — and a LICENSE file alone
 cannot relicense other authors' GPL code. Bundled third-party components keep
 their own licences (iSH GPL-3.0, PRoot GPL-2.0, FFmpeg/LAME/talloc LGPL,

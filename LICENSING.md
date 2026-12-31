@@ -10,7 +10,7 @@ not, and what a *fully* MIT distribution would additionally require.
 
 - [LICENSE](LICENSE) (MIT, Copyright (c) 2026 Fedrick Uchechukwu Favour)
   covers code authored for the Mulan2 fork.
-- Upstream [OpenMinis](https://github.com/OpenMinis/OpenMinis) application
+- Upstream application
   code remains under GPL-3.0. The full upstream text is preserved verbatim
   in [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt). Only a work's copyright
   holders can relicense it — editing a LICENSE file cannot turn other
@@ -27,15 +27,15 @@ not, and what a *fully* MIT distribution would additionally require.
 
 ### 1. Mulan2 fork-authored code — MIT
 
-The fork's own commits (the OpenMinis → Mulan2 rename, the iOS test
+The fork's own commits (the Mulan2 rename, the iOS test
 allowlist fix, the Linux CI workflow, and future fork work) may be licensed
 MIT by their author. [LICENSE](LICENSE) is the unmodified MIT text for
 this layer, and [NOTICE](NOTICE) records the scope.
 
-### 2. Upstream OpenMinis application code — GPL-3.0 (blocker)
+### 2. Upstream application code — GPL-3.0 (blocker)
 
-Base commit `91901db` (OpenMinis v1.16) carries a GPL-3.0 root LICENSE,
-with upstream authors including Ethan Wang / OpenMinis contributors. That
+Base commit `91901db` (upstream v1.16) carries a GPL-3.0 root LICENSE,
+with upstream authors including Ethan Wang and contributors. That
 code — the iOS and Android apps in `src/` — is therefore **not** MIT, and
 the fork author cannot relicense it alone. Making this layer MIT would
 require written relicensing permission from every upstream copyright
@@ -90,7 +90,7 @@ the app but remain in the repository's test graph. Details and versions:
    code and components would be misrepresented). Rejected.
 4. **Permission route.** The only way to keep the app complete *and*
    license the whole distribution MIT is written relicensing permission
-   from the OpenMinis copyright holders (and, for a bundled binary, the
+   from the upstream copyright holders (and, for a bundled binary, the
    GPL component holders — impractical for aggregate sets like a Linux
    rootfs). Not pursued unless the owner decides to distribute publicly
    under MIT-only terms.
@@ -111,7 +111,8 @@ the app but remain in the repository's test graph. Details and versions:
       longer claim the whole combined work is simply "GPLv3" **or**
       simply "MIT"; both layers are named.
 - [x] Vendored notices untouched (`deps/lame-3.100/COPYING`/`LICENSE`,
-      cppjieba `LICENSE` files, submodule URLs in `.gitmodules`).
+      cppjieba `LICENSE` files; submodule URLs in `.gitmodules` now point at
+      the Jexus123 mirrors (`ish-arm64`, `proot`)).
 - [x] **No source, feature, dependency, or build script deleted or
       stubbed.** Diff is documentation/licence files only; `src/`,
       `deps/` build scripts, submodules, and app targets are unchanged.
